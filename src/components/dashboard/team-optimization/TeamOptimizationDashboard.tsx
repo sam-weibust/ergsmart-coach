@@ -31,7 +31,6 @@ import BoatPerformanceHistory from "./BoatPerformanceHistory";
 import PracticeDetail from "./PracticeDetail";
 import CoachManagement from "./CoachManagement";
 import DirectMessages from "./DirectMessages";
-import TodayTab from "./TodayTab";
 import CoachTodayView from "./CoachTodayView";
 import ErgAssignments from "./ErgAssignments";
 import CoachAIAssistant from "./CoachAIAssistant";

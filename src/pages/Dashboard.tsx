@@ -84,12 +84,10 @@ const Dashboard = () => {
   } | null>(null);
 
   /**
-   * Legacy section navigation, mapped onto the 5-tab shell.
+   * Section navigation, mapped onto the 4-tab shell.
    *
-   * Kept because TourProvider steps and the `navigate_to_live_erg` event still
-   * address the app by old section id. Unknown ids fall back to the Me tab
-   * rather than silently doing nothing (which is what the removed
-   * renderContent() path did).
+   * Kept because TourProvider steps and the onboarding dialog address the app
+   * by section id. Unknown ids fall back to Today.
    */
   const navTo = useCallback((section: string, _sub?: string) => {
     setActiveTab(SECTION_TO_TAB[section] ?? "today");

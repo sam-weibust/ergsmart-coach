@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";

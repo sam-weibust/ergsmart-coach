@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import {
   Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy,
-  Play, LogOut, AlertCircle, Crown, Medal, Swords, CheckCircle2,
+  Play, LogOut, AlertCircle, Crown, Swords, CheckCircle2,
   RotateCcw,
 } from "lucide-react";
 import { getSessionUser } from '@/lib/getUser';

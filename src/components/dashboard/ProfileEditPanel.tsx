@@ -521,23 +521,8 @@ export function ProfileEditPanel({ open, onClose }: ProfileEditPanelProps) {
                   <Label className="text-xs">Strength Training</Label>
                   <Switch checked={enableStrengthTraining} onCheckedChange={setEnableStrengthTraining} />
                 </div>
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs">Meal Plans</Label>
-                  <Switch checked={enableMealPlans} onCheckedChange={setEnableMealPlans} />
-                </div>
-                {enableMealPlans && (
-                  <div className="space-y-1">
-                    <Label className="text-xs">Diet Goal</Label>
-                    <Select value={dietGoal} onValueChange={setDietGoal}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cut">Cut (Lose Fat)</SelectItem>
-                        <SelectItem value="maintain">Maintain</SelectItem>
-                        <SelectItem value="bulk">Bulk (Build Muscle)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+                {/* Meal plans and diet goal were cut in the team-first rework.
+                    The stored values are still loaded and saved unchanged. */}
               </div>
             </>
           )}

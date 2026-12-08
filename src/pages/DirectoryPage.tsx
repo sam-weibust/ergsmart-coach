@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,14 @@ export default function DirectoryPage() {
   const [search, setSearch] = useState("");
   const [divisionFilter, setDivisionFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+
+  // A <head> element rendered inside the app body is invalid DOM (React warns)
+  // and never reached the real <head>; set the title directly instead.
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Rowing Club & Program Directory | CrewSync";
+    return () => { document.title = prev; };
+  }, []);
 
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ["directory-listings"],
@@ -64,14 +72,6 @@ export default function DirectoryPage() {
 
   return (
     <>
-      <head>
-        <title>Rowing Club & Program Directory | CrewSync</title>
-        <meta name="description" content="Find rowing clubs and programs using CrewSync. Browse programs by location, division, and type." />
-        <meta property="og:title" content="Rowing Club & Program Directory | CrewSync" />
-        <meta property="og:description" content="Browse all rowing programs using CrewSync — filter by location, division, and program type." />
-        <meta name="robots" content="index, follow" />
-      </head>
-
       <div className="min-h-screen bg-background">
         {/* Header */}
         <header className="border-b border-border bg-background sticky top-0 z-20">

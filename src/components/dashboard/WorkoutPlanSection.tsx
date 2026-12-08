@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/hooks/use-toast";
 import {
   CalendarDays, ChevronDown, ChevronUp, Download, Dumbbell,
-  FileImage, Loader2, Printer, Share2, Utensils, Settings2, Check, AlertTriangle,
+  FileImage, Loader2, Printer, Share2, Settings2, Check, AlertTriangle,
 } from "lucide-react";
 import { SpreadsheetUpload } from "./SpreadsheetUpload";
 import { PrintableWeeklyPlan } from "./PrintableWeeklyPlan";
@@ -455,26 +455,6 @@ const YogaBlock = ({ yogaSession }: { yogaSession: any }) => {
   );
 };
 
-const MealBlock = ({ mealPlan }: { mealPlan: any }) => {
-  if (!mealPlan) return null;
-  return (
-    <div className="border-l-2 border-secondary/30 pl-3">
-      <div className="flex items-center gap-2 mb-2">
-        <Utensils className="h-4 w-4 text-secondary" />
-        <span className="font-medium">Meal Plan</span>
-        {mealPlan.totalCalories && <Badge variant="secondary" className="text-xs">{mealPlan.totalCalories} cal</Badge>}
-      </div>
-      <div className="grid gap-1 text-sm">
-        {mealPlan.breakfast && <div><span className="font-medium">Breakfast:</span> {mealPlan.breakfast}</div>}
-        {mealPlan.lunch && <div><span className="font-medium">Lunch:</span> {mealPlan.lunch}</div>}
-        {mealPlan.dinner && <div><span className="font-medium">Dinner:</span> {mealPlan.dinner}</div>}
-        {mealPlan.snacks && <div><span className="font-medium">Snacks:</span> {mealPlan.snacks}</div>}
-        {mealPlan.macros && <div className="text-xs text-muted-foreground mt-1">Macros: {mealPlan.macros}</div>}
-      </div>
-    </div>
-  );
-};
-
 // New session block for required/optional new schema.
 //
 // This used to gate every detail on `session_type === "erg"` (and the Lift badge
@@ -609,7 +589,8 @@ const DayCardBody = ({ day, dayIndex }: DayCardProps) => {
 
   // Old schema fallback
   const hasPlainWorkout = typeof day?.workout === "string" && day.workout.length > 0;
-  const hasStructured = !hasPlainWorkout && (day?.ergWorkout || day?.strengthWorkout || day?.yogaSession || day?.mealPlan);
+  // Legacy day.mealPlan is ignored: meal plans were cut in the team-first rework.
+  const hasStructured = !hasPlainWorkout && (day?.ergWorkout || day?.strengthWorkout || day?.yogaSession);
 
   return (
     <div className="p-4 border rounded-lg space-y-3">
@@ -620,7 +601,6 @@ const DayCardBody = ({ day, dayIndex }: DayCardProps) => {
           {day.ergWorkout && <ErgBlock ergWorkout={day.ergWorkout} />}
           {day.strengthWorkout && <StrengthBlock strengthWorkout={day.strengthWorkout} />}
           {day.yogaSession && <YogaBlock yogaSession={day.yogaSession} />}
-          {day.mealPlan && <MealBlock mealPlan={day.mealPlan} />}
         </>
       )}
       {!hasPlainWorkout && !hasStructured && (
@@ -722,7 +702,7 @@ const SharePlanDialog = ({ planId, friends, teams, isCoach, onShare }: SharePlan
             </div>
           )}
           {!hasFriends && !hasTeams && (
-            <p className="text-muted-foreground text-center py-4">Add friends or create teams to share plans</p>
+            <p className="text-muted-foreground text-center py-4">Create a team to share plans</p>
           )}
         </div>
       </DialogContent>

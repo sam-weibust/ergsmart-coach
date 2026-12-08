@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { Fragment, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, X, ChevronDown, ChevronUp, Sparkles, Users, Zap, Shield, Building2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -107,12 +107,9 @@ const INDIVIDUAL_PLANS = [
     ctaHref: null,
     features: [
       "Everything in Free",
-      "AI workout feedback and pacing analysis",
-      "Daily AI workout suggestions",
       "Recruiting profile with AI summary + shareable link",
       "College target list with AI fit scores",
       "Recruiting email generator",
-      "Weekly insight summary",
       "Full recruiting tools (PDF export, combine score, national ranking)",
     ],
   },
@@ -129,7 +126,6 @@ const INDIVIDUAL_PLANS = [
       "Everything in Pro",
       "Higher AI request limits",
       "AI-generated personal training plan with calendar",
-      "Long-term development projections",
       "Multi-season tracking",
       "Priority AI responses",
       "Early feature access",
@@ -247,8 +243,7 @@ const COMPARISON_GROUPS = [
   {
     label: "AI Features",
     rows: [
-      { feature: "AI workout feedback", free: false, pro: true, elite: true, team: true, eliteTeam: true },
-      { feature: "Daily AI suggestions", free: false, pro: true, elite: true, team: false, eliteTeam: true },
+      { feature: "AI erg result analysis for coaches", free: false, pro: false, elite: false, team: true, eliteTeam: true },
       { feature: "AI personal training plan", free: false, pro: false, elite: true, team: false, eliteTeam: true },
       { feature: "Higher AI request limits", free: false, pro: false, elite: true, team: false, eliteTeam: true },
       { feature: "Team-wide AI coach", free: false, pro: false, elite: false, team: "Limited", eliteTeam: true },
@@ -258,7 +253,6 @@ const COMPARISON_GROUPS = [
     label: "Analytics",
     rows: [
       { feature: "Erg results and history", free: true, pro: true, elite: true, team: true, eliteTeam: true },
-      { feature: "Long-term development projections", free: false, pro: false, elite: true, team: false, eliteTeam: true },
       { feature: "Multi-season tracking", free: false, pro: false, elite: true, team: false, eliteTeam: true },
     ],
   },
@@ -570,7 +564,7 @@ export default function PricingPage() {
           </div>
           <h1 className="text-4xl sm:text-5xl font-black text-foreground">Simple, transparent pricing</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Free forever for individual athletes. Powerful AI tools for those who want an edge. Team plans for coaches who want to run a world-class program.
+            Team plans for coaches who want to run a world-class program. Athletes join free with a join code, with recruiting tools for those who want an edge.
           </p>
           {/* SafeSport Badge */}
           <div className="flex justify-center mt-4">
@@ -656,7 +650,7 @@ export default function PricingPage() {
               <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 <span className="font-bold text-slate-900 dark:text-white">CrewLAB charges $167/month</span> for communication tools only.{" "}
                 <span className="font-bold text-slate-900 dark:text-white">CrewSync at ${TEAM_PRO_PRICING[teamSize].price}/month</span> includes everything CrewLAB does{" "}
-                <span className="italic">plus</span> Concept2 sync, live PM5 tracking, AI lineup optimizer, on-water tracking, recruiting tools, and more.
+                <span className="italic">plus</span> Concept2 sync, erg piece assignments, AI lineup optimizer, on-water tracking, recruiting tools, and more.
               </p>
             </div>
 
@@ -684,7 +678,7 @@ export default function PricingPage() {
           <h2 className="text-3xl font-black text-center text-foreground">Why sign up now?</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI coaching, recruiting tools, team management — completely free while we're in beta.", color: "text-blue-500" },
+              { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI team plans, recruiting tools, team management — completely free while we're in beta.", color: "text-blue-500" },
               { icon: Shield, title: "Lock in 20% off, forever", desc: "Beta users are flagged in our system. When billing launches you automatically receive 20% off your chosen plan for life.", color: "text-green-500" },
               { icon: Sparkles, title: "Help shape the product", desc: "Your feedback directly influences what gets built. Beta users get early access to new features before anyone else.", color: "text-purple-500" },
             ].map(({ icon: Icon, title, desc, color }) => (
@@ -714,8 +708,8 @@ export default function PricingPage() {
               </thead>
               <tbody>
                 {COMPARISON_GROUPS.map((group) => (
-                  <>
-                    <tr key={group.label} className="bg-muted/60">
+                  <Fragment key={group.label}>
+                    <tr className="bg-muted/60">
                       <td colSpan={6} className="py-2 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         {group.label}
                       </td>
@@ -730,7 +724,7 @@ export default function PricingPage() {
                         <td className="py-2.5 px-3"><Cell value={row.eliteTeam} /></td>
                       </tr>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
