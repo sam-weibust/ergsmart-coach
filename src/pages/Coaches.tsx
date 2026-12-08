@@ -7,41 +7,41 @@ const Coaches = () => {
   const problemCards = [
     {
       icon: "📋",
-      title: "Lineups on Spreadsheets",
-      desc: "Managing boat lineups in Excel means version conflicts, no history, and wasted time before every practice.",
+      title: "Lineups in Group Texts",
+      desc: "Boat lineups built in Excel and sent by text mean version conflicts, no history, and athletes who never saw the change.",
     },
     {
       icon: "🖥️",
-      title: "Erg Data in Concept2",
-      desc: "Athlete scores live in a separate logbook you can't annotate, filter, or compare across your whole roster.",
+      title: "Erg Results Everywhere",
+      desc: "Scores scattered across Concept2 logbooks, screenshots and clipboards, never collected against the piece you assigned.",
     },
     {
       icon: "📄",
-      title: "Splits Lost on Paper",
-      desc: "Seat race and piece results scribbled on clipboards get lost — there's no cumulative record to build on.",
+      title: "One Plan, Thirty Paces",
+      desc: "A season plan in a spreadsheet can't give every athlete their own targets, and nobody can see who actually did the work.",
     },
   ];
 
   const featureCards = [
     {
       icon: "📅",
-      title: "Today Tab",
-      desc: "See every athlete's scheduled workout, check-in status, and wellness flag at a glance. One dashboard to start every coaching day.",
+      title: "Coach Today",
+      desc: "Draft today's workout and publish it when you're ready; drafts stay hidden from athletes. Take attendance with live check-ins and see who is at practice before launch.",
     },
     {
       icon: "🚣",
-      title: "Lineup Builder",
-      desc: "Drag-and-drop athletes into boat seats with AI-suggested configurations. Publish lineups to the whole team in one tap.",
+      title: "Lineups + Optimizer",
+      desc: "Assign athletes seat by seat, coxswain to bow, and publish so everyone sees their boat. The AI lineup optimizer weighs erg, on-water and seat race data.",
     },
     {
       icon: "⚡",
-      title: "Erg Workout Assignment",
-      desc: "Assign specific erg pieces to individuals or groups. Athletes see them in-app and results flow back automatically.",
+      title: "Erg Piece Assignments",
+      desc: "Assign pieces with targets relative to each athlete's 2K and collect results as they come in. Concept2 sync brings team results onto the team leaderboard.",
     },
     {
       icon: "🗓️",
-      title: "Practice Calendar",
-      desc: "Plan the full season with a visual calendar. Set on-water, erg, and rest days and push updates instantly to every athlete.",
+      title: "Team Training Plans",
+      desc: "Generate one AI plan for the whole team, personalized to each athlete's 2K, or import the plan you already use from a spreadsheet. Athletes see it on their calendar.",
     },
     {
       icon: "🏁",
@@ -49,9 +49,9 @@ const Coaches = () => {
       desc: "Log piece times and swaps as you race. The system calculates cumulative differentials and ranks automatically.",
     },
     {
-      icon: "📊",
-      title: "Load Management",
-      desc: "Fatigue heatmap across your roster flags athletes at risk before breakdown. Balance training load across the week.",
+      icon: "💬",
+      title: "Team Communication",
+      desc: "A moderated message board, SafeSport-compliant coach messaging, push notifications and weekly progress emails to parents. Coxswains log practice from the launch.",
     },
   ];
 
@@ -133,10 +133,10 @@ const Coaches = () => {
             FOR COACHES
           </span>
           <h1 style={{ color: "#1A1A2E", fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 900, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
-            Run Your Program<br />Smarter.
+            Run Your Whole Team<br />From One Place.
           </h1>
           <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 0 44px", maxWidth: "600px" }}>
-            Everything your program needs in one place — lineups, erg data, seat racing, load management, and team communication.
+            Workouts, lineups, attendance, erg pieces, seat racing and team training plans for high school, club and college programs. Athletes join your team with a code.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center", marginBottom: "20px" }}>
             <button
@@ -191,7 +191,7 @@ const Coaches = () => {
             Built for how coaches actually work.
           </h2>
           <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "16px", textAlign: "center", maxWidth: "560px", margin: "0 auto 48px" }}>
-            Six tools that replace the spreadsheets, notebooks, and disconnected apps.
+            Six tools that replace the spreadsheets, group texts and disconnected apps. Plus season management, multi-season analytics, season recaps, regattas, a recruiting hub, team branding and an athletic director dashboard.
           </p>
           <div className="coaches-features-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
             {featureCards.map((card) => (
@@ -257,7 +257,7 @@ const Coaches = () => {
                 $49<span style={{ fontSize: "15px", fontWeight: 500, color: "rgba(26,26,46,0.56)" }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                {["Lineup Builder + Seat Racing", "Erg Workout Assignment", "Practice Calendar + Load Management"].map((f) => (
+                {["Lineup Builder + Seat Racing", "Erg Piece Assignments + Attendance", "Practice Calendar + Spreadsheet Plan Import"].map((f) => (
                   <li key={f} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#1A1A2E", fontSize: "14px" }}>
                     <span style={{ color: "#1A1A2E", fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
                     {f}
@@ -280,7 +280,7 @@ const Coaches = () => {
                 $99<span style={{ fontSize: "15px", fontWeight: 500, color: "rgba(26,26,46,0.56)" }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                {["Everything in Team Pro", "Recruiting profiles + parent reports", "Athletic director dashboard"].map((f) => (
+                {["Everything in Team Pro", "AI team training plans + lineup optimizer", "Recruiting profiles + parent reports", "Athletic director dashboard"].map((f) => (
                   <li key={f} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#1A1A2E", fontSize: "14px" }}>
                     <span style={{ color: "#1A1A2E", fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
                     {f}
@@ -309,10 +309,10 @@ const Coaches = () => {
       <section style={{ backgroundColor: "#1A1A2E", padding: "96px 24px", textAlign: "center" }}>
         <div style={{ maxWidth: "640px", margin: "0 auto" }}>
           <h2 style={{ color: "#ffffff", fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 900, margin: "0 0 16px", letterSpacing: "-0.03em" }}>
-            Ready to run a smarter program?
+            Ready to run practice in CrewSync?
           </h2>
           <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "17px", margin: "0 0 40px", lineHeight: 1.6 }}>
-            Get your team set up in under 10 minutes. Free during beta.
+            Create your team, share the join code, and publish tomorrow's workout in under 10 minutes. Free during beta.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center" }}>
             <button className="btn-primary-invert" style={{ fontSize: "13px", padding: "15px 32px" }} onClick={() => navigate("/auth/signup")}>
@@ -340,7 +340,7 @@ const Coaches = () => {
                 <img src={logoIcon} alt="CrewSync" style={{ height: "32px", width: "32px", objectFit: "contain", borderRadius: "6px" }} />
                 <span style={{ color: "#ffffff", fontWeight: 800, fontSize: "18px" }}>CrewSync</span>
               </div>
-              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "14px", margin: 0 }}>Built for rowers who want more.</p>
+              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "14px", margin: 0 }}>Built for rowing programs and the coaches who run them.</p>
             </div>
             <nav className="footer-links" style={{ display: "flex", gap: "24px", flexWrap: "wrap", alignItems: "center" }}>
               {[

@@ -700,20 +700,20 @@ const LandingPage = () => {
           <div className="lp-hero__col">
             <div className="lp-eyebrow">
               <span className="lp-eyebrow__rule" />
-              <span className="lp-eyebrow__text">Crew Management Platform</span>
+              <span className="lp-eyebrow__text">Team Platform for Rowing Programs</span>
             </div>
 
             <h1 className="lp-hero__title">
-              <span className="lp-line">The data behind</span>
+              <span className="lp-line">Run practice.</span>
               <span className="lp-line">
-                every <span className="lp-mark">decision.</span>
+                Move the <span className="lp-mark">whole crew.</span>
               </span>
             </h1>
 
             <p className="lp-hero__sub">
-              CrewSync connects every erg score, every on-water split, and every
-              lineup decision in one place. Built for programs that take the sport
-              seriously.
+              CrewSync is where high school, club and college programs plan the
+              season, publish workouts and lineups, take attendance and collect
+              every erg result. Coaches run the team. Athletes join with a code.
             </p>
 
             <div className="lp-hero__cta">
@@ -734,7 +734,7 @@ const LandingPage = () => {
             <div className="lp-hero__live">
               <span className="lp-hero__dot" />
               <span className="lp-hero__live-text">
-                Live Force Curve — PM5 Bluetooth
+                Live attendance check-ins at every practice
               </span>
             </div>
           </div>
@@ -892,17 +892,17 @@ const LandingPage = () => {
               {
                 num: "01",
                 title: "Your best lineup is in a spreadsheet.",
-                desc: "Built on memory and gut feel with no record of why a decision was made or whether it worked.",
+                desc: "Built on memory and gut feel, texted out the night before, with no record of why a decision was made or whether it worked.",
               },
               {
                 num: "02",
-                title: "Your erg data is in Concept2.",
-                desc: "Where you cannot see it alongside lineup decisions, on-water results, or anything that matters.",
+                title: "Your erg results are everywhere.",
+                desc: "In Concept2 logbooks, group chats and whiteboard photos. Never in one place next to the lineups they should inform.",
               },
               {
                 num: "03",
-                title: "Your on-water splits are on paper.",
-                desc: "Written after practice, then lost. Never connected to the lineup that rowed the piece.",
+                title: "Your training plan lives in a spreadsheet.",
+                desc: "One file for the whole team, paces nobody can personalize, and no way to see who actually showed up and did the work.",
               },
             ].map((col, i) => (
               <Reveal
@@ -1003,7 +1003,7 @@ const LandingPage = () => {
                 letterSpacing: "-0.01em",
               }}
             >
-              One platform. Every tool.
+              Everything your program runs on.
             </h2>
           </Reveal>
 
@@ -1018,40 +1018,40 @@ const LandingPage = () => {
           >
             {[
               {
-                tag: "Coach Daily",
-                title: "Today Tab",
-                desc: "Every morning — lineups, attendance responses, workout, and weather in one screen. Know who is coming before you leave the house.",
-                data: "Push notification on every absence",
+                tag: "Practice",
+                title: "Coach Today",
+                desc: "Draft the workout and publish it when you are ready. Drafts stay hidden from athletes. Take attendance with live check-ins and see who is on the water before launch.",
+                data: "Workout · Lineups · Attendance on one screen",
               },
               {
-                tag: "Coach Lineups",
-                title: "Lineup Builder",
-                desc: "Drag athletes into any boat configuration. Save templates. AI optimizer recommends the best lineup using erg, on-water, and seat race data together.",
+                tag: "Lineups",
+                title: "Lineups and Seat Racing",
+                desc: "Build lineups seat by seat, then publish them so every athlete sees their boat and seat. Run seat races and let the AI lineup optimizer weigh erg, on-water and seat race data.",
                 data: "Erg 40% · On-water 30% · Seat race 30%",
               },
               {
-                tag: "Coach Assignments",
-                title: "Erg Workout Assignment",
-                desc: "Set target splits as 2K plus or minus seconds — they personalize automatically to each athlete's pace. See every result color coded the moment they log.",
+                tag: "Erg Pieces",
+                title: "Assignments and Results",
+                desc: "Assign a piece with targets relative to each athlete's 2K and collect every result as it comes in. Concept2 sync pulls team results in and fills the team leaderboard.",
                 data: "One target. Every athlete sees their number.",
               },
               {
-                tag: "Coach History",
-                title: "Practice Calendar",
-                desc: "Every session stored permanently — lineup, planned workout, logged splits, weather, attendance. Tap any day. See the full picture.",
-                data: "Your program's institutional memory",
+                tag: "Training Plans",
+                title: "AI Team Training Plans",
+                desc: "Generate one plan for the whole team, personalized to each athlete's 2K, or import the plan you already use from a spreadsheet. Athletes can add a personal plan and see it all on a calendar.",
+                data: "Generate or import · Personalized to every 2K",
               },
               {
-                tag: "Athlete Erg",
-                title: "Live PM5 Tracking",
-                desc: "Connect to any PM5 via Bluetooth. Split, watts, stroke rate, drive length, and force curves in real time. Full Concept2 logbook sync via OAuth.",
-                data: "Verified scores only on the leaderboard",
+                tag: "Communication",
+                title: "Board, Messages and Parents",
+                desc: "A moderated team message board, SafeSport-compliant coach messaging, push notifications and weekly progress emails to parents. Coxswains log practice from the launch.",
+                data: "Every message where staff can see it",
               },
               {
-                tag: "Athlete Training",
-                title: "AI Training Plans",
-                desc: "Personalized plans built on real competitive rowing methodology. Every pace target relative to your 2K. Choose your goal, intensity, and target date.",
-                data: "UT2 to UT1 to AT to TR1 to TR2",
+                tag: "Program",
+                title: "Seasons and Program Tools",
+                desc: "Practice calendar, season management, multi-season analytics, season recap reports, regattas, recruiting hub, team branding with a public portal, and an athletic director dashboard.",
+                data: "Organization plan for multi-team programs",
               },
             ].map((card, i) => (
               <Reveal
@@ -1265,10 +1265,10 @@ const LandingPage = () => {
                 }}
               >
                 {[
-                  "Full coaching tools",
+                  "Workouts, attendance and practice calendar",
                   "Lineup builder and seat racing",
-                  "Erg workout assignments",
-                  "Practice calendar",
+                  "Erg assignments and team results",
+                  "AI team plans and spreadsheet import",
                   "Athletes inherit Pro",
                 ].map((f) => (
                   <li
@@ -1416,7 +1416,7 @@ const LandingPage = () => {
               >
                 {[
                   "Everything in Team Pro",
-                  "Unlimited AI features",
+                  "Season analytics and recap reports",
                   "Race lineup optimizer",
                   "Coach AI assistant",
                   "Athletes inherit Elite",
@@ -1467,7 +1467,7 @@ const LandingPage = () => {
                 margin: 0,
               }}
             >
-              Individual plans from free.{" "}
+              Organization plans for multi-team programs.{" "}
               <a
                 href="/pricing"
                 style={{ color: "var(--lp-blue-accent)", textDecoration: "none" }}
@@ -1509,7 +1509,7 @@ const LandingPage = () => {
                 lineHeight: 1.1,
               }}
             >
-              Every meter. Every decision. <em>Connected.</em>
+              One team. One plan. <em>Every seat.</em>
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
@@ -1523,7 +1523,7 @@ const LandingPage = () => {
                 lineHeight: 1.7,
               }}
             >
-              Set up your program in five minutes. Free during beta.
+              Create your team, share the join code, and run tomorrow's practice in CrewSync. Free during beta.
             </p>
           </Reveal>
           <Reveal delay={0.2}>
@@ -1626,7 +1626,7 @@ const LandingPage = () => {
                   fontWeight: 300,
                 }}
               >
-                Built for rowers who take the sport seriously.
+                Built for rowing programs that take the sport seriously.
               </p>
             </div>
             <nav
@@ -1640,11 +1640,10 @@ const LandingPage = () => {
                     document.getElementById("features")?.scrollIntoView({ behavior: "smooth" }),
                 },
                 { label: "Pricing", action: () => navigate("/pricing") },
-                // Regattas and calculators are in-app surfaces, not standalone
-                // routes — /regattas and /calculators 404'd. /dashboard bounces
-                // signed-out visitors to /auth, which is the intended funnel.
+                // Regattas is an in-app surface, not a standalone route —
+                // /regattas 404'd. /dashboard bounces signed-out visitors to
+                // /auth, which is the intended funnel.
                 { label: "Regattas", action: () => navigate("/dashboard") },
-                { label: "Calculators", action: () => navigate("/dashboard") },
                 { label: "For Coaches", action: () => navigate("/coaches") },
                 { label: "Login", action: () => navigate("/auth") },
               ].map(({ label, action }) => (
