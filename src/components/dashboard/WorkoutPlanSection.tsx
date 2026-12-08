@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { getSessionUser } from '@/lib/getUser';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -744,12 +744,13 @@ type PlanListProps = {
   onRegenerate: (months?: number) => void;
   isRegenerating: boolean;
   canRegenerate: boolean;
+  title?: string;
 };
 
 const PlanList = ({
   plans, plansLoading, expandedWeeks, setExpandedWeeks,
   friends, teams, isCoach, userName, onDeletePlan, onSharePlan,
-  onRegenerate, isRegenerating, canRegenerate,
+  onRegenerate, isRegenerating, canRegenerate, title = "Your Training Plans",
 }: PlanListProps) => {
   const [calendarPlanIds, setCalendarPlanIds] = useState<Set<string>>(new Set());
   const [activePlanId, setActivePlanId] = useState<string>(() => {
@@ -759,7 +760,7 @@ const PlanList = ({
   if (plansLoading) {
     return (
       <Card>
-        <CardHeader><CardTitle>Your Training Plans</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-20 rounded-md border border-border bg-surface-2" />
@@ -788,7 +789,7 @@ const PlanList = ({
 
   return (
     <Card>
-      <CardHeader><CardTitle>Your Training Plans</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
       <CardContent>
         <Accordion
           type="single"
@@ -908,7 +909,9 @@ const PlanList = ({
                     )}
 
                     <div className="flex flex-wrap gap-2 pt-4 border-t">
-                      <SharePlanDialog planId={plan.id} friends={friends} teams={teams} isCoach={isCoach} onShare={onSharePlan} />
+                      {isCoach && !!teams && teams.length > 0 && (
+                        <SharePlanDialog planId={plan.id} friends={friends} teams={teams} isCoach={isCoach} onShare={onSharePlan} />
+                      )}
                       <Button variant="outline" size="sm" onClick={() => downloadICS(plan)}>
                         <Download className="h-4 w-4 mr-2" />
                         Export .ics
@@ -1230,7 +1233,14 @@ const PlanCalendarView = ({ plan }: { plan: WorkoutPlan }) => {
 
 // ─── Main section ─────────────────────────────────────────────────────────────
 
-export const WorkoutPlanSection = () => {
+/**
+ * Training plans for an athlete on a team.
+ *  - scope "team": plans the coach generated or imported for the whole team
+ *    (workout_plans rows with is_coach_assigned). Read-only list + calendar.
+ *  - scope "personal": the athlete's own generated or uploaded plans, plus the
+ *    personal plan generator.
+ */
+export const WorkoutPlanSection = ({ scope = "personal" }: { scope?: "team" | "personal" } = {}) => {
   const [showWizard, setShowWizard] = useState(false);
   const [expandedWeeks, setExpandedWeeks] = useState<Record<string, string[]>>({});
   const [generationProgress, setGenerationProgress] = useState<GenerationProgressState>({ currentBatch: 0, totalBatches: 0 });
@@ -1279,19 +1289,7 @@ export const WorkoutPlanSection = () => {
     staleTime: 24 * 60 * 60 * 1000,
   });
 
-  const { data: friends } = useQuery<any[]>({
-    queryKey: ["friends-for-sharing"],
-    queryFn: async () => {
-      const user = await getSessionUser();
-      if (!user) return [];
-      const { data } = await supabase
-        .from("friendships")
-        .select("*, friend:profiles!friendships_friend_id_fkey(id, full_name, email)")
-        .eq("user_id", user.id)
-        .eq("status", "accepted");
-      return (data || []) as any[];
-    },
-  });
+  const friends: Friend[] = [];
 
   const { data: teams } = useQuery<Team[]>({
     queryKey: ["teams-for-sharing"],
@@ -1303,10 +1301,9 @@ export const WorkoutPlanSection = () => {
     },
   });
 
-  // Show wizard if no saved prefs
-  useEffect(() => {
-    if (!prefsLoading && !savedPrefs) setShowWizard(true);
-  }, [prefsLoading, savedPrefs]);
+  const scopedPlans = (plans || []).filter((p) =>
+    scope === "team" ? !!p.is_coach_assigned : !p.is_coach_assigned,
+  );
 
   const savePrefsAndGenerate = useMutation({
     mutationFn: async (prefs: PlanPreferences & { months: number }) => {
@@ -1472,6 +1469,36 @@ export const WorkoutPlanSection = () => {
     return `${goalLabels[savedPrefs.training_goal] || savedPrefs.training_goal} • ${savedPrefs.intensity} intensity${savedPrefs.include_lifting ? ` • Lifting ${savedPrefs.lifting_days_per_week}x/week` : " • No lifting"}`;
   })() : null;
 
+  if (scope === "team") {
+    if (!plansLoading && scopedPlans.length === 0) {
+      return (
+        <p className="text-sm italic text-subtle">
+          Your coach hasn't published a team plan yet. When they do, it appears here personalized to your 2K.
+        </p>
+      );
+    }
+    return (
+      <Base2kContext.Provider value={base500}>
+        <PlanList
+          plans={scopedPlans}
+          plansLoading={plansLoading}
+          expandedWeeks={expandedWeeks}
+          setExpandedWeeks={setExpandedWeeks}
+          friends={friends}
+          teams={teams}
+          isCoach={isCoach}
+          userName={profile?.full_name ?? null}
+          onDeletePlan={(planId) => deletePlan.mutate(planId)}
+          onSharePlan={(args) => sharePlan.mutate(args)}
+          onRegenerate={() => {}}
+          isRegenerating={false}
+          canRegenerate={false}
+          title="Team plan"
+        />
+      </Base2kContext.Provider>
+    );
+  }
+
   if (showWizard) {
     return (
       <Base2kContext.Provider value={base500}>
@@ -1490,11 +1517,9 @@ export const WorkoutPlanSection = () => {
           totalBatches={generationProgress.totalBatches}
           isGenerating={savePrefsAndGenerate.isPending}
         />
-        {plans && plans.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setShowWizard(false)}>
-            View existing plans
-          </Button>
-        )}
+        <Button variant="ghost" size="sm" onClick={() => setShowWizard(false)}>
+          {scopedPlans.length > 0 ? "View my plans" : "Cancel"}
+        </Button>
       </div>
       </Base2kContext.Provider>
     );
@@ -1503,6 +1528,15 @@ export const WorkoutPlanSection = () => {
   return (
     <Base2kContext.Provider value={base500}>
     <div className="space-y-6">
+      {!savedPrefs && !prefsLoading && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Build a personal plan around your goals. It uses your team's training philosophy when your coach has set one, and a proven default otherwise.
+          </p>
+          <Button onClick={() => setShowWizard(true)}>Generate my plan</Button>
+        </div>
+      )}
+
       {/* Current preferences summary + regenerate */}
       {savedPrefs && (
         <Card>
@@ -1547,10 +1581,8 @@ export const WorkoutPlanSection = () => {
         </Card>
       )}
 
-      <SpreadsheetUpload />
-
       <PlanList
-        plans={plans || []}
+        plans={scopedPlans}
         plansLoading={plansLoading}
         expandedWeeks={expandedWeeks}
         setExpandedWeeks={setExpandedWeeks}
@@ -1577,7 +1609,10 @@ export const WorkoutPlanSection = () => {
         }}
         isRegenerating={savePrefsAndGenerate.isPending}
         canRegenerate={isProfileComplete}
+        title="My plans"
       />
+
+      <SpreadsheetUpload />
     </div>
     </Base2kContext.Provider>
   );

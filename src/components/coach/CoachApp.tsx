@@ -6,19 +6,27 @@ import { useTeamBranding } from "@/context/TeamBrandingContext";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefresh";
 import CoachTodayView from "@/components/dashboard/team-optimization/CoachTodayView";
-import CoachMoreGrid from "./CoachMoreGrid";
+import CoachTeamList, { TEAM_SECTION_KEYS, useIsOrgAdmin } from "./CoachTeamList";
+import CoachConcept2Panel from "./CoachConcept2Panel";
+import AthleticDirectorPanel from "./AthleticDirectorPanel";
 import CoachSettings from "./CoachSettings";
 import ImportTeamPlan from "./ImportTeamPlan";
 import GenerateTeamPlan from "./GenerateTeamPlan";
 import TeamPlans from "./TeamPlans";
 import TeamOptimizationDashboard from "@/components/dashboard/team-optimization/TeamOptimizationDashboard";
+import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection";
+import OrganizationSection from "@/components/dashboard/OrganizationSection";
+import AthleticDirectorDashboard from "@/components/dashboard/AthleticDirectorDashboard";
 import { AppStoreBanner } from "@/components/AppStoreBanner";
 import { Button } from "@/components/ui/button";
-import { Home, Grid3X3, Settings } from "lucide-react";
+import { Home, Users, Settings, ChevronLeft, Loader2 } from "lucide-react";
 import { format } from "date-fns";
-import { Loader2 } from "lucide-react";
 
-type CoachTab = "today" | "more" | "settings";
+type CoachTab = "today" | "team" | "settings";
+
+// Team rows that don't render inside TeamOptimizationDashboard. Everything else
+// in TEAM_SECTION_KEYS renders TOD in embedded mode at that section.
+const ORG_SECTIONS = new Set(["org_section", "ad_dashboard"]);
 
 interface Props {
   profile: any;
@@ -26,7 +34,7 @@ interface Props {
 
 const CoachApp = ({ profile }: Props) => {
   const [activeTab, setActiveTab] = useState<CoachTab>("today");
-  const [moreSection, setMoreSection] = useState<string | null>(null);
+  const [teamSection, setTeamSection] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { primaryColor, teamName } = useTeamBranding();
 
@@ -103,119 +111,123 @@ const CoachApp = ({ profile }: Props) => {
 
   const teamMembers = coachTeam?.team_members || [];
 
-  const handleNavigateFromToday = (section: string) => {
-    setMoreSection(section);
-    setActiveTab("more");
-  };
+  const { data: isOrgAdmin = false } = useIsOrgAdmin(profile?.id);
 
-  const handleNavigateFromMore = (section: string) => {
-    setMoreSection(section);
-  };
-
-  const handleMoreTabClick = () => {
-    setMoreSection(null);
-    setActiveTab("more");
+  // Opens the Team tab at a section. Unknown keys (cut features, typos) land
+  // on the Team list instead of silently rendering some other screen.
+  const openTeamSection = (section: string | null) => {
+    setTeamSection(section && TEAM_SECTION_KEYS.has(section) ? section : null);
+    setActiveTab("team");
+    containerRef.current?.scrollTo({ top: 0 });
   };
 
   const NAV_TABS = [
     { id: "today" as CoachTab, label: "Today", icon: Home },
-    { id: "more" as CoachTab, label: "More", icon: Grid3X3 },
+    { id: "team" as CoachTab, label: "Team", icon: Users },
     { id: "settings" as CoachTab, label: "Settings", icon: Settings },
   ];
+
+  const loadingView = (
+    <div className="flex items-center justify-center py-12">
+      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+    </div>
+  );
+
+  // Team-less coach: every team section needs a team. Send them to the
+  // Create Team form in Settings.
+  const noTeamView = (backLabel?: string) => (
+    <div className="flex flex-col items-center justify-center py-12 gap-4 text-center px-6">
+      <p className="text-muted-foreground text-sm">You don't have a team yet.</p>
+      <p className="text-xs text-muted-foreground">
+        Create one to start building lineups, plans and practices.
+      </p>
+      <Button onClick={() => { setTeamSection(null); setActiveTab("settings"); }}>
+        <Settings className="h-4 w-4 mr-2" />
+        Create your team
+      </Button>
+      {backLabel && (
+        <Button variant="ghost" size="sm" onClick={() => setTeamSection(null)}>
+          {backLabel}
+        </Button>
+      )}
+    </div>
+  );
+
+  const renderTeamSection = (section: string) => {
+    // Organization rows don't need a team, only an organization_admins row.
+    if (ORG_SECTIONS.has(section)) {
+      if (!isOrgAdmin) return null;
+      return section === "org_section"
+        ? <OrganizationSection profile={profile} />
+        : <AthleticDirectorDashboard profile={profile} />;
+    }
+
+    if (!coachTeam) {
+      if (teamLoading) return loadingView;
+      return noTeamView("Back to Team");
+    }
+
+    switch (section) {
+      case "import_team_plan":
+        return <ImportTeamPlan teamId={coachTeam.id} coachId={profile.id} />;
+      case "generate_team_plan_default":
+        return <GenerateTeamPlan teamId={coachTeam.id} coachId={profile.id} profile={profile} />;
+      case "team_plans":
+        return <TeamPlans teamId={coachTeam.id} coachId={profile.id} />;
+      case "concept2":
+        return <CoachConcept2Panel onNavigate={openTeamSection} />;
+      case "regattas":
+        return <RegattasSection profile={profile} isCoach={true} />;
+      case "organization":
+        return <AthleticDirectorPanel teamId={coachTeam.id} />;
+      default:
+        return (
+          <TeamOptimizationDashboard
+            key={section}
+            teamId={coachTeam.id}
+            teamName={coachTeam.name}
+            teamMembers={teamMembers}
+            isCoach={true}
+            profile={profile}
+            initialSection={section}
+            embedded
+          />
+        );
+    }
+  };
 
   const renderContent = () => {
     if (activeTab === "settings") {
       return <CoachSettings profile={profile} coachTeam={coachTeam} />;
     }
 
-    if (activeTab === "more") {
-      // No team yet: every grid item except Team Settings needs one. Previously
-      // `if (moreSection && coachTeam)` silently rendered the grid again, so a
-      // team-less coach could never reach the Create Team form the Today tab
-      // tells them to use. Team Settings is now always reachable.
-      if (moreSection && !coachTeam) {
-        if (teamLoading) {
-          return (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          );
-        }
-        if (moreSection === "settings") {
-          return <CoachSettings profile={profile} coachTeam={null} />;
-        }
-        return (
-          <div className="flex flex-col items-center justify-center py-12 gap-4 text-center px-6">
-            <p className="text-sm text-muted-foreground">
-              You need a team before you can use this.
-            </p>
-            <Button onClick={() => setMoreSection("settings")}>
-              <Settings className="h-4 w-4 mr-2" />
-              Create your team
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setMoreSection(null)}>
-              Back to More
-            </Button>
-          </div>
-        );
+    if (activeTab === "team") {
+      const section =
+        teamSection && TEAM_SECTION_KEYS.has(teamSection) && (!ORG_SECTIONS.has(teamSection) || isOrgAdmin)
+          ? teamSection
+          : null;
+      if (!section) {
+        return <CoachTeamList profile={profile} onNavigate={openTeamSection} />;
       }
-
-      if (moreSection && coachTeam) {
-        if (moreSection === "import_team_plan") {
-          return <ImportTeamPlan teamId={coachTeam.id} coachId={profile.id} />;
-        }
-        if (moreSection === "generate_team_plan_default") {
-          return <GenerateTeamPlan teamId={coachTeam.id} coachId={profile.id} profile={profile} mode="default" />;
-        }
-        if (moreSection === "generate_team_plan_custom") {
-          return <GenerateTeamPlan teamId={coachTeam.id} coachId={profile.id} profile={profile} mode="custom" />;
-        }
-        if (moreSection === "team_plans") {
-          return <TeamPlans teamId={coachTeam.id} coachId={profile.id} />;
-        }
-        // Render the full TeamOptimizationDashboard at the requested section
-        return (
-          <TeamOptimizationDashboard
-            teamId={coachTeam.id}
-            teamName={coachTeam.name}
-            teamMembers={teamMembers}
-            isCoach={true}
-            profile={profile}
-            initialSection={moreSection}
-          />
-        );
-      }
-      return <CoachMoreGrid onNavigate={handleNavigateFromMore} />;
+      return (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setTeamSection(null)}
+            className="-ml-1 inline-flex min-h-[44px] items-center gap-1 px-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+            Team
+          </button>
+          {renderTeamSection(section)}
+        </div>
+      );
     }
 
     // Today tab
-    if (teamLoading) {
-      return (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      );
-    }
+    if (teamLoading) return loadingView;
 
-    if (!coachTeam) {
-      return (
-        <div className="flex flex-col items-center justify-center py-12 gap-4 text-center px-6">
-          <p className="text-muted-foreground text-sm">You don't have a team yet.</p>
-          <p className="text-xs text-muted-foreground">
-            Create one to start building lineups, plans and practices.
-          </p>
-          <Button
-            onClick={() => {
-              setMoreSection("settings");
-              setActiveTab("more");
-            }}
-          >
-            <Settings className="h-4 w-4 mr-2" />
-            Create your team
-          </Button>
-        </div>
-      );
-    }
+    if (!coachTeam) return noTeamView();
 
     return (
       <CoachTodayView
@@ -225,7 +237,7 @@ const CoachApp = ({ profile }: Props) => {
         profile={profile}
         boats={boats}
         seasonId={null}
-        onNavigate={handleNavigateFromToday}
+        onNavigate={openTeamSection}
       />
     );
   };
@@ -286,12 +298,9 @@ const CoachApp = ({ profile }: Props) => {
               <button
                 key={tab.id}
                 onClick={() => {
-                  if (tab.id === "more") {
-                    handleMoreTabClick();
-                  } else {
-                    setActiveTab(tab.id);
-                    if (tab.id !== "more") setMoreSection(null);
-                  }
+                  // Tapping a tab always lands on its root (Team -> list).
+                  setTeamSection(null);
+                  setActiveTab(tab.id);
                 }}
                 className="flex flex-col items-center justify-center gap-1 flex-1 min-h-[44px] relative transition-colors"
               >

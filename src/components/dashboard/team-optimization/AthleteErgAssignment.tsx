@@ -13,7 +13,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import {
-  ArrowLeft, Clock, Target, Dumbbell, Bluetooth, ClipboardList,
+  ArrowLeft, Clock, Target, Dumbbell, ClipboardList,
   CheckCircle2, ChevronDown, ChevronUp
 } from "lucide-react";
 import { formatSplit } from "./constants";
@@ -187,12 +187,6 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
 
   const updateEntry = (idx: number, field: keyof PieceEntry, value: string) => {
     setPieceEntries(prev => prev.map((e, i) => i === idx ? { ...e, [field]: value } : e));
-  };
-
-  const launchPM5 = () => {
-    window.dispatchEvent(new CustomEvent("navigate_to_live_erg", {
-      detail: { assignmentId: assignment.id, pieces: assignment.pieces || [] },
-    }));
   };
 
   // ── Success screen ─────────────────────────────────────────────────────────
@@ -471,27 +465,18 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
         ))}
       </div>
 
-      {/* Log buttons — only if not completed/excused */}
+      {/* Log button — only if not completed/excused. PM5 logging is hidden:
+          it never recorded against the assignment. Manual entry is the supported path. */}
       {!completed && !excused && (
         <div className="space-y-3 pt-2">
           <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wide">Log This Workout</p>
-          <div className="flex gap-3">
-            <Button
-              className="flex-1 min-h-[52px] text-sm font-semibold flex-col gap-1 h-auto py-3"
-              onClick={launchPM5}
-            >
-              <Bluetooth className="h-5 w-5" />
-              <span>Log with PM5</span>
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1 min-h-[52px] text-sm font-semibold flex-col gap-1 h-auto py-3"
-              onClick={() => setView("log_manual")}
-            >
-              <ClipboardList className="h-5 w-5" />
-              <span>Log Manually</span>
-            </Button>
-          </div>
+          <Button
+            className="w-full min-h-[52px] text-sm font-semibold gap-2"
+            onClick={() => setView("log_manual")}
+          >
+            <ClipboardList className="h-5 w-5" />
+            <span>Enter Your Results</span>
+          </Button>
         </div>
       )}
 

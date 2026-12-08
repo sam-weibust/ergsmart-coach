@@ -5,17 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Pencil, Send, ChevronRight, Plus, X, Save, Loader2, MoreHorizontal,
+  Pencil, Send, ChevronRight, Plus, X, Save, Loader2,
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Sheet, SheetContent, SheetHeader, SheetTitle,
-} from "@/components/ui/sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import TeamMessageBoard from "./TeamMessageBoard";
-import { SIDEBAR_ITEMS } from "./constants";
+import DirectMessages from "./DirectMessages";
 import { cn } from "@/lib/utils";
 
 // Seat display order: Cox (0) then 8 down to 1
@@ -40,7 +37,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   const [workoutEditText, setWorkoutEditText] = useState("");
   const [rosterOpen, setRosterOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [dmOpen, setDmOpen] = useState(false);
   // lineupEdits: { [lineupId]: { [seatNumber]: { user_id, name } | null } }
   const [lineupEdits, setLineupEdits] = useState<Record<string, Record<number, any>>>({});
   const [seatDialog, setSeatDialog] = useState<{ lineupId: string; seatNumber: number } | null>(null);
@@ -287,8 +284,6 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   const hasDraft = !!draftText;
   const hasPublished = !!(practiceEntry as any)?.workout_description;
 
-  const moreSections = SIDEBAR_ITEMS.filter(i => i.key !== "today");
-
   const teamMemberList = teamMembers.map((m: any) => ({
     user_id: m.user_id,
     name: m.profile?.full_name || m.profile?.username || "Unknown",
@@ -514,13 +509,13 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         )}
       </section>
 
-      {/* ── Section 3: Roster (collapsed by default) ────────────────────────────── */}
+      {/* ── Section 3: Attendance (collapsed by default, realtime) ───────────── */}
       <Collapsible open={rosterOpen} onOpenChange={setRosterOpen}>
         <section className="py-4 border-b border-border">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 text-left">
               <div>
-                <div className="label-caption">Roster</div>
+                <div className="label-caption">Attendance</div>
                 <div className="mt-0.5 text-sm text-muted-foreground">
                   {confirmedCount} of {teamMembers.length} confirmed
                 </div>
@@ -562,7 +557,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── Section 4: Messages (collapsed by default) ──────────────────────────── */}
       <Collapsible open={messagesOpen} onOpenChange={setMessagesOpen}>
-        <section className="py-4">
+        <section className="py-4 border-b border-border">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
               <div className="min-w-0 flex-1">
@@ -598,13 +593,40 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         </section>
       </Collapsible>
 
-      {/* ── More Tools button ─────────────────────────────────────────────────── */}
-      <div className="pt-4">
-        <Button variant="outline" className="h-11 w-full gap-2" onClick={() => setMoreOpen(true)}>
-          <MoreHorizontal size={16} strokeWidth={1.5} />
-          More Tools
-        </Button>
-      </div>
+      {/* ── SafeSport direct messages (collapsed by default) ─────────────────── */}
+      <Collapsible open={dmOpen} onOpenChange={setDmOpen}>
+        <section className="py-4">
+          <CollapsibleTrigger asChild>
+            <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
+              <div className="min-w-0 flex-1">
+                <div className="text-base text-foreground">Direct Messages</div>
+                {!dmOpen && (
+                  <div className="mt-0.5 truncate text-sm text-muted-foreground">
+                    SafeSport: visible to all team coaches
+                  </div>
+                )}
+              </div>
+              <ChevronRight
+                size={16} strokeWidth={1.5}
+                className={cn("shrink-0 text-subtle transition-transform duration-fast", dmOpen && "rotate-90")}
+              />
+            </button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="mt-3">
+              {dmOpen && (
+                <DirectMessages
+                  teamId={teamId}
+                  teamMembers={teamMembers}
+                  isCoach={true}
+                  profile={profile}
+                  safesportMode={true}
+                />
+              )}
+            </div>
+          </CollapsibleContent>
+        </section>
+      </Collapsible>
 
       {/* ── Seat Assignment Dialog ───────────────────────────────────────────── */}
       <Dialog open={!!seatDialog} onOpenChange={open => !open && setSeatDialog(null)}>
@@ -638,25 +660,6 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         </DialogContent>
       </Dialog>
 
-      {/* ── More Tools Sheet ─────────────────────────────────────────────────── */}
-      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="max-h-[80vh] overflow-y-auto rounded-t-xl">
-          <SheetHeader>
-            <SheetTitle>Coach Tools</SheetTitle>
-          </SheetHeader>
-          <div className="grid grid-cols-2 gap-2 mt-4 pb-4">
-            {moreSections.map(item => (
-              <button
-                key={item.key}
-                className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-3 text-left text-sm transition-colors duration-fast hover:bg-surface-3 active:bg-surface-3"
-                onClick={() => { onNavigate(item.key); setMoreOpen(false); }}
-              >
-                <span className="text-foreground font-medium">{item.label}</span>
-              </button>
-            ))}
-          </div>
-        </SheetContent>
-      </Sheet>
     </div>
   );
 };

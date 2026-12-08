@@ -45,7 +45,7 @@ function CompletionScreen({ onClose }: { onClose: () => void }) {
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 max-w-sm mx-4 text-center animate-in zoom-in-95">
         <div className="text-5xl mb-4">🎉</div>
         <h2 className="text-2xl font-bold mb-2">You're all set!</h2>
-        <p className="text-muted-foreground">Welcome to CrewSync. Let's go.</p>
+        <p className="text-muted-foreground">Welcome to the team. See you at practice.</p>
       </div>
     </div>
   );

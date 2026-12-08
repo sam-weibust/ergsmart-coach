@@ -5,14 +5,13 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sparkles, Brain, CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
+import { Sparkles, CheckCircle2, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 interface Props {
   teamId: string;
   coachId: string;
   profile: any;
-  mode: "default" | "custom";
 }
 
 type Step = "idle" | "generating" | "personalizing" | "done" | "error";
@@ -21,7 +20,7 @@ const WEEKS_OPTIONS = ["4", "8", "12", "16", "24"];
 const INTENSITIES = ["Easy", "Moderate", "Hard"];
 const GOALS = ["Base Building", "Race Prep", "Tryout Prep", "Off Season"];
 
-const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
+const GenerateTeamPlan = ({ teamId, coachId }: Props) => {
   const { toast } = useToast();
   const [weeks, setWeeks] = useState("8");
   const [intensity, setIntensity] = useState("Moderate");
@@ -31,22 +30,24 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
   const [result, setResult] = useState<{ athletes_updated: number; total_weeks: number } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Check if custom philosophy exists
+  // One generator for every team. If the team already has a saved
+  // team_training_philosophy row (from before the upload UI was cut), use it;
+  // otherwise generate-team-plan falls back to its default methodology.
+  // A missing row or a failed lookup never blocks generation.
   const { data: philosophy, isLoading: philLoading } = useQuery({
     queryKey: ["team-training-philosophy", teamId],
     queryFn: async () => {
       const { data } = await supabase
-        .from("team_training_philosophy" as any)
+        .from("team_training_philosophy")
         .select("philosophy")
         .eq("team_id", teamId)
         .maybeSingle();
       return data;
     },
-    enabled: mode === "custom",
+    retry: false,
   });
 
   const hasPhilosophy = !!philosophy?.philosophy;
-  const isCustomMissingPhilosophy = mode === "custom" && !philLoading && !hasPhilosophy;
 
   const handleGenerate = async () => {
     setStep("generating");
@@ -63,7 +64,7 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
           intensity,
           goal,
           goal_date: goalDate || null,
-          use_custom_philosophy: mode === "custom",
+          use_custom_philosophy: hasPhilosophy,
         },
       });
 
@@ -85,8 +86,7 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
     setErrorMsg("");
   };
 
-  const Icon = mode === "custom" ? Brain : Sparkles;
-  const modeLabel = mode === "custom" ? "My Style" : "Default";
+  const Icon = Sparkles;
 
   return (
     <div className="space-y-4 max-w-lg">
@@ -94,12 +94,11 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Icon className="h-5 w-5" />
-            Generate Team Plan — {modeLabel}
+            Generate Team Plan
           </CardTitle>
           <CardDescription>
-            {mode === "custom"
-              ? "Generates a plan using your uploaded training philosophy"
-              : "Generates a plan using CrewSync's proven methodology"}
+            Builds a plan for the whole team and pushes it to every athlete, with paces set from
+            each athlete's best 2k.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -119,15 +118,6 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
             </div>
           ) : (
             <>
-              {isCustomMissingPhilosophy && (
-                <div className="flex gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />
-                  <p className="text-sm text-yellow-700 dark:text-yellow-400">
-                    Upload your training philosophy in Team Settings first to use this mode.
-                  </p>
-                </div>
-              )}
-
               {/* Plan length */}
               <div className="space-y-1">
                 <label className="text-sm font-medium">Plan Length</label>
@@ -209,7 +199,6 @@ const GenerateTeamPlan = ({ teamId, coachId, mode }: Props) => {
                 disabled={
                   step === "generating" ||
                   step === "personalizing" ||
-                  isCustomMissingPhilosophy ||
                   philLoading
                 }
               >

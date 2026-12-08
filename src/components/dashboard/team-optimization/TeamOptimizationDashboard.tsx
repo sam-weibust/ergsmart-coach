@@ -17,11 +17,9 @@ import BoatLineupBuilder from "./BoatLineupBuilder";
 import ErgScoreManager from "./ErgScoreManager";
 import OnWaterResults from "./OnWaterResults";
 import SeatRacingAnalysis from "./SeatRacingAnalysis";
-import LoadManagement from "./LoadManagement";
 import RaceLineupOptimizer from "./RaceLineupOptimizer";
 import RecruitingGaps from "./RecruitingGaps";
 import ProgramDepth from "./ProgramDepth";
-import TeamTrainingPlanSection from "./TeamTrainingPlanSection";
 import TeamErgLeaderboard from "./TeamErgLeaderboard";
 import TeamMessageBoard from "./TeamMessageBoard";
 import TeamCalendar from "./TeamCalendar";
@@ -33,7 +31,6 @@ import BoatPerformanceHistory from "./BoatPerformanceHistory";
 import PracticeDetail from "./PracticeDetail";
 import CoachManagement from "./CoachManagement";
 import DirectMessages from "./DirectMessages";
-import WorkoutComparison from "./WorkoutComparison";
 import TodayTab from "./TodayTab";
 import CoachTodayView from "./CoachTodayView";
 import ErgAssignments from "./ErgAssignments";
@@ -43,7 +40,8 @@ import TeamBrandingSection from "./TeamBrandingSection";
 import ParentEmailSection from "./ParentEmailSection";
 import RecruitingPortalSettings from "./RecruitingPortalSettings";
 import AthleteTeamsView from "./AthleteTeamsView";
-import TrainingPhilosophySection from "./TrainingPhilosophySection";
+import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection";
+import AthleticDirectorPanel from "@/components/coach/AthleticDirectorPanel";
 
 const ICON_MAP: Record<string, React.ElementType> = {
   LayoutDashboard, Ship, BarChart3, Waves, ArrowLeftRight,
@@ -61,9 +59,15 @@ interface Props {
   profile: any;
   initialSection?: string;
   safesportMode?: boolean;
+  /**
+   * Opened from the coach Team list: render only the season selector and the
+   * section. CoachApp provides the back row and the bottom tabs, so the
+   * sidebar, horizontal tab strip and branding header are skipped.
+   */
+  embedded?: boolean;
 }
 
-const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isCox = false, profile, initialSection, safesportMode = true }: Props) => {
+const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isCox = false, profile, initialSection, safesportMode = true, embedded = false }: Props) => {
   const [activeSection, setActiveSection] = useState(initialSection ?? (isCoach ? "overview" : "today"));
   const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("all");
@@ -143,14 +147,11 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
       case "boat_perf": return <BoatPerformanceHistory teamId={teamId} isCoach={isCoach} boats={boats} seasonId={effectiveSeasonId} />;
       case "history": return <WorkoutHistory {...commonProps} />;
       case "erg_scores": return <ErgScoreManager {...commonProps} />;
-      case "workout_comparison": return <WorkoutComparison teamId={teamId} isCoach={isCoach} profile={profile} seasonId={effectiveSeasonId} boats={boats} />;
       case "onwater": return <OnWaterResults {...commonProps} />;
       case "seat_racing": return <SeatRacingAnalysis {...commonProps} />;
-      case "load": return <LoadManagement {...commonProps} />;
       case "race_optimizer": return <RaceLineupOptimizer {...commonProps} />;
       case "recruiting": return <RecruitingGaps {...commonProps} />;
       case "depth": return <ProgramDepth {...commonProps} />;
-      case "training_plan": return <TeamTrainingPlanSection {...commonProps} />;
       case "leaderboard": return <TeamErgLeaderboard {...commonProps} />;
       case "messages": return <DirectMessages teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} profile={profile} safesportMode={safesportMode} />;
       case "board": return <TeamMessageBoard {...commonProps} />;
@@ -160,7 +161,6 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
       case "coach_ai": return <CoachAIAssistant teamId={teamId} teamName={teamName} profile={profile} isCoach={isCoach} />;
       case "season_analytics": return <MultiSeasonAnalytics teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} />;
       case "branding": return <TeamBrandingSection teamId={teamId} isCoach={isCoach} />;
-      case "training_philosophy": return <TrainingPhilosophySection teamId={teamId} isCoach={isCoach} />;
       case "parent_emails": return <ParentEmailSection teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} profile={profile} />;
       case "recruiting_portal": return <RecruitingPortalSettings teamId={teamId} teamName={teamName} teamMembers={teamMembers} isCoach={isCoach} />;
       case "settings": return (
@@ -169,9 +169,38 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
           <BoatManager teamId={teamId} isCoach={isCoach} />
         </div>
       );
-      default: return <TeamOverview {...commonProps} />;
+      case "regattas": return <RegattasSection profile={profile} isCoach={isCoach} />;
+      case "organization": return <AthleticDirectorPanel teamId={teamId} />;
+      // Unknown keys used to fall through to TeamOverview, which hid broken
+      // rows (Athletic Director, Regattas both rendered the overview).
+      default: return (
+        <p className="py-8 text-center text-sm text-muted-foreground">This section is not available.</p>
+      );
     }
   };
+
+  const seasonSelect = seasons.length > 0 && (
+    <Select value={selectedSeasonId} onValueChange={setSelectedSeasonId}>
+      <SelectTrigger className="h-8 text-xs">
+        <SelectValue placeholder="All seasons" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All seasons</SelectItem>
+        {seasons.map((s: any) => (
+          <SelectItem key={s.id} value={s.id}>{s.name}{s.is_active ? " ●" : ""}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  if (embedded) {
+    return (
+      <div className="flex flex-col gap-3 min-w-0">
+        {seasonSelect && <div className="max-w-xs">{seasonSelect}</div>}
+        <div className="min-w-0">{renderSection()}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col md:flex-row gap-4 min-h-[600px]">

@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getSessionUser } from "@/lib/getUser";
 import { useToast } from "@/hooks/use-toast";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,29 +21,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
-  User,
   ChevronRight,
   ChevronLeft,
-  Bell,
-  Plug,
-  ShieldCheck,
-  Trophy,
-  GraduationCap,
-  Sailboat,
   Download,
   Loader2,
-  AlertTriangle,
   LogOut,
-  Lock,
 } from "lucide-react";
 
 import { ProfileEditPanel } from "../ProfileEditPanel";
 import { AccountSection } from "../AccountSection";
 import { NotificationSettings } from "../NotificationSettings";
 import Concept2Section from "../Concept2Section";
-import WhoopConnectSection from "../WhoopConnectSection";
-import HealthKitConnect from "../HealthKitConnect";
-import AwardsSection from "../AwardsSection";
 import ChangeRoleSection from "../ChangeRoleSection";
 
 import type { AthleteTabProps } from "./types";
@@ -53,21 +40,12 @@ type SubView =
   | "root"
   | "notifications"
   | "connected"
-  | "account"
-  | "achievements";
+  | "account";
 
 /**
- * SETTINGS TAB — owned by Subagent 6.
- *
- * Scrollable grouped-card settings screen:
- *  1. My Profile  (ProfileEditPanel sheet; shows name/email/grad year etc.)
- *  2. Connected Apps  (Concept2 / Whoop / Apple HealthKit status + last sync)
- *  3. Notifications  (NotificationSettings — push + email prefs)
- *  4. Privacy  (leaderboard opt-in + public profile visibility)
- *  5. More  (Regattas, Recruiting Profile, Achievements, Connected Apps)
- *  6. Danger Zone  (Export My Data, Delete Account) + Sign Out
- *
- * Sub-views render inline with a back button (matches the shell idiom).
+ * ATHLETE SETTINGS — profile, role, notifications, Concept2 Logbook (team
+ * result sync), account, recruiting privacy, data export/delete, sign out.
+ * Sub-views render inline with a back button.
  */
 export default function SettingsTab(props: AthleteTabProps) {
   const { userId, profile, teamColor, onRefresh } = props;
@@ -82,7 +60,6 @@ export default function SettingsTab(props: AthleteTabProps) {
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [signOutLoading, setSignOutLoading] = useState(false);
 
-  const isAdmin = !!(profile as any)?.is_admin;
   const isCoxswain = props.isCoxswain;
 
   // ── Avatar + grad year live in athlete_profiles ──────────────────────────
@@ -98,33 +75,26 @@ export default function SettingsTab(props: AthleteTabProps) {
     },
   });
 
-  // ── Privacy toggles (leaderboard_opt_in on profiles; is_public + ──────────
-  //    directory_opt_in on athlete_profiles) ─────────────────────────────────
+  // ── Privacy toggles (is_public + directory_opt_in on athlete_profiles).
+  //    These control the recruiting profile; the global leaderboard opt-in
+  //    was removed with the global leaderboard.
   const { data: privacy } = useQuery({
     queryKey: ["settings-privacy", userId],
     queryFn: async () => {
-      const { data: prof } = await (supabase as any)
-        .from("profiles")
-        .select("leaderboard_opt_in")
-        .eq("id", userId)
-        .maybeSingle();
       const { data: ap } = await (supabase as any)
         .from("athlete_profiles")
         .select("is_public, directory_opt_in")
         .eq("user_id", userId)
         .maybeSingle();
       return {
-        leaderboard_opt_in: (prof as any)?.leaderboard_opt_in ?? false,
         is_public: (ap as any)?.is_public ?? false,
         directory_opt_in: (ap as any)?.directory_opt_in ?? false,
       };
     },
   });
 
-  // Optimistic local mirror so toggles respond to taps instantly instead of
-  // waiting on a server round-trip (the cause of the "tabs not responding" bug).
+  // Optimistic local mirror so toggles respond to taps instantly.
   const [privacyLocal, setPrivacyLocal] = useState<{
-    leaderboard_opt_in: boolean;
     is_public: boolean;
     directory_opt_in: boolean;
   } | null>(null);
@@ -132,18 +102,6 @@ export default function SettingsTab(props: AthleteTabProps) {
     if (privacy) setPrivacyLocal(privacy);
   }, [privacy]);
   const pv = privacyLocal ?? privacy;
-
-  const setLeaderboardOptIn = useMutation({
-    mutationFn: async (value: boolean) => {
-      const { error } = await (supabase as any)
-        .from("profiles")
-        .update({ leaderboard_opt_in: value })
-        .eq("id", userId);
-      if (error) throw error;
-    },
-    onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["settings-privacy", userId] }),
-  });
 
   const setAthleteProfileFlag = useMutation({
     mutationFn: async ({ key, value }: { key: "is_public" | "directory_opt_in"; value: boolean }) => {
@@ -159,10 +117,6 @@ export default function SettingsTab(props: AthleteTabProps) {
     },
   });
 
-  const toggleLeaderboard = (v: boolean) => {
-    setPrivacyLocal((s) => ({ ...(s ?? privacy!), leaderboard_opt_in: v }));
-    setLeaderboardOptIn.mutate(v);
-  };
   const toggleAthleteFlag = (key: "is_public" | "directory_opt_in", v: boolean) => {
     setPrivacyLocal((s) => ({ ...(s ?? privacy!), [key]: v }));
     setAthleteProfileFlag.mutate({ key, value: v });
@@ -244,19 +198,18 @@ export default function SettingsTab(props: AthleteTabProps) {
 
   if (view !== "root") {
     return (
-      <div className="px-4 py-4 pb-28 max-w-2xl mx-auto">
+      <div className="pb-28 max-w-2xl mx-auto">
         {view === "notifications" && (
           <SubViewShell title="Notifications">
             <NotificationSettings />
           </SubViewShell>
         )}
         {view === "connected" && (
-          <SubViewShell title="Connected Apps">
-            <div className="space-y-6">
-              <Concept2Section />
-              <WhoopConnectSection />
-              <HealthKitConnect />
-            </div>
+          <SubViewShell title="Concept2 Logbook">
+            <p className="text-sm text-muted-foreground">
+              Connect your Concept2 Logbook so your erg pieces sync into your team's results and leaderboard.
+            </p>
+            <Concept2Section />
           </SubViewShell>
         )}
         {view === "account" && (
@@ -264,70 +217,71 @@ export default function SettingsTab(props: AthleteTabProps) {
             <AccountSection />
           </SubViewShell>
         )}
-        {view === "achievements" && (
-          <SubViewShell title="Achievements">
-            <AwardsSection profile={profile} />
-          </SubViewShell>
-        )}
       </div>
     );
   }
 
   // ── Root settings screen ─────────────────────────────────────────────────
+  // Grouped rows with thin dividers (same pattern as the coach Team list).
   const NavRow = ({
-    icon: Icon,
     label,
     description,
     onClick,
   }: {
-    icon: React.ElementType;
     label: string;
     description?: string;
     onClick: () => void;
   }) => (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors min-h-[52px]"
+      className="flex min-h-12 w-full items-center gap-3 border-b border-border px-4 py-2 text-left last:border-b-0 transition-colors hover:bg-surface-3"
     >
-      <Icon className="h-5 w-5 shrink-0" style={{ color: teamColor }} />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium">{label}</p>
-        {description && <p className="text-xs text-muted-foreground truncate">{description}</p>}
+      <div className="min-w-0 flex-1">
+        <p className="text-base text-foreground">{label}</p>
+        {description && <p className="truncate text-sm text-muted-foreground">{description}</p>}
       </div>
-      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-subtle" strokeWidth={1.5} />
     </button>
   );
 
-  return (
-    <div className="px-4 py-4 pb-28 max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your profile, integrations, and privacy.</p>
+  const ToggleRow = ({
+    label, description, checked, onChange,
+  }: { label: string; description: string; checked: boolean; onChange: (v: boolean) => void }) => (
+    <div className="flex min-h-12 items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0">
+      <div className="min-w-0 space-y-0.5">
+        <Label className="text-base font-normal text-foreground">{label}</Label>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
 
-      {/* ── 1. My Profile ───────────────────────────────────────────────── */}
-      <Card>
-        <CardContent className="p-4">
+  return (
+    <div className="max-w-2xl mx-auto space-y-6 pb-28">
+      {/* ── Profile ───────────────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">Profile</h2>
+        <div className="overflow-hidden rounded-lg bg-surface-2">
           <button
             onClick={() => setProfileSheetOpen(true)}
-            className="w-full flex items-center gap-4 text-left"
+            className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-surface-3"
           >
-            <Avatar className="h-14 w-14">
+            <Avatar className="h-12 w-12">
               <AvatarImage src={avatarUrl} />
-              <AvatarFallback className="text-lg bg-primary text-primary-foreground">{initials}</AvatarFallback>
+              <AvatarFallback className="bg-primary text-lg text-primary-foreground">{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold truncate">{displayName}</p>
-              {email && <p className="text-xs text-muted-foreground truncate">{email}</p>}
-              <p className="text-xs text-muted-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-base font-semibold text-foreground">{displayName}</p>
+              {email && <p className="truncate text-sm text-muted-foreground">{email}</p>}
+              <p className="text-sm text-muted-foreground">
                 {(profile as any)?.experience_level ? `${(profile as any).experience_level} · ` : ""}
                 {gradYear ? `Class of ${gradYear}` : isCoxswain ? "Coxswain" : "Athlete"}
               </p>
             </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-subtle" strokeWidth={1.5} />
           </button>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       <ProfileEditPanel
         open={profileSheetOpen}
         onClose={() => {
@@ -337,117 +291,51 @@ export default function SettingsTab(props: AthleteTabProps) {
         }}
       />
 
-      {/* ── Role ────────────────────────────────────────────────────────── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <User className="h-4 w-4" />
-            Role
-          </CardTitle>
-          <CardDescription className="text-xs">Switch between athlete, coxswain, and coach.</CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* ── Role ──────────────────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">Role</h2>
+        <div className="rounded-lg bg-surface-2 p-4">
+          <p className="mb-3 text-sm text-muted-foreground">Switch between athlete, coxswain, and coach.</p>
           <ChangeRoleSection profile={profile} accentColor={teamColor} />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {/* ── 2. Connected Apps (summary, full status inside) ─────────────── */}
-      <div className="space-y-2">
-        <h2 className="text-sm font-semibold text-muted-foreground px-1">Integrations</h2>
-        <Card>
-          <CardContent className="p-0 divide-y">
-            <NavRow
-              icon={Plug}
-              label="Connected Apps"
-              description="Concept2, Whoop, Apple Health"
-              onClick={() => setView("connected")}
-            />
-            <NavRow
-              icon={Bell}
-              label="Notifications"
-              description="Push and email preferences"
-              onClick={() => setView("notifications")}
-            />
-          </CardContent>
-        </Card>
-      </div>
+      {/* ── App ───────────────────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">App</h2>
+        <div className="overflow-hidden rounded-lg bg-surface-2">
+          <NavRow label="Notifications" description="Practice, lineup and message alerts" onClick={() => setView("notifications")} />
+          <NavRow label="Concept2 Logbook" description="Sync erg results to your team" onClick={() => setView("connected")} />
+          <NavRow label="Account and security" description="Email, password, devices" onClick={() => setView("account")} />
+        </div>
+      </section>
 
-      {/* ── 4. Privacy ──────────────────────────────────────────────────── */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck className="h-4 w-4" />
-            Privacy
-          </CardTitle>
-          <CardDescription className="text-xs">Control where you appear publicly.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <Label className="text-sm">Global leaderboard</Label>
-              <p className="text-xs text-muted-foreground">Show my erg scores on public leaderboards.</p>
-            </div>
-            <Switch
-              checked={!!pv?.leaderboard_opt_in}
-              onCheckedChange={toggleLeaderboard}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <Label className="text-sm">Public profile</Label>
-              <p className="text-xs text-muted-foreground">Let coaches and others view my athlete profile.</p>
-            </div>
-            <Switch
-              checked={!!pv?.is_public}
-              onCheckedChange={(v) => toggleAthleteFlag("is_public", v)}
-            />
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <Label className="text-sm">Athlete directory</Label>
-              <p className="text-xs text-muted-foreground">Appear in the searchable recruiting directory.</p>
-            </div>
-            <Switch
-              checked={!!pv?.directory_opt_in}
-              onCheckedChange={(v) => toggleAthleteFlag("directory_opt_in", v)}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      {/* ── Recruiting privacy ────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">Recruiting privacy</h2>
+        <div className="overflow-hidden rounded-lg bg-surface-2">
+          <ToggleRow
+            label="Public profile"
+            description="Let college coaches view your athlete profile."
+            checked={!!pv?.is_public}
+            onChange={(v) => toggleAthleteFlag("is_public", v)}
+          />
+          <ToggleRow
+            label="Athlete directory"
+            description="Appear in the searchable recruiting directory."
+            checked={!!pv?.directory_opt_in}
+            onChange={(v) => toggleAthleteFlag("directory_opt_in", v)}
+          />
+        </div>
+      </section>
 
-      {/* ── 5. More ─────────────────────────────────────────────────────── */}
-      <div className="space-y-2">
-        <h2 className="text-sm font-semibold text-muted-foreground px-1">More</h2>
-        <Card>
-          <CardContent className="p-0 divide-y">
-            <NavRow icon={Trophy} label="Achievements" description="Badges and milestones" onClick={() => setView("achievements")} />
-            <NavRow icon={Lock} label="Account & Security" description="Email, password, devices" onClick={() => setView("account")} />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Admin */}
-      {isAdmin && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Admin</CardTitle>
-            <CardDescription className="text-xs">API cost dashboard lives in the admin section of the dashboard.</CardDescription>
-          </CardHeader>
-        </Card>
-      )}
-
-      {/* ── 6. Danger Zone ──────────────────────────────────────────────── */}
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-destructive">
-            <AlertTriangle className="h-4 w-4" />
-            Danger Zone
-          </CardTitle>
-          <CardDescription className="text-xs">
+      {/* ── Your data ─────────────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">Your data</h2>
+        <div className="space-y-3 rounded-lg bg-surface-2 p-4">
+          <p className="text-sm text-muted-foreground">
             Export or permanently delete your data. Account deletion is a hard delete with no recovery.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
+          </p>
           <Button onClick={exportData} disabled={exportLoading} variant="outline" className="w-full min-h-[44px]">
             {exportLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
             {exportLoading ? "Preparing export…" : "Export My Data"}
@@ -486,8 +374,8 @@ export default function SettingsTab(props: AthleteTabProps) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Sign out */}
       <Button onClick={signOut} disabled={signOutLoading} variant="outline" className="w-full min-h-[44px]">

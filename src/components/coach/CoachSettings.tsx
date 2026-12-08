@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ChangeRoleSection from "@/components/dashboard/ChangeRoleSection";
+import { NotificationSettings } from "@/components/dashboard/NotificationSettings";
 
 interface Props {
   profile: any;
@@ -35,29 +36,22 @@ interface Props {
 // Root list (Settings home) vs. a drilled-into detail screen — same idiom as
 // the athlete Settings tab's root/sub-view split, since this component has no
 // router destination of its own to hand off to.
+// Training Philosophy (cut in the team-first rework) and the "coming soon"
+// Connected Apps placeholder are gone: Concept2 lives in Team > Erg.
 type ViewId =
   | "root"
   | "branding"
-  | "training-philosophy"
   | "staff"
   | "team-settings"
   | "my-profile"
-  | "notifications"
-  | "connected-apps";
+  | "notifications";
 
-// Two of the spec's named rows (Training Philosophy, Connected Apps) have no
-// real feature behind them in this file — see the report for details. Each
-// still gets its own view id (and its own back-header title) so the screen
-// title always matches the row the coach tapped, even though the content
-// underneath is the closest existing real screen rather than a dedicated one.
 const VIEW_TITLES: Record<Exclude<ViewId, "root">, string> = {
   branding: "Team Branding",
-  "training-philosophy": "Training Philosophy",
   staff: "Coaching Staff",
   "team-settings": "Team Settings",
   "my-profile": "My Profile",
   notifications: "Notifications",
-  "connected-apps": "Connected Apps",
 };
 
 const CoachSettings = ({ profile, coachTeam }: Props) => {
@@ -304,7 +298,6 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
             <Card className="overflow-hidden">
               <CardContent className="p-0 divide-y divide-border">
                 <ListRow label="Team Branding" onClick={() => setView("branding")} />
-                <ListRow label="Training Philosophy" onClick={() => setView("training-philosophy")} />
                 <ListRow label="Coaching Staff" onClick={() => setView("staff")} />
                 <ListRow label="Team Settings" onClick={() => setView("team-settings")} />
               </CardContent>
@@ -318,7 +311,6 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
             <CardContent className="p-0 divide-y divide-border">
               <ListRow label="My Profile" onClick={() => setView("my-profile")} />
               <ListRow label="Notifications" onClick={() => setView("notifications")} />
-              <ListRow label="Connected Apps" onClick={() => setView("connected-apps")} />
             </CardContent>
           </Card>
         </div>
@@ -487,7 +479,7 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
         </Card>
       )}
 
-      {(view === "team-settings" || view === "training-philosophy") && coachTeam && (
+      {view === "team-settings" && coachTeam && (
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="space-y-1.5">
@@ -631,15 +623,7 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
         </Card>
       )}
 
-      {(view === "notifications" || view === "connected-apps") && (
-        <Card>
-          <CardContent className="pt-4">
-            <p className="text-sm text-muted-foreground">
-              Push notification preferences coming soon.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+      {view === "notifications" && <NotificationSettings />}
     </div>
   );
 };

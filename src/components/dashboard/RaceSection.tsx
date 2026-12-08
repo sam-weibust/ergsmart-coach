@@ -13,9 +13,9 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import {
-  Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy, Search,
+  Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy,
   Play, LogOut, AlertCircle, Crown, Medal, Swords, CheckCircle2,
-  RotateCcw, Zap, Heart,
+  RotateCcw,
 } from "lucide-react";
 import { getSessionUser } from '@/lib/getUser';
 import { csToInterval } from "@/lib/ergFormat";
@@ -77,11 +77,8 @@ interface RaceParticipant {
   avg_split: number | null; avg_spm: number | null; stroke_data: StrokePoint[] | null;
   created_at: string;
 }
-interface QueueEntry {
-  id: string; user_id: string; display_name: string; erg_score_2k: number | null; queued_at: string;
-}
 
-type AppState = "home" | "waiting" | "countdown" | "racing" | "results" | "matchmaking";
+type AppState = "home" | "waiting" | "countdown" | "racing" | "results";
 
 const ATHLETE_COLORS = ["#4ade80","#60a5fa","#f87171","#fbbf24","#a78bfa","#fb923c","#34d399","#e879f9"];
 const DISTANCES = [500, 1000, 2000];
@@ -127,13 +124,10 @@ export default function RaceSection() {
   const [showCustom, setShowCustom]     = useState(false);
   const [results, setResults]           = useState<RaceParticipant[]>([]);
   const [mySaved, setMySaved]           = useState(false);
-  const [queueEntries, setQueueEntries] = useState<QueueEntry[]>([]);
 
   const roomRef = useRef<RaceRoom | null>(null);
   const uploadIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const channelRef = useRef<any>(null);
-  const queueChannelRef = useRef<any>(null);
-  const inviteChannelRef = useRef<any>(null);
   const finishedRef = useRef(false);
   const appStateRef = useRef<AppState>("home");
   appStateRef.current = appState;
@@ -339,7 +333,7 @@ export default function RaceSection() {
     if (!ergConnected) {
       toast({
         title: "Connect your erg first",
-        description: "You need a connected Concept2 PM5 to join a race. Go to the Devices tab to connect.",
+        description: "Connect your Concept2 PM5 above to join a race.",
         variant: "destructive",
       });
       return;
@@ -376,117 +370,10 @@ export default function RaceSection() {
     }
   }, [myUserId, myName, my2k, ergConnected, subscribeToRoom, toast]);
 
-  // ── Matchmaking ───────────────────────────────────────────────
-  const joinMatchmaking = useCallback(async () => {
-    if (!myUserId) return;
-    if (!ergConnected) {
-      toast({ title: "Connect your erg first", description: "You need a connected Concept2 PM5 to find a race.", variant: "destructive" });
-      return;
-    }
-    await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-    await (supabase.from("race_queue") as any).insert({ user_id: myUserId, display_name: myName, erg_score_2k: my2k });
-
-    setAppState("matchmaking");
-
-    // Subscribe to queue
-    if (queueChannelRef.current) { try { supabase.removeChannel(queueChannelRef.current); } catch {} }
-    try {
-      queueChannelRef.current = supabase.channel("race_queue_watch")
-      .on("postgres_changes", { event: "*", schema: "public", table: "race_queue" }, async () => {
-        const { data: queue } = await (supabase.from("race_queue") as any).select("*").order("queued_at", { ascending: true });
-        if (!queue || queue.length < 2) { setQueueEntries(queue || []); return; }
-        setQueueEntries(queue);
-
-        // Oldest person in queue is the host
-        const me = queue.find((q: QueueEntry) => q.user_id === myUserId);
-        if (!me) return;
-        const oldest = queue[0];
-        if (oldest.user_id !== myUserId) return; // not my turn to host
-
-        // Find best match
-        const others = queue.filter((q: QueueEntry) => q.user_id !== myUserId);
-        let match = others[0];
-        if (my2k) {
-          const byScore = others.filter((q: QueueEntry) => q.erg_score_2k !== null)
-            .sort((a: QueueEntry, b: QueueEntry) => Math.abs((a.erg_score_2k || 0) - my2k) - Math.abs((b.erg_score_2k || 0) - my2k));
-          if (byScore.length > 0) match = byScore[0];
-        }
-        if (!match) return;
-
-        // Create room with 2000m default
-        const code = generateRoomCode();
-        const { data: newRoom, error } = await (supabase.from("race_rooms") as any).insert({
-          room_code: code, creator_id: myUserId, distance: 2000, status: "lobby",
-        }).select().single();
-        if (error) return;
-
-        await (supabase.from("race_participants") as any).insert([
-          { room_id: newRoom.id, user_id: myUserId, display_name: myName, erg_score_2k: my2k, current_distance: 0 },
-          { room_id: newRoom.id, user_id: match.user_id, display_name: match.display_name, erg_score_2k: match.erg_score_2k, current_distance: 0 },
-        ]);
-
-        // Remove both from queue
-        await (supabase.from("race_queue") as any).delete().in("user_id", [myUserId, match.user_id]);
-
-        setRoom(newRoom);
-        roomRef.current = newRoom;
-        const { data: parts } = await (supabase.from("race_participants") as any).select("*").eq("room_id", newRoom.id);
-        setParticipants(parts || []);
-        subscribeToRoom(newRoom.id);
-        setAppState("waiting");
-        finishedRef.current = false;
-        strokesRef.current = [];
-        toast({ title: "Match found!", description: `Racing against ${match.display_name}` });
-      })
-      .subscribe();
-    } catch (e) {
-      queueChannelRef.current = null;
-      console.warn("[Realtime] race queue subscription failed, continuing without matchmaking:", e);
-    }
-
-    // Subscribe to race_participants for invitation
-    if (inviteChannelRef.current) { try { supabase.removeChannel(inviteChannelRef.current); } catch {} }
-    try {
-      inviteChannelRef.current = supabase.channel(`race_invite_${myUserId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "race_participants", filter: `user_id=eq.${myUserId}` },
-        async (payload: any) => {
-          if (appStateRef.current !== "matchmaking") return;
-          const roomId = payload.new.room_id;
-          const { data: invRoom } = await (supabase.from("race_rooms") as any).select("*").eq("id", roomId).maybeSingle();
-          if (!invRoom) return;
-          // Remove from queue
-          await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-          setRoom(invRoom);
-          roomRef.current = invRoom;
-          const { data: parts } = await (supabase.from("race_participants") as any).select("*").eq("room_id", roomId);
-          setParticipants(parts || []);
-          subscribeToRoom(roomId);
-          setAppState("waiting");
-          finishedRef.current = false;
-          strokesRef.current = [];
-          toast({ title: "Match found!", description: "You've been added to a race!" });
-          if (queueChannelRef.current) { try { supabase.removeChannel(queueChannelRef.current); } catch {} queueChannelRef.current = null; }
-          if (inviteChannelRef.current) { try { supabase.removeChannel(inviteChannelRef.current); } catch {} inviteChannelRef.current = null; }
-        })
-      .subscribe();
-    } catch (e) {
-      inviteChannelRef.current = null;
-      console.warn("[Realtime] race invite subscription failed, continuing without matchmaking invites:", e);
-    }
-  }, [myUserId, myName, my2k, ergConnected, subscribeToRoom, toast]);
-
-  const leaveMatchmaking = useCallback(async () => {
-    if (myUserId) await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-    if (queueChannelRef.current) { supabase.removeChannel(queueChannelRef.current); queueChannelRef.current = null; }
-    if (inviteChannelRef.current) { supabase.removeChannel(inviteChannelRef.current); inviteChannelRef.current = null; }
-    setAppState("home");
-    setQueueEntries([]);
-  }, [myUserId]);
-
   // ── Start race (creator) ──────────────────────────────────────
   const startRace = useCallback(async () => {
     if (!room || !myUserId || room.creator_id !== myUserId) return;
-    if (participants.length < 2) { toast({ title: "Need at least 2 athletes", description: "Share your room code to invite others.", variant: "destructive" }); return; }
+    if (participants.length < 2) { toast({ title: "Need at least 2 teammates", description: "Share your room code with your teammates.", variant: "destructive" }); return; }
     await (supabase.from("race_rooms") as any).update({ status: "countdown" }).eq("id", room.id);
   }, [room, myUserId, participants.length, toast]);
 
@@ -612,8 +499,6 @@ export default function RaceSection() {
   useEffect(() => {
     return () => {
       if (channelRef.current) { supabase.removeChannel(channelRef.current); channelRef.current = null; }
-      if (queueChannelRef.current) { supabase.removeChannel(queueChannelRef.current); queueChannelRef.current = null; }
-      if (inviteChannelRef.current) { supabase.removeChannel(inviteChannelRef.current); inviteChannelRef.current = null; }
       if (uploadIntervalRef.current) { clearInterval(uploadIntervalRef.current); uploadIntervalRef.current = null; }
     };
   }, []);
@@ -896,40 +781,6 @@ export default function RaceSection() {
     );
   }
 
-  // ── Matchmaking screen ────────────────────────────────────────
-  if (appState === "matchmaking") {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-8">
-        <div className="text-center space-y-6 max-w-md w-full">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 border-t-blue-400 animate-spin mx-auto" />
-            <Search className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 text-blue-400" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold mb-2">Finding a Race…</h2>
-            <p className="text-muted-foreground text-sm">Matching you with athletes of similar ability</p>
-            {my2k && <p className="text-blue-400 text-xs mt-1 font-mono">Your 2k benchmark: {fmtPace(my2k)}/500m</p>}
-          </div>
-          {queueEntries.length > 0 && (
-            <div className="bg-muted rounded-lg border border-border p-4 text-left">
-              <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">{queueEntries.length} in queue</p>
-              {queueEntries.map(q => (
-                <div key={q.user_id} className={`flex items-center gap-2 py-1.5 text-sm ${q.user_id === myUserId ? "text-blue-300 font-semibold" : "text-muted-foreground"}`}>
-                  <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                  {q.display_name} {q.user_id === myUserId && "(you)"}
-                  {q.erg_score_2k && <span className="text-muted-foreground text-xs ml-auto font-mono">{fmtPace(q.erg_score_2k)}</span>}
-                </div>
-              ))}
-            </div>
-          )}
-          <Button variant="outline" className="border-border text-muted-foreground hover:text-foreground" onClick={leaveMatchmaking}>
-            <LogOut className="h-4 w-4 mr-2" /> Cancel
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   // ── Waiting lobby ─────────────────────────────────────────────
   if (appState === "waiting" && room) {
     const isCreator = room.creator_id === myUserId;
@@ -960,7 +811,7 @@ export default function RaceSection() {
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Share this code with up to {8 - participants.length} more athletes</p>
+            <p className="text-xs text-muted-foreground mt-2">Share this code with up to {8 - participants.length} more teammates</p>
             <Badge className="mt-2 bg-blue-900/50 text-blue-300 border-blue-700/50">{room.distance}m</Badge>
           </div>
 
@@ -1017,9 +868,9 @@ export default function RaceSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gradient flex items-center gap-2">
-            <Swords className="h-6 w-6 text-primary" /> Head-to-Head Racing
+            <Swords className="h-6 w-6 text-primary" /> Race Your Teammates
           </h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Race live against 2–8 athletes from anywhere</p>
+          <p className="text-muted-foreground text-sm mt-0.5">Live head-to-head erg pieces with 2–8 teammates, in the same room or across town</p>
         </div>
       </div>
 
@@ -1058,8 +909,8 @@ export default function RaceSection() {
         </CardContent>
       </Card>
 
-      {/* Three action cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Create / join action cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Create Race */}
         <Card className="border-border shadow-card hover:shadow-md transition-shadow">
           <CardHeader className="pb-3">
@@ -1068,7 +919,7 @@ export default function RaceSection() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Set the distance and get a shareable room code. Others join with the code.</p>
+            <p className="text-xs text-muted-foreground">Set the distance and get a room code. Share it with your teammates so they can join.</p>
             <div>
               <p className="text-xs font-medium text-foreground mb-2">Distance</p>
               <div className="flex gap-2 flex-wrap">
@@ -1132,7 +983,7 @@ export default function RaceSection() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Enter the 6-character room code shared by the race creator.</p>
+            <p className="text-xs text-muted-foreground">Enter the 6-character room code a teammate shared with you.</p>
             <Input
               placeholder="Room code, e.g. ABC123"
               value={joinCode}
@@ -1155,44 +1006,6 @@ export default function RaceSection() {
             )}
           </CardContent>
         </Card>
-
-        {/* Find a Race */}
-        <Card className="border-border shadow-card hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Search className="h-5 w-5 text-purple-500" /> Find a Race
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Join the matchmaking queue and get paired with athletes of similar ability.</p>
-            {my2k ? (
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Zap className="h-4 w-4 text-primary shrink-0" />
-                <div>
-                  <p className="text-xs font-medium">Your 2k benchmark</p>
-                  <p className="text-xs text-muted-foreground font-mono">{fmtPace(my2k)}/500m avg split</p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Timer className="h-4 w-4 text-muted-foreground shrink-0" />
-                <p className="text-xs text-muted-foreground">Log a 2000m workout to enable score-based matching</p>
-              </div>
-            )}
-            <Button
-              className="w-full bg-purple-600 hover:bg-purple-700"
-              onClick={joinMatchmaking}
-              disabled={!ergConnected}
-            >
-              <Search className="h-4 w-4 mr-2" /> Find a Race
-            </Button>
-            {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertCircle className="h-3 w-3" /> Connect your erg first
-              </p>
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       {/* Info panel */}
@@ -1200,7 +1013,7 @@ export default function RaceSection() {
         <CardContent className="p-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             {[
-              { icon: Users, label: "2–8 athletes", sub: "per race" },
+              { icon: Users, label: "2–8 teammates", sub: "per race" },
               { icon: Timer, label: "Live sync", sub: "Supabase realtime" },
               { icon: Bluetooth, label: "PM5 required", sub: "Concept2 BLE" },
               { icon: Trophy, label: "Results saved", sub: "to your profile" },

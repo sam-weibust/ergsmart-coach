@@ -78,6 +78,8 @@ export interface SidebarItem {
   coxVisible?: boolean; // visible to coxswains but not other athletes
 }
 
+// Cut in the team-first rework (UI only): workout_comparison, load,
+// training_plan, training_philosophy.
 export const SIDEBAR_ITEMS: SidebarItem[] = [
   { key: "today", label: "Today", icon: "Sun" },
   { key: "overview", label: "Overview", icon: "LayoutDashboard" },
@@ -93,13 +95,10 @@ export const SIDEBAR_ITEMS: SidebarItem[] = [
   { key: "practice_detail", label: "Practice Detail", icon: "Waves", coachOnly: true },
   { key: "boat_perf", label: "Boat Performance", icon: "TrendingDown", coachOnly: true },
   { key: "erg_scores", label: "Erg Scores", icon: "BarChart3", coachOnly: true },
-  { key: "workout_comparison", label: "Workout Compare", icon: "GitCompare", coachOnly: true },
   { key: "seat_racing", label: "Seat Racing", icon: "ArrowLeftRight", coachOnly: true },
-  { key: "load", label: "Load Management", icon: "Activity", coachOnly: true },
   { key: "race_optimizer", label: "Race Optimizer", icon: "Trophy", coachOnly: true },
   { key: "recruiting", label: "Recruiting Gaps", icon: "GraduationCap", coachOnly: true },
   { key: "depth", label: "Program Depth", icon: "Users", coachOnly: true },
-  { key: "training_plan", label: "Training Plan", icon: "Calendar", coachOnly: true },
   { key: "coaches", label: "Coaching Staff", icon: "Users", coachOnly: true },
   // ── Elite Team features ───────────────────────────────────────────────────
   { key: "coach_ai", label: "Coach AI", icon: "Bot", coachOnly: true },
@@ -107,6 +106,5 @@ export const SIDEBAR_ITEMS: SidebarItem[] = [
   { key: "recruiting_portal", label: "Recruiting Portal", icon: "Globe", coachOnly: true },
   { key: "parent_emails", label: "Parent Emails", icon: "Mail", coachOnly: true },
   { key: "branding", label: "Team Branding", icon: "Palette", coachOnly: true },
-  { key: "training_philosophy", label: "Training Philosophy", icon: "Brain", coachOnly: true },
   { key: "settings", label: "Team Settings", icon: "Settings", coachOnly: true },
 ];

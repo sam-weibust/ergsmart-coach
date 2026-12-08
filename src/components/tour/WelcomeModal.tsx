@@ -13,7 +13,7 @@ export function WelcomeModal() {
           <div className="text-4xl mb-3">🚣</div>
           <h2 className="text-2xl font-bold mb-2">Welcome to CrewSync</h2>
           <p className="text-muted-foreground text-sm mb-6">
-            Take a quick 2-minute tour to see what the app can do.
+            Take a quick tour of where your team's practice, plan and results live.
           </p>
           <div className="flex flex-col gap-2">
             <Button
