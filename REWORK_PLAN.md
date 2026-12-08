@@ -700,3 +700,23 @@ Legend: KEEP / CUT / QUESTION (with recommendation). UNREACH = no import path fr
 - **Kept, not in nav:** `/directory` public page and `/athlete/:username` (recruiting surfaces). The Whoop UI is stripped from AthleteProfile.
 - **Progress reports:** these are the parent weekly emails (ParentEmailSection) plus the TeamOverview Analyze Performance and Season Recap reports. Both are kept.
 - **Spreadsheet import:** to be verified in Phase 4. The xlsx-read-as-text bug gets fixed client-side if xlsx parsing is available.
+
+---
+
+## 13. Phase 4 results (live project clmesnkdwohtvduzdgex, test team a005cba8)
+
+Method: database-level end-to-end checks impersonating the real test coach and athletes (`set local role authenticated` plus JWT claims) inside transactions that were rolled back, so no test data persisted. The live UI and edge-function runs were skipped at the user's choice (no signed-in session).
+
+| Flow | Result |
+|---|---|
+| Attendance: athlete check-in visible to coach; attendance is in the realtime publication | PASS |
+| Workout draft hidden until published (practice_entry_drafts coach-only; athlete sees practice_entries after publish) | PASS |
+| Lineup publish via publish_lineup RPC: athlete blocked, coach publishes 9 seats, republish OK, athlete sees seat. UI order C 8 7 6 5 4 3 2 1 (SEAT_ORDER) | PASS. Note: RLS lets athletes read unpublished lineups; the UI filters them out |
+| Erg assignment through result entry: athlete sees the assignment, writes a result, coach reads it | PASS after fix. Coach "pending" pre-rows fail silently (no coach INSERT policy on erg_assignment_results), so the results view showed only submitters (1/1 = 100 percent). Fixed client-side: the view now lists every assigned athlete, synthesizing pending rows |
+| Messaging: board post, reply, coach pin and moderation delete, athlete cannot delete a coach post, DMs both ways, other athletes cannot read a DM | PASS |
+| Notifications: own rows only; workout_published and lineup_published rows exist from earlier live runs | PASS (send-notification itself not re-invoked) |
+| Roster and join codes: join_team_by_code (case and space tolerant, wrong code and duplicate errors), coach regenerates code | PASS. **FAIL roster visibility**: athletes see only themselves (team_members RLS). Fix in `supabase/migrations/20261207000000_team_members_teammate_select.sql`, verified in a rollback, **not applied** |
+| Team plan generation / athlete devices | Existing generated plans: 9 athlete rows each, in a shape the calendar reads. A fresh generation run was NOT executed (needs a signed-in coach) |
+| Spreadsheet import | Fixed: xlsx/xls were read as text and sent as garbage. Now CSV/TSV/TXT with export instructions. A live import run was NOT executed |
+| Personal plan generation | Code path unchanged apart from scope. A live run was NOT executed |
+| Tier 2 (390px smoke of every kept feature) | NOT executed signed in. Signed out: landing at 390px renders, and removed routes redirect |

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
@@ -48,7 +48,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
   const [chartFilter, setChartFilter] = useState<"all" | string>("all");
   const [hiddenAthletes, setHiddenAthletes] = useState<Set<string>>(new Set());
 
-  const { data: results = [] } = useQuery({
+  const { data: dbResults = [] } = useQuery({
     queryKey: ["erg-assignment-results", assignment.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -99,6 +99,34 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
     enabled: !!assignment.scheduled_date,
   });
 
+  // Every assigned athlete gets a row, even with no erg_assignment_results
+  // record yet. The builder tries to pre-create "pending" rows, but the table
+  // has no coach INSERT policy, so those writes fail silently and only
+  // athletes who already submitted would show (making 1 of 1 look like 100%).
+  // Rows synthesized here are display-only.
+  const results: any[] = useMemo(() => {
+    const rows = [...(dbResults as any[])];
+    const assignedTo: string[] = Array.isArray(assignment.assigned_to) ? assignment.assigned_to : [];
+    const expected = assignedTo.includes("team")
+      ? teamMembers
+      : teamMembers.filter((m: any) => assignedTo.includes(m.user_id));
+    const absent = new Set(
+      (attendanceData as any[]).filter((a: any) => a.status === "absent").map((a: any) => a.user_id)
+    );
+    for (const m of expected) {
+      if (!rows.some((r: any) => r.athlete_id === m.user_id)) {
+        rows.push({
+          id: `pending-${m.user_id}`,
+          assignment_id: assignment.id,
+          athlete_id: m.user_id,
+          status: absent.has(m.user_id) ? "excused" : "pending",
+          synthetic: true,
+        });
+      }
+    }
+    return rows;
+  }, [dbResults, teamMembers, assignment.id, assignment.assigned_to, attendanceData]);
+
   const excuseAbsentMutation = useMutation({
     mutationFn: async (athleteIds: string[]) => {
       if (athleteIds.length === 0) return;
@@ -119,7 +147,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
       (attendanceData as any[]).filter((a: any) => a.status === "absent").map((a: any) => a.user_id)
     );
     const toExcuse = (results as any[])
-      .filter((r: any) => r.status === "pending" && absentIds.has(r.athlete_id) && !excusedRef.current.has(r.athlete_id))
+      .filter((r: any) => !r.synthetic && r.status === "pending" && absentIds.has(r.athlete_id) && !excusedRef.current.has(r.athlete_id))
       .map((r: any) => r.athlete_id);
     if (toExcuse.length > 0) {
       toExcuse.forEach(id => excusedRef.current.add(id));
