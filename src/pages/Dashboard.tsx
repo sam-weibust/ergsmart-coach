@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getLocalDate } from "@/lib/dateUtils";
 import { AppStoreBanner } from "@/components/AppStoreBanner";
+import { BottomNav, BOTTOM_NAV_CLEARANCE } from "@/components/BottomNav";
 import { TourProvider } from "@/components/tour/TourContext";
 import { TourOverlay } from "@/components/tour/TourOverlay";
 import { WelcomeModal } from "@/components/tour/WelcomeModal";
@@ -592,7 +593,7 @@ const Dashboard = () => {
           <main
             className="container mx-auto px-4 py-6 md:pb-8 animate-fade-in"
             style={{
-              paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 5rem)",
+              paddingBottom: BOTTOM_NAV_CLEARANCE,
               transform:
                 pulling || refreshing
                   ? `translateY(${Math.min(progress, threshold)}px)`
@@ -606,40 +607,8 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* ── Bottom Nav — athlete/coxswain 5-tab bar (all breakpoints) ───────── */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
-        <div className="flex justify-around items-center h-16 px-0.5 max-w-2xl mx-auto">
-          {athleteTabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                data-tour-id={`tour-tab-${tab.id}`}
-                className="relative flex flex-col items-center justify-center gap-1 flex-1 min-w-0 min-h-[44px] transition-colors"
-                style={{ color: isActive ? teamColor : undefined }}
-              >
-                <tab.icon
-                  className={`h-5 w-5 ${isActive ? "" : "text-muted-foreground"}`}
-                  style={isActive ? { color: teamColor } : undefined}
-                />
-                <span
-                  className={`text-[10px] leading-none max-w-full truncate px-0.5 font-medium ${isActive ? "font-semibold" : "text-muted-foreground"}`}
-                  style={isActive ? { color: teamColor } : undefined}
-                >
-                  {tab.label}
-                </span>
-                {isActive && (
-                  <div className="absolute bottom-0 w-8 h-[2px] rounded-t-full" style={{ background: teamColor }} />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* ── Bottom nav (Today / Plan / Team / Settings) ─────────────────── */}
+      <BottomNav<AthleteTabId> tabs={athleteTabs} active={activeTab} onSelect={setActiveTab} />
     </div>
     </TourProvider>
   );

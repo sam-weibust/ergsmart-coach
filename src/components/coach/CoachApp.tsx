@@ -17,6 +17,7 @@ import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection
 import OrganizationSection from "@/components/dashboard/OrganizationSection";
 import AthleticDirectorDashboard from "@/components/dashboard/AthleticDirectorDashboard";
 import { AppStoreBanner } from "@/components/AppStoreBanner";
+import { BottomNav, BOTTOM_NAV_CLEARANCE } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Home, Users, Settings, ChevronLeft, Loader2 } from "lucide-react";
 import { format } from "date-fns";
@@ -272,7 +273,7 @@ const CoachApp = ({ profile }: Props) => {
         <main
           className="container mx-auto px-4 py-4"
           style={{
-            paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 5rem)",
+            paddingBottom: BOTTOM_NAV_CLEARANCE,
             transform:
               pulling || refreshing
                 ? `translateY(${Math.min(progress, threshold)}px)`
@@ -285,46 +286,15 @@ const CoachApp = ({ profile }: Props) => {
       </div>
 
       {/* Bottom nav */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
-        <div className="flex justify-around items-center h-16 px-1">
-          {NAV_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  // Tapping a tab always lands on its root (Team -> list).
-                  setTeamSection(null);
-                  setActiveTab(tab.id);
-                }}
-                className="flex flex-col items-center justify-center gap-1 flex-1 min-h-[44px] relative transition-colors"
-              >
-                <Icon
-                  className="h-5 w-5"
-                  strokeWidth={1.5}
-                  style={{ color: isActive ? primaryColor : "rgb(var(--text-tertiary))" }}
-                />
-                <span
-                  className="text-xs font-medium"
-                  style={{ color: isActive ? primaryColor : "rgb(var(--text-tertiary))" }}
-                >
-                  {tab.label}
-                </span>
-                {isActive && (
-                  <div
-                    className="absolute top-0 w-8 h-[2px] rounded-b-full"
-                    style={{ background: primaryColor }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <BottomNav
+        tabs={NAV_TABS}
+        active={activeTab}
+        onSelect={(id) => {
+          // Tapping a tab always lands on its root (Team -> list).
+          setTeamSection(null);
+          setActiveTab(id);
+        }}
+      />
     </div>
   );
 };

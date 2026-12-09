@@ -197,7 +197,7 @@ export default function SettingsTab(props: AthleteTabProps) {
 
   if (view !== "root") {
     return (
-      <div className="pb-28 max-w-2xl mx-auto">
+      <div className="pb-6 max-w-2xl mx-auto">
         {view === "notifications" && (
           <SubViewShell title="Notifications">
             <NotificationSettings />
@@ -256,7 +256,7 @@ export default function SettingsTab(props: AthleteTabProps) {
   );
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-28">
+    <div className="max-w-2xl mx-auto space-y-6 pb-6">
       {/* ── Profile ───────────────────────────────────────────────────── */}
       <section className="space-y-2">
         <h2 className="label-caption px-1">Profile</h2>

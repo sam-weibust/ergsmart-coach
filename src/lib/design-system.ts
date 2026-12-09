@@ -20,7 +20,7 @@ export const colors = {
   borderStrong: "rgba(255,255,255,0.14)",
   textPrimary: "#FFFFFF",
   textSecondary: "#8A9FBB",
-  textTertiary: "#4E6580",
+  textTertiary: "#8095B2",
   accent: "#2272FF",
   accentHover: "#3A80FF",
   success: "#22C55E",

@@ -60,7 +60,7 @@ export default function TeamHubTab(props: AthleteTabProps) {
   };
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-6">
       <section>
         <h2 className="label-caption mb-2 px-1">Wellness check-in</h2>
         <p className="mb-3 px-1 text-sm text-muted-foreground">Your coaches use this to plan the load for today's practice.</p>

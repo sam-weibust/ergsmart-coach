@@ -270,7 +270,7 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
   const [logPracticeOpen, setLogPracticeOpen] = useState(false);
 
   return (
-    <div className="divide-y divide-border pb-24">
+    <div className="divide-y divide-border pb-6">
       <div className="pb-5">
         <AttendanceCard userId={userId} teamId={tid} />
       </div>

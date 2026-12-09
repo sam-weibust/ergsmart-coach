@@ -8,7 +8,7 @@ import type { AthleteTabProps } from "./types";
  */
 export default function PlanTab(_props: AthleteTabProps) {
   return (
-    <div className="divide-y divide-border pb-24">
+    <div className="divide-y divide-border pb-6">
       <section className="pb-6">
         <h2 className="label-caption mb-3">Team plan</h2>
         <WorkoutPlanSection scope="team" />

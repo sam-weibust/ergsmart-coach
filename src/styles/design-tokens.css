@@ -38,7 +38,7 @@
   /* ---- Text -------------------------------------------------------------- */
   --text-primary: 255 255 255;    /* #FFFFFF */
   --text-secondary: 138 159 187;  /* #8A9FBB */
-  --text-tertiary: 78 101 128;    /* #4E6580 */
+  --text-tertiary: 128 149 178;   /* #8095B2: 4.59:1 or better on every surface */
 
   /* ---- Accent & status ----------------------------------------------------
      One blue, used with intention, never decoratively. Status colors mark
