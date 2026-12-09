@@ -105,7 +105,7 @@ const GenerateTeamPlan = ({ teamId, coachId }: Props) => {
           {step === "done" && result ? (
             <div className="space-y-4">
               <div className="flex flex-col items-center gap-3 py-6">
-                <CheckCircle2 className="h-12 w-12 text-green-500" />
+                <CheckCircle2 className="h-12 w-12 text-success" />
                 <p className="text-lg font-semibold text-center">Plan Generated!</p>
                 <p className="text-sm text-muted-foreground text-center">
                   {result.total_weeks}-week plan created and pushed to {result.athletes_updated} athlete

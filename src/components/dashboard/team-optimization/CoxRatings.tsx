@@ -30,7 +30,7 @@ function RatingStars({ value, onChange }: { value: number; onChange: (v: number)
         <button
           key={n}
           onClick={() => onChange(n)}
-          className={`h-6 w-6 transition-colors ${n <= value ? "text-amber-400" : "text-muted-foreground/30 hover:text-amber-300"}`}
+          className={`h-6 w-6 transition-colors ${n <= value ? "text-warning" : "text-subtle hover:text-warning"}`}
         >
           <Star className="h-5 w-5 fill-current" />
         </button>
@@ -97,7 +97,7 @@ const CoxRatings = ({ sessionId, teamId, userId }: Props) => {
           <h4 className="text-sm font-semibold">Technical Ratings</h4>
           {avgRating !== null && (
             <Badge variant="outline" className="text-xs gap-1">
-              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+              <Star className="h-3 w-3 fill-warning text-warning" />
               {avgRating.toFixed(1)}/25
             </Badge>
           )}
@@ -109,7 +109,7 @@ const CoxRatings = ({ sessionId, teamId, userId }: Props) => {
       </div>
 
       {open && (
-        <Card className="border-amber-200 dark:border-amber-800">
+        <Card className="border-warning/30">
           <CardContent className="p-3 space-y-3">
             {CATEGORIES.map(cat => (
               <div key={cat.key} className="flex items-center justify-between">
@@ -147,7 +147,7 @@ const CoxRatings = ({ sessionId, teamId, userId }: Props) => {
                 <span>{raterName}:</span>
                 <div className="flex gap-0.5">
                   {[1,2,3,4,5].map(i => (
-                    <Star key={i} className={`h-2.5 w-2.5 ${i <= Math.round(total/5) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />
+                    <Star key={i} className={`h-2.5 w-2.5 ${i <= Math.round(total/5) ? "fill-warning text-warning" : "text-subtle"}`} />
                   ))}
                 </div>
                 <span className="font-medium text-foreground">{total}/25</span>

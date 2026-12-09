@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Search, ExternalLink } from "lucide-react";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
+import { colors } from "@/lib/design-system";
 
 function formatSplit(s: number | null): string {
   if (!s) return "—";
@@ -68,7 +69,8 @@ export default function RecruitingPortalPage() {
     enabled: !!slug && !!team?.portal_public,
   });
 
-  const color = team?.primary_color || "#1A1A2E";
+  // Stored team color: shown only as the header stripe, never behind or as text.
+  const color = team?.primary_color || colors.accent;
 
   const filtered = athletes.filter((a: any) => {
     const name = (a.full_name || a.username || "").toLowerCase();
@@ -93,22 +95,22 @@ export default function RecruitingPortalPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="text-white py-10 px-4" style={{ background: color }}>
+      <div className="text-foreground py-10 px-4 bg-surface-1 border-t-4 border-b border-b-border" style={{ borderTopColor: color }}>
         <div className="max-w-5xl mx-auto flex items-center gap-5">
           {team.logo_url ? (
-            <img src={team.logo_url} alt={team.name} className="h-16 w-16 rounded-lg object-cover bg-white shadow-lg" />
+            <img src={team.logo_url} alt={team.name} className="h-16 w-16 rounded-lg object-cover bg-surface-2 shadow-lg" />
           ) : (
             <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-lg object-cover shadow-lg" />
           )}
           <div className="flex-1">
-            <p className="text-white/60 text-xs font-semibold uppercase tracking-wider mb-1">Recruiting Portal</p>
+            <p className="text-muted-foreground text-xs font-semibold uppercase tracking-wider mb-1">Recruiting Portal</p>
             <h1 className="text-2xl font-black">{team.name}</h1>
-            {coachName && <p className="text-white/70 text-sm mt-0.5">Head Coach: {coachName}</p>}
+            {coachName && <p className="text-muted-foreground text-sm mt-0.5">Head Coach: {coachName}</p>}
           </div>
           {coachName && (
             <a
               href={`mailto:${coachName}`}
-              className="hidden sm:inline-block border border-white/40 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-block border border-border-strong text-foreground text-sm font-semibold px-4 py-2 rounded-lg hover:bg-foreground/10 transition-colors whitespace-nowrap"
             >
               Contact Coaching Staff
             </a>
@@ -147,21 +149,21 @@ export default function RecruitingPortalPage() {
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <p className="font-bold text-foreground group-hover:text-primary transition-colors">
+                    <p className="font-bold text-foreground group-hover:underline">
                       {a.full_name || a.username}
                     </p>
                     {a.age && <p className="text-xs text-muted-foreground mt-0.5">Age {a.age}</p>}
                   </div>
-                  <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
+                  <ExternalLink className="h-3.5 w-3.5 text-subtle group-hover:text-muted-foreground transition-colors" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-center">
                   <div className="bg-muted/50 rounded-lg py-2">
-                    <p className="text-sm font-black" style={{ color }}>{formatSplit(a.best_2k_seconds)}</p>
+                    <p className="text-sm font-black text-foreground">{formatSplit(a.best_2k_seconds)}</p>
                     <p className="text-[10px] text-muted-foreground">Best 2K</p>
                   </div>
                   <div className="bg-muted/50 rounded-lg py-2">
-                    <p className="text-sm font-black" style={{ color }}>{formatSplit(a.best_6k_seconds)}</p>
+                    <p className="text-sm font-black text-foreground">{formatSplit(a.best_6k_seconds)}</p>
                     <p className="text-[10px] text-muted-foreground">Best 6K</p>
                   </div>
                 </div>

@@ -261,7 +261,7 @@ export default function AthleteProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-950 dark:to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-surface-2 to-primary">
       {/* Header */}
       <header className="border-b border-border bg-background sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -286,7 +286,7 @@ export default function AthleteProfile() {
           <CardContent className="pt-0 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-12">
               <div className="flex items-end gap-4">
-                <Avatar className="h-24 w-24 border-4 border-white dark:border-slate-900 shadow-lg">
+                <Avatar className="h-24 w-24 border-4 border-foreground shadow-lg">
                   <AvatarImage src={ap.avatar_url} />
                   <AvatarFallback className="text-2xl font-bold bg-primary text-primary-foreground">
                     {base.full_name?.charAt(0) || base.username?.charAt(0) || "A"}
@@ -299,7 +299,7 @@ export default function AthleteProfile() {
               </div>
               <div className="flex gap-2 flex-wrap">
                 {profileRole === "coxswain" && (
-                  <Badge className="bg-[rgb(var(--warning))] text-white">COX</Badge>
+                  <Badge className="bg-[rgb(var(--warning))] text-foreground">COX</Badge>
                 )}
                 {profileRole === "coach" && (
                   <Badge>COACH</Badge>
@@ -308,7 +308,7 @@ export default function AthleteProfile() {
                   <Badge className="bg-primary/10 text-primary border border-primary/20">ATHLETE</Badge>
                 )}
                 {ap.is_recruiting && profileRole !== "coach" && (
-                  <Badge className="bg-[rgb(var(--success))] text-white"><GraduationCap className="h-3 w-3 mr-1" />Actively Recruiting</Badge>
+                  <Badge className="bg-[rgb(var(--success))] text-foreground"><GraduationCap className="h-3 w-3 mr-1" />Actively Recruiting</Badge>
                 )}
                 {ap.grad_year && profileRole !== "coach" && <Badge variant="outline">Class of {ap.grad_year}</Badge>}
                 {isOwnProfile && (
@@ -361,11 +361,11 @@ export default function AthleteProfile() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Star className="h-4 w-4 text-yellow-500" />Athlete Summary
+                    <Star className="h-4 w-4 text-warning" />Athlete Summary
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm leading-relaxed text-foreground/90 italic">"{ap.ai_summary}"</p>
+                  <p className="text-sm leading-relaxed text-foreground italic">"{ap.ai_summary}"</p>
                 </CardContent>
               </Card>
             )}
@@ -499,8 +499,8 @@ export default function AthleteProfile() {
                     {best2kDate && <div className="text-[11px] text-muted-foreground">{best2kDate}</div>}
                     {!best2kSeconds && <div className="text-[11px] text-muted-foreground italic">Not set</div>}
                   </div>
-                  <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                    <div className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">
+                  <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                    <div className="text-2xl font-bold font-mono text-primary">
                       {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                     </div>
                     <div className="text-xs font-semibold mt-0.5">Best 6K</div>
@@ -566,9 +566,9 @@ export default function AthleteProfile() {
 
             {/* Recruiting Info — athletes and coxswains */}
             {ap.is_recruiting && profileRole !== "coach" && (
-              <Card className="border-green-200 dark:border-green-800">
+              <Card className="border-success/30">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2 text-green-700 dark:text-green-400">
+                  <CardTitle className="text-base flex items-center gap-2 text-success">
                     <GraduationCap className="h-4 w-4" />Recruiting Profile
                   </CardTitle>
                 </CardHeader>
@@ -583,8 +583,8 @@ export default function AthleteProfile() {
                         <div className="text-[11px] font-semibold">Best 2K</div>
                         {best2kDate && <div className="text-[10px] text-muted-foreground">{best2kDate}</div>}
                       </div>
-                      <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                        <div className="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">
+                      <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-lg">
+                        <div className="text-lg font-bold font-mono text-foreground">
                           {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                         </div>
                         <div className="text-[11px] font-semibold">Best 6K</div>
@@ -742,8 +742,8 @@ export default function AthleteProfile() {
                   {c2Connected ? (
                     <>
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full">
-                          <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success bg-success/10 px-2 py-1 rounded-full">
+                          <span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />
                           Connected
                         </span>
                         <img src="/c2logo.png" alt="Concept2" style={{ height: 14, width: "auto", opacity: 0.7 }} />

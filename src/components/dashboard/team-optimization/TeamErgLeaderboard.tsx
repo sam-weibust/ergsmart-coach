@@ -14,7 +14,7 @@ interface Props {
   profile: any;
 }
 
-const MEDAL_COLORS = ["text-yellow-500", "text-slate-400", "text-amber-600"];
+const MEDAL_COLORS = ["text-warning", "text-muted-foreground", "text-warning"];
 const MEDAL_ICONS = ["🥇", "🥈", "🥉"];
 
 function formatTime2k(seconds: number | null): string {
@@ -100,7 +100,7 @@ const TeamErgLeaderboard = ({ teamId, teamMembers }: Props) => {
       {ranked.length >= 1 && (
         <div className="grid grid-cols-3 gap-3">
           {ranked.slice(0, 3).map((entry, i) => (
-            <Card key={entry.athlete.id} className={i === 0 ? "border-yellow-300 ring-1 ring-yellow-300/50" : ""}>
+            <Card key={entry.athlete.id} className={i === 0 ? "border-warning/30 ring-1 ring-warning/50" : ""}>
               <CardContent className="p-4 text-center">
                 <div className="text-3xl mb-1">{MEDAL_ICONS[i]}</div>
                 <p className="text-sm font-bold truncate">{displayName(entry.athlete)}</p>
@@ -164,7 +164,7 @@ const TeamErgLeaderboard = ({ teamId, teamMembers }: Props) => {
                           {entry.score.watts_per_kg ? parseFloat(String(entry.score.watts_per_kg)).toFixed(2) : "—"}
                         </td>
                         <td className="py-2 px-2 text-center">
-                          {trend === "up" && <TrendingUp className="h-4 w-4 text-green-500 inline" />}
+                          {trend === "up" && <TrendingUp className="h-4 w-4 text-success inline" />}
                           {trend === "down" && <TrendingDown className="h-4 w-4 text-destructive inline" />}
                           {trend === "flat" && <Minus className="h-4 w-4 text-muted-foreground inline" />}
                         </td>

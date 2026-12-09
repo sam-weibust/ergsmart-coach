@@ -8,10 +8,11 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sparkles, TrendingUp } from "lucide-react";
 import { formatSplit } from "./constants";
+import { chart, colors } from "@/lib/design-system";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-[10px] bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
       Free During Beta · Elite Team Fall 2026
     </span>
@@ -149,7 +150,7 @@ export default function MultiSeasonAnalytics({ teamId, teamMembers, isCoach }: P
     .filter((p) => p.totalMeters > 0)
     .reverse();
 
-  const COLORS = ["#1A1A2E", "#8B8B9E"]; // navy + navy tint (single-accent system)
+  const COLORS = [chart.primary, chart.secondary]; // accent + secondary text (single-accent system)
 
   return (
     <div className="space-y-6">
@@ -221,11 +222,11 @@ export default function MultiSeasonAnalytics({ teamId, teamMembers, isCoach }: P
                 <p className="text-sm font-semibold mb-3">Season Comparison</p>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={comparisonData} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis dataKey="metric" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip
-                      contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }}
+                      contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }}
                       formatter={(v, n) => [`${v}`, n]}
                     />
                     <Legend />
@@ -262,14 +263,14 @@ export default function MultiSeasonAnalytics({ teamId, teamMembers, isCoach }: P
                 </p>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={athleteProgression} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis dataKey="season" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                     <Tooltip
-                      contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }}
+                      contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }}
                       formatter={(v: number) => [`${(v / 1000).toFixed(1)}k m`, "Total Meters"]}
                     />
-                    <Line type="monotone" dataKey="totalMeters" stroke="#1A1A2E" strokeWidth={2} dot={{ fill: "#1A1A2E", r: 4 }} />
+                    <Line type="monotone" dataKey="totalMeters" stroke={chart.primary} strokeWidth={2} dot={{ fill: chart.primary, r: 4 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

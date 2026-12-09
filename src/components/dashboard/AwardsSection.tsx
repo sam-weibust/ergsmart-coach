@@ -26,20 +26,20 @@ interface Achievement {
 
 const tierColors: Record<TierLevel, string> = {
   none: "bg-muted text-muted-foreground",
-  bronze: "bg-amber-700 text-white",
-  silver: "bg-slate-400 text-white",
-  gold: "bg-yellow-500 text-black",
-  platinum: "bg-cyan-300 text-black",
-  diamond: "bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-white",
+  bronze: "bg-warning text-background",
+  silver: "bg-subtle text-foreground",
+  gold: "bg-warning text-background",
+  platinum: "bg-primary text-background",
+  diamond: "bg-gradient-to-r from-primary via-primary to-primary text-foreground",
 };
 
 const tierBorderColors: Record<TierLevel, string> = {
   none: "border-muted",
-  bronze: "border-amber-700",
-  silver: "border-slate-400",
-  gold: "border-yellow-500",
-  platinum: "border-cyan-300",
-  diamond: "border-purple-400",
+  bronze: "border-warning",
+  silver: "border-border-strong",
+  gold: "border-warning",
+  platinum: "border-primary/30",
+  diamond: "border-primary",
 };
 
 const getTier = (value: number, tiers: Achievement["tiers"]): { current: TierLevel; next: TierLevel | null; progress: number; nextThreshold: number } => {

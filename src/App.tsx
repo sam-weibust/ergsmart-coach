@@ -34,6 +34,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { c2Callback, whoopCallback } from "@/lib/api";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { colors } from "@/lib/design-system";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -80,7 +81,7 @@ function Splash() {
       style={{
         position: "fixed",
         inset: 0,
-        background: "#FFFFFF",
+        background: colors.canvas,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -90,7 +91,7 @@ function Splash() {
       <img
         src={crewsyncLogo}
         alt="CrewSync"
-        style={{ width: 96, height: 96, borderRadius: 20, boxShadow: "0 .25rem 1.25rem 0 rgba(0,0,0,.2)" }}
+        style={{ width: 96, height: 96, borderRadius: 20, boxShadow: "var(--shadow-raised)" }}
       />
     </div>
   );

@@ -6,8 +6,8 @@
  * the workout row has already been inserted by the caller, so "Save to History"
  * is a confirmation, not a write.
  *
- * Design: whoop system as adapted in src/index.css (white surface, navy #1a1a2e
- * ink/accent, 4px grid, system shadow tokens). Charts follow the dataviz rules:
+ * Design: whoop system as adapted in src/index.css (design tokens from
+ * src/styles/design-tokens.css, 4px grid, system shadow tokens). Charts follow the dataviz rules:
  * one measure per chart, 2px lines, hairline recessive grid, ~10% area wash,
  * no dual axes, no dot on every point, axis text in text tokens (never the
  * series color).

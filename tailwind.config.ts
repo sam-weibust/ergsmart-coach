@@ -13,6 +13,15 @@ export default {
       },
     },
     extend: {
+      // The ONLY palette in the app. Every key resolves to a token in
+      // src/styles/design-tokens.css (directly or through the shadcn aliases in
+      // src/index.css). Tailwind's default palette (gray-*, blue-*, white, ...)
+      // must not be used in components: use these names instead.
+      //   background = canvas        surface-1/2/3 = surfaces
+      //   foreground = text-primary  muted-foreground = text-secondary
+      //   subtle = text-tertiary     primary = accent (primary-hover = accent-hover)
+      //   success / warning / destructive (= danger)
+      //   border / border-strong
       colors: {
         // --border / --input are literal complete color values (rgba(...)),
         // used bare — see src/styles/design-tokens.css and src/index.css.
@@ -23,6 +32,7 @@ export default {
         foreground: "rgb(var(--foreground) / <alpha-value>)",
         primary: {
           DEFAULT: "rgb(var(--primary) / <alpha-value>)",
+          hover: "rgb(var(--accent-hover) / <alpha-value>)",
           foreground: "rgb(var(--primary-foreground) / <alpha-value>)",
         },
         secondary: {
@@ -61,16 +71,6 @@ export default {
           DEFAULT: "rgb(var(--warning) / <alpha-value>)",
           foreground: "rgb(var(--warning-foreground) / <alpha-value>)",
         },
-        sidebar: {
-          DEFAULT: "rgb(var(--sidebar-background) / <alpha-value>)",
-          foreground: "rgb(var(--sidebar-foreground) / <alpha-value>)",
-          primary: "rgb(var(--sidebar-primary) / <alpha-value>)",
-          "primary-foreground": "rgb(var(--sidebar-primary-foreground) / <alpha-value>)",
-          accent: "rgb(var(--sidebar-accent) / <alpha-value>)",
-          "accent-foreground": "rgb(var(--sidebar-accent-foreground) / <alpha-value>)",
-          border: "var(--sidebar-border)",
-          ring: "rgb(var(--sidebar-ring) / <alpha-value>)",
-        },
         // Direct design-system tokens (src/styles/design-tokens.css), for the
         // redesigned screens: bg-surface-1/2/3, text-subtle, bg-danger-subtle.
         surface: {
@@ -81,6 +81,16 @@ export default {
         subtle: "rgb(var(--text-tertiary) / <alpha-value>)",
         "border-strong": "var(--border-strong)",
         "danger-subtle": "var(--danger-subtle)",
+      },
+      // Accent used AS TEXT resolves to accent-hover (#3A80FF): #2272FF text is
+      // only 4.41:1 on canvas, #3A80FF is 5.11 on canvas and 4.81 on surface-1.
+      // bg-/border-/ring-primary stay #2272FF.
+      textColor: {
+        primary: {
+          DEFAULT: "rgb(var(--accent-hover) / <alpha-value>)",
+          hover: "rgb(var(--accent-hover) / <alpha-value>)",
+          foreground: "rgb(var(--primary-foreground) / <alpha-value>)",
+        },
       },
       fontFamily: {
         sans: ["Space Grotesk", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],

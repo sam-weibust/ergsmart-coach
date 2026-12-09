@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, Trophy, Waves, Calendar } from "lucide-react";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
+import { colors } from "@/lib/design-system";
 
 function formatSplit(s: number | null): string {
   if (!s) return "—";
@@ -59,7 +60,8 @@ export default function TeamPortalPage() {
     enabled: !!team,
   });
 
-  const color = team?.primary_color || "#1A1A2E";
+  // Stored team color: shown only as the header stripe, never behind or as text.
+  const color = team?.primary_color || colors.accent;
 
   if (isLoading) return (
     <div className="min-h-screen flex items-center justify-center bg-background">
@@ -84,17 +86,17 @@ export default function TeamPortalPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="text-white py-10 px-4" style={{ background: color }}>
+      <div className="text-foreground py-10 px-4 bg-surface-1 border-t-4 border-b border-b-border" style={{ borderTopColor: color }}>
         <div className="max-w-3xl mx-auto flex items-center gap-5">
           {team.logo_url ? (
-            <img src={team.logo_url} alt={team.name} className="h-20 w-20 rounded-lg object-cover bg-white shadow-lg" />
+            <img src={team.logo_url} alt={team.name} className="h-20 w-20 rounded-lg object-cover bg-surface-2 shadow-lg" />
           ) : (
             <img src={crewsyncLogo} alt="CrewSync" className="h-20 w-20 rounded-lg object-cover shadow-lg" />
           )}
           <div>
             <h1 className="text-3xl font-black">{team.name}</h1>
-            {coachName && <p className="text-white/70 mt-1">Coach: {coachName}</p>}
-            {team.portal_description && <p className="text-white/60 text-sm mt-1 max-w-md">{team.portal_description}</p>}
+            {coachName && <p className="text-muted-foreground mt-1">Coach: {coachName}</p>}
+            {team.portal_description && <p className="text-muted-foreground text-sm mt-1 max-w-md">{team.portal_description}</p>}
           </div>
         </div>
       </div>
@@ -125,7 +127,7 @@ export default function TeamPortalPage() {
         {top5.length > 0 && (
           <div className="space-y-3">
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Trophy className="h-4 w-4" style={{ color }} />
+              <Trophy className="h-4 w-4 text-primary" />
               Top Athletes — 2K Leaderboard
             </h2>
             <div className="rounded-lg border border-border overflow-hidden">
@@ -138,7 +140,7 @@ export default function TeamPortalPage() {
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{m.profile?.full_name || m.profile?.username}</p>
                   </div>
-                  <span className="font-mono text-sm font-bold" style={{ color }}>
+                  <span className="font-mono text-sm font-bold text-foreground">
                     {formatSplit(m.profile.best_2k_seconds)}
                   </span>
                 </div>
@@ -148,13 +150,12 @@ export default function TeamPortalPage() {
         )}
 
         {/* Join CTA */}
-        <div className="rounded-lg p-6 text-center text-white" style={{ background: color }}>
+        <div className="rounded-lg p-6 text-center text-foreground bg-surface-2 border border-border">
           <h2 className="text-xl font-bold mb-2">Want to join {team.name}?</h2>
-          <p className="text-white/70 text-sm mb-4">Ask your coach for the team join code, then sign up on CrewSync.</p>
+          <p className="text-muted-foreground text-sm mb-4">Ask your coach for the team join code, then sign up on CrewSync.</p>
           <Link
             to="/auth"
-            className="inline-block bg-white font-bold px-6 py-2.5 rounded-lg text-sm hover:bg-white/90 transition-colors"
-            style={{ color }}
+            className="inline-block bg-primary text-primary-foreground font-bold px-6 py-2.5 rounded-lg text-sm hover:bg-primary-hover transition-colors"
           >
             Join CrewSync Free →
           </Link>

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getSessionUser } from "@/lib/getUser";
 import { useTeamBranding } from "@/context/TeamBrandingContext";
+import { colors } from "@/lib/design-system";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,7 +65,7 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
   const [view, setView] = useState<ViewId>("root");
 
   // Team branding state
-  const [newColor, setNewColor] = useState(primaryColor || "#1A1A2E");
+  const [newColor, setNewColor] = useState(primaryColor || colors.accent);
   const [logoUploading, setLogoUploading] = useState(false);
 
   // Team settings state
@@ -617,7 +618,7 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
 
             <div className="pt-2 border-t border-border">
               <p className="text-xs uppercase text-subtle mb-2">Role</p>
-              <ChangeRoleSection profile={profile} accentColor={primaryColor || "#1A1A2E"} />
+              <ChangeRoleSection profile={profile} />
             </div>
           </CardContent>
         </Card>

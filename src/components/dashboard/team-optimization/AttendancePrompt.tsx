@@ -120,14 +120,14 @@ const AttendancePrompt = ({ teamId, userId }: Props) => {
           : "Upcoming practice";
         const timeStr = lineup.practice_start_time ? lineup.practice_start_time.slice(0, 5) : "";
         return (
-          <Card key={lineup.id} className="border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20">
+          <Card key={lineup.id} className="border-warning/50 bg-warning/6">
             <CardContent className="py-3 px-4">
               <p className="text-sm font-medium mb-1">Are you attending practice on {dateStr}?</p>
               <p className="text-xs text-muted-foreground mb-2">
                 {timeStr ? `${timeStr} — ` : ""}{lineup.name} ({lineup.boat_class})
               </p>
               {lineup.workout_plan && (
-                <div className="mb-3 p-2 rounded bg-white/50 dark:bg-black/20 border-l-2 border-primary/40">
+                <div className="mb-3 p-2 rounded bg-foreground/50 border-l-2 border-primary/40">
                   <p className="text-[10px] font-semibold text-muted-foreground mb-0.5">PLANNED WORKOUT</p>
                   <p className="text-xs whitespace-pre-wrap">{lineup.workout_plan}</p>
                 </div>
@@ -135,7 +135,7 @@ const AttendancePrompt = ({ teamId, userId }: Props) => {
               <div className="flex gap-2 flex-wrap">
                 <Button
                   size="sm"
-                  className="gap-1.5 bg-green-600 hover:bg-green-700 text-white h-8"
+                  className="gap-1.5 bg-success hover:bg-success/90 text-background h-8"
                   onClick={() => respond.mutate({ lineupId: lineup.id, status: "yes", practiceDate: lineup.practice_date, lineup })}
                   disabled={respond.isPending}
                 >
@@ -144,7 +144,7 @@ const AttendancePrompt = ({ teamId, userId }: Props) => {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="gap-1.5 border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 h-8"
+                  className="gap-1.5 border-destructive text-destructive hover:bg-destructive/10 h-8"
                   onClick={() => respond.mutate({ lineupId: lineup.id, status: "no", practiceDate: lineup.practice_date, lineup })}
                   disabled={respond.isPending}
                 >
@@ -153,7 +153,7 @@ const AttendancePrompt = ({ teamId, userId }: Props) => {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="gap-1.5 border-yellow-400 text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/30 h-8"
+                  className="gap-1.5 border-warning text-warning hover:bg-warning/10 h-8"
                   onClick={() => respond.mutate({ lineupId: lineup.id, status: "maybe", practiceDate: lineup.practice_date, lineup })}
                   disabled={respond.isPending}
                 >

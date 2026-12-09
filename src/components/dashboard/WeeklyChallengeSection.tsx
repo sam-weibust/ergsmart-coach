@@ -61,12 +61,12 @@ const CHALLENGE_POOL: Challenge[] = [
 ];
 
 const categoryColors: Record<Challenge["category"], string> = {
-  distance:    "bg-blue-500/10 text-blue-600 border-blue-500/20",
-  intensity:   "bg-orange-500/10 text-orange-600 border-orange-500/20",
-  strength:    "bg-purple-500/10 text-purple-600 border-purple-500/20",
-  technique:   "bg-green-500/10 text-green-600 border-green-500/20",
-  consistency: "bg-red-500/10 text-red-600 border-red-500/20",
-  time:        "bg-cyan-500/10 text-cyan-600 border-cyan-500/20",
+  distance:    "bg-primary/10 text-foreground border-primary/20",
+  intensity:   "bg-warning/10 text-warning border-warning/20",
+  strength:    "bg-primary/10 text-foreground border-primary/20",
+  technique:   "bg-success/10 text-success border-success/20",
+  consistency: "bg-destructive/10 text-foreground border-destructive/20",
+  time:        "bg-primary/10 text-foreground border-primary/20",
 };
 
 const WeeklyChallengeSection = () => {

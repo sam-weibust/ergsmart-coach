@@ -7,6 +7,7 @@ import {
 } from "recharts";
 import { format, parseISO } from "date-fns";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface WhoopSectionProps {
   userId: string;
@@ -17,23 +18,23 @@ function fmtDate(d: string) {
 }
 
 function recoveryColor(s: number | null) {
-  if (s == null) return "#6b7280";
-  if (s >= 67) return "#10b981";
-  if (s >= 34) return "#f59e0b";
-  return "#ef4444";
+  if (s == null) return colors.textTertiary;
+  if (s >= 67) return colors.success;
+  if (s >= 34) return colors.warning;
+  return colors.danger;
 }
 
 function strainColor(s: number | null) {
-  if (s == null) return "#6b7280";
-  if (s < 10) return "#10b981";
-  if (s <= 14) return "#f59e0b";
-  return "#ef4444";
+  if (s == null) return colors.textTertiary;
+  if (s < 10) return colors.success;
+  if (s <= 14) return colors.warning;
+  return colors.danger;
 }
 
 function TrendIcon({ current, avg }: { current: number | null; avg: number | null }) {
   if (current == null || avg == null) return <Minus className="h-3 w-3 text-muted-foreground" />;
-  if (current > avg * 1.03) return <TrendingUp className="h-3 w-3 text-green-500" />;
-  if (current < avg * 0.97) return <TrendingDown className="h-3 w-3 text-red-400" />;
+  if (current > avg * 1.03) return <TrendingUp className="h-3 w-3 text-success" />;
+  if (current < avg * 0.97) return <TrendingDown className="h-3 w-3 text-destructive" />;
   return <Minus className="h-3 w-3 text-muted-foreground" />;
 }
 
@@ -44,7 +45,7 @@ function CircleScore({ score, color }: { score: number | null; color: string }) 
   const dash = (s / 100) * circ;
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90 shrink-0">
-      <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="5" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke={withAlpha(colors.canvas, 0.33)} strokeWidth="5" />
       <circle
         cx="32" cy="32" r={r} fill="none"
         stroke={color} strokeWidth="5"
@@ -219,7 +220,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
               <span className="text-2xl font-bold" style={{ color: sColor }}>{strain ?? "—"}</span>
               <span className="text-xs text-muted-foreground mb-0.5">/ 21</span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-black/8 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-background/8 overflow-hidden">
               <div className="h-full rounded-full transition-all" style={{
                 width: strain != null ? `${Math.min(100, (strain / 21) * 100)}%` : "0%",
                 background: sColor,
@@ -251,8 +252,8 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
                 <span className="text-xs text-muted-foreground mb-0.5">bpm</span>
                 <span className="mb-0.5 ml-0.5">
                   {avg7rhr != null
-                    ? rhr < avg7rhr * 0.97 ? <TrendingDown className="h-3 w-3 text-green-500" />
-                    : rhr > avg7rhr * 1.03 ? <TrendingUp className="h-3 w-3 text-red-400" />
+                    ? rhr < avg7rhr * 0.97 ? <TrendingDown className="h-3 w-3 text-success" />
+                    : rhr > avg7rhr * 1.03 ? <TrendingUp className="h-3 w-3 text-destructive" />
                     : <Minus className="h-3 w-3 text-muted-foreground" />
                     : <Minus className="h-3 w-3 text-muted-foreground" />}
                 </span>
@@ -277,10 +278,10 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">7-Day Trend</p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData} margin={{ top: 8, right: 44, left: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.28)} vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10, fill: "#9ca3af" }}
+                  tick={{ fontSize: 10, fill: colors.textTertiary }}
                   tickLine={false}
                   axisLine={false}
                   interval="preserveStartEnd"
@@ -290,7 +291,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
                   orientation="left"
                   domain={[0, 100]}
                   ticks={[0, 50, 100]}
-                  tick={{ fontSize: 10, fill: "#10b981" }}
+                  tick={{ fontSize: 10, fill: colors.success }}
                   tickLine={false}
                   axisLine={false}
                   width={28}
@@ -300,23 +301,23 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
                   orientation="right"
                   domain={[0, 21]}
                   ticks={[0, 10, 21]}
-                  tick={{ fontSize: 10, fill: "#6B6B7D" }}
+                  tick={{ fontSize: 10, fill: colors.textTertiary }}
                   tickLine={false}
                   axisLine={false}
                   width={28}
                 />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #e5e7eb", boxShadow: "0 4px 16px rgba(0,0,0,0.08)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                   formatter={(v: number, name: string) => [v, name]}
                 />
                 <Legend iconSize={8} iconType="circle" wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
                 <Line
                   yAxisId="recovery" type="monotone" dataKey="recovery" name="Recovery"
-                  stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: "#10b981", strokeWidth: 0 }} connectNulls
+                  stroke={colors.success} strokeWidth={2.5} dot={{ r: 3, fill: colors.success, strokeWidth: 0 }} connectNulls
                 />
                 <Line
                   yAxisId="strain" type="monotone" dataKey="strain" name="Strain"
-                  stroke="#1A1A2E" strokeWidth={2.5} dot={{ r: 3, fill: "#1A1A2E", strokeWidth: 0 }} connectNulls
+                  stroke={colors.accent} strokeWidth={2.5} dot={{ r: 3, fill: colors.accent, strokeWidth: 0 }} connectNulls
                 />
               </LineChart>
             </ResponsiveContainer>

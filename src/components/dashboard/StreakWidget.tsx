@@ -66,26 +66,26 @@ export function StreakWidget() {
   if (current === 0 && longest === 0) return null;
 
   return (
-    <Card className="bg-primary border-orange-500/30 overflow-hidden">
+    <Card className="bg-primary border-warning/30 overflow-hidden">
       <CardContent className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Flame className="h-10 w-10 text-orange-400" fill="currentColor" />
+            <Flame className="h-10 w-10 text-warning" fill="currentColor" />
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-white">{current}</span>
-                <span className="text-orange-400 font-semibold">day streak</span>
+                <span className="text-3xl font-bold text-foreground">{current}</span>
+                <span className="text-warning font-semibold">day streak</span>
               </div>
-              <p className="text-white/50 text-xs mt-0.5">Keep it going!</p>
+              <p className="text-subtle text-xs mt-0.5">Keep it going!</p>
             </div>
           </div>
 
           <div className="text-right">
-            <div className="flex items-center gap-1.5 text-white/60 text-xs mb-0.5">
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-0.5">
               <TrendingUp className="h-3 w-3" />
               All-time best
             </div>
-            <span className="text-xl font-bold text-white">{longest} days</span>
+            <span className="text-xl font-bold text-foreground">{longest} days</span>
           </div>
         </div>
 
@@ -100,12 +100,12 @@ export function StreakWidget() {
               <div
                 key={i}
                 title={key}
-                className={`flex-1 h-2 rounded-full transition-all ${active ? "bg-orange-400" : "bg-white/10"}`}
+                className={`flex-1 h-2 rounded-full transition-all ${active ? "bg-warning" : "bg-foreground/10"}`}
               />
             );
           })}
         </div>
-        <p className="text-white/30 text-xs mt-1 text-right">Last 14 days</p>
+        <p className="text-subtle text-xs mt-1 text-right">Last 14 days</p>
       </CardContent>
     </Card>
   );

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useTour } from "./TourContext";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import confetti from "canvas-confetti";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface SpotRect { top: number; left: number; width: number; height: number; }
 
@@ -32,8 +33,8 @@ function CompletionScreen({ onClose }: { onClose: () => void }) {
     fired.current = true;
     const end = Date.now() + 2000;
     const frame = () => {
-      confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: ["#0ea5e9", "#6366f1", "#22c55e"] });
-      confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: ["#f59e0b", "#ec4899", "#0ea5e9"] });
+      confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: [colors.accent, colors.accentHover, colors.success] });
+      confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: [colors.warning, colors.textPrimary, colors.accent] });
       if (Date.now() < end) requestAnimationFrame(frame);
     };
     frame();
@@ -41,8 +42,8 @@ function CompletionScreen({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 max-w-sm mx-4 text-center animate-in zoom-in-95">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/60 backdrop-blur-sm">
+      <div className="bg-surface-2 rounded-2xl shadow-2xl p-8 max-w-sm mx-4 text-center animate-in zoom-in-95">
         <div className="text-5xl mb-4">🎉</div>
         <h2 className="text-2xl font-bold mb-2">You're all set!</h2>
         <p className="text-muted-foreground">Welcome to the team. See you at practice.</p>
@@ -107,8 +108,8 @@ export function TourOverlay() {
         className="fixed inset-0 z-[9990] pointer-events-none"
         style={{
           background: spotRect
-            ? `radial-gradient(ellipse ${spotW + 40}px ${spotH + 40}px at ${spotLeft + spotW / 2}px ${spotTop + spotH / 2}px, transparent 70%, rgba(0,0,0,0.75) 100%)`
-            : "rgba(0,0,0,0.75)",
+            ? `radial-gradient(ellipse ${spotW + 40}px ${spotH + 40}px at ${spotLeft + spotW / 2}px ${spotTop + spotH / 2}px, transparent 70%, ${withAlpha(colors.canvas, 0.85)} 100%)`
+            : withAlpha(colors.canvas, 0.85),
         }}
       />
 
@@ -128,7 +129,7 @@ export function TourOverlay() {
               width: spotW,
               height: spotH,
               borderRadius: 10,
-              boxShadow: "0 0 0 4px #0ea5e9, 0 0 20px 4px rgba(14,165,233,0.4)",
+              boxShadow: `0 0 0 4px ${colors.accent}, 0 0 20px 4px ${withAlpha(colors.accent, 0.4)}`,
               pointerEvents: "none",
             }}
           />
@@ -141,9 +142,9 @@ export function TourOverlay() {
         style={tooltipStyle}
       >
         {/* Accent bar */}
-        <div className="h-1.5 bg-[#0ea5e9] w-full" />
+        <div className="h-1.5 bg-primary w-full" />
 
-        <div className="bg-white dark:bg-gray-900 p-5">
+        <div className="bg-surface-2 p-5">
           {/* Header row */}
           <div className="flex items-start justify-between mb-1">
             <span className="text-xs text-muted-foreground font-medium">
@@ -159,9 +160,9 @@ export function TourOverlay() {
           </div>
 
           {/* Progress bar */}
-          <div className="w-full h-1 bg-gray-100 dark:bg-gray-800 rounded-full mb-3">
+          <div className="w-full h-1 bg-surface-3 rounded-full mb-3">
             <div
-              className="h-1 rounded-full bg-[#0ea5e9] transition-all duration-300"
+              className="h-1 rounded-full bg-primary transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -186,7 +187,7 @@ export function TourOverlay() {
               <Button
                 size="sm"
                 onClick={handleNext}
-                className="gap-1 bg-[#0ea5e9] hover:bg-[#0284c7] text-white"
+                className="gap-1"
               >
                 {isLast ? "Done 🎉" : <>Next <ChevronRight size={14} /></>}
               </Button>

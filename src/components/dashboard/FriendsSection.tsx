@@ -516,9 +516,9 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <CardContent>
               {friendships.length === 0 ? (
                 <div className="text-center py-10 space-y-3">
-                  <Users className="h-12 w-12 mx-auto text-muted-foreground/40" />
+                  <Users className="h-12 w-12 mx-auto text-subtle" />
                   <p className="text-muted-foreground">No friends yet</p>
-                  <p className="text-sm text-muted-foreground/70">Use the Find tab to search for friends</p>
+                  <p className="text-sm text-subtle">Use the Find tab to search for friends</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -693,9 +693,9 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <CardContent>
               {activityFeed.length === 0 ? (
                 <div className="text-center py-10 space-y-3">
-                  <Activity className="h-12 w-12 mx-auto text-muted-foreground/40" />
+                  <Activity className="h-12 w-12 mx-auto text-subtle" />
                   <p className="text-muted-foreground">No recent activity</p>
-                  <p className="text-sm text-muted-foreground/70">Your friends' workouts will show up here</p>
+                  <p className="text-sm text-subtle">Your friends' workouts will show up here</p>
                 </div>
               ) : (
                 <ScrollArea className="h-[500px] pr-2">

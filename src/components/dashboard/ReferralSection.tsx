@@ -81,25 +81,25 @@ export function ReferralSection({ profile }: ReferralSectionProps) {
   return (
     <div className="space-y-6">
       {/* Your referral link */}
-      <Card className="bg-primary border-primary/30 text-white">
+      <Card className="bg-primary border-primary/30 text-primary-foreground">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white">
+          <CardTitle className="flex items-center gap-2 text-foreground">
             <Gift className="h-5 w-5 text-primary" />
             Your Referral Link
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-white/70 text-sm">
+          <p className="text-muted-foreground text-sm">
             Share your link — when someone signs up, you both get a reward!
           </p>
 
           <div className="flex gap-2">
-            <div className="flex-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-sm text-white/80 truncate">
+            <div className="flex-1 bg-foreground/10 border border-border-strong rounded-lg px-3 py-2 text-sm text-foreground truncate">
               {referralLink}
             </div>
             <Button
               onClick={handleCopy}
-              className="bg-primary hover:bg-primary/90 text-white gap-2 shrink-0"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 shrink-0"
             >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied!" : "Copy"}
@@ -113,10 +113,10 @@ export function ReferralSection({ profile }: ReferralSectionProps) {
               { label: "Signups", value: successfulSignups, icon: Star },
               { label: "Rewards Earned", value: rewards, icon: Trophy },
             ].map(stat => (
-              <div key={stat.label} className="bg-white/10 rounded-xl p-3 text-center">
+              <div key={stat.label} className="bg-foreground/10 rounded-xl p-3 text-center">
                 <stat.icon className="h-4 w-4 mx-auto mb-1 text-primary" />
-                <p className="text-2xl font-bold text-white">{stat.value}</p>
-                <p className="text-xs text-white/50 mt-0.5">{stat.label}</p>
+                <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                <p className="text-xs text-subtle mt-0.5">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -143,7 +143,7 @@ export function ReferralSection({ profile }: ReferralSectionProps) {
                   </div>
                   <div className="flex items-center gap-2">
                     {r.referred_user_id ? (
-                      <Badge className="bg-green-100 text-green-700 border-none text-xs">Signed Up</Badge>
+                      <Badge className="bg-success/10 text-success border-none text-xs">Signed Up</Badge>
                     ) : (
                       <Badge variant="outline" className="text-xs">Pending</Badge>
                     )}
@@ -162,7 +162,7 @@ export function ReferralSection({ profile }: ReferralSectionProps) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Trophy className="h-4 w-4 text-[#f59e0b]" />
+            <Trophy className="h-4 w-4 text-warning" />
             Top Referrers
           </CardTitle>
         </CardHeader>
@@ -176,9 +176,9 @@ export function ReferralSection({ profile }: ReferralSectionProps) {
               {(leaderboard as any[]).map((entry, i) => (
                 <div key={entry.uid} className="flex items-center gap-3">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
-                    i === 0 ? "bg-[#f59e0b] text-white" :
-                    i === 1 ? "bg-gray-300 text-gray-700" :
-                    i === 2 ? "bg-amber-600 text-white" :
+                    i === 0 ? "bg-warning text-background" :
+                    i === 1 ? "bg-subtle text-foreground" :
+                    i === 2 ? "bg-warning text-background" :
                     "bg-muted text-muted-foreground"
                   }`}>
                     {i + 1}

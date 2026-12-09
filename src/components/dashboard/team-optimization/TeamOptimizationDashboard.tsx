@@ -68,7 +68,7 @@ interface Props {
 
 const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isCox = false, profile, initialSection, safesportMode = true, embedded = false }: Props) => {
   const [activeSection, setActiveSection] = useState(initialSection ?? (isCoach ? "overview" : "today"));
-  const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
+  const { logoUrl, fallbackLogo } = useTeamBranding();
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("all");
 
   const { data: seasons = [] } = useQuery({
@@ -269,14 +269,13 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
           <img
             src={logoUrl || fallbackLogo}
             alt={teamName}
-            className="h-9 w-9 rounded-xl object-cover shrink-0"
-            style={{ boxShadow: `0 0 0 2px ${primaryColor}22` }}
+            className="h-9 w-9 rounded-xl object-cover shrink-0 ring-2 ring-border"
           />
-          <h2 className="text-base font-bold text-foreground truncate" style={{ color: primaryColor }}>{teamName}</h2>
+          <h2 className="text-base font-bold text-foreground truncate">{teamName}</h2>
         </div>
 
         {/* Sticky horizontal tab bar — mobile only */}
-        <div className="md:hidden sticky top-0 z-20 border-b border-white/10 -mx-4 px-0 mb-4" style={{ background: primaryColor }}>
+        <div className="md:hidden sticky top-0 z-20 border-b border-border -mx-4 px-0 mb-4 bg-surface-1">
           <div className="flex overflow-x-auto scrollbar-none">
             {visibleSidebarItems.map((item) => {
               const Icon = ICON_MAP[item.icon];
@@ -289,14 +288,14 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
                   className={cn(
                     "flex items-center gap-1.5 px-4 py-3 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors relative",
                     isActive
-                      ? "border-white text-white"
-                      : "border-transparent text-white/50 hover:text-white/80"
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-subtle hover:text-foreground"
                   )}
                 >
                   {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
                   {item.label}
                   {showBadge && (
-                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-red-500 rounded-full text-[9px] text-white flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-[9px] text-background flex items-center justify-center">
                       {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                     </span>
                   )}

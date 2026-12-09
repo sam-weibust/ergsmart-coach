@@ -251,13 +251,13 @@ const CoachApp = ({ profile }: Props) => {
       {/* Header — team name left, today's date right. No logo, no avatar, no
           extra chrome: a thin border-bottom is the only separator. */}
       <header
-        className="border-b border-white/10 z-20 shrink-0"
-        style={{ background: primaryColor, paddingTop: "env(safe-area-inset-top, 0px)" }}
+        className="border-b border-border z-20 shrink-0 bg-surface-1"
+        style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div className="px-4 py-3 flex items-center justify-between">
-          <span className="font-semibold text-lg text-white truncate min-w-0">{displayTeamName}</span>
+          <span className="font-semibold text-lg text-foreground truncate min-w-0">{displayTeamName}</span>
           {activeTab === "today" && (
-            <span className="text-white/70 text-base shrink-0">{today}</span>
+            <span className="text-muted-foreground text-base shrink-0">{today}</span>
           )}
         </div>
       </header>
@@ -268,6 +268,7 @@ const CoachApp = ({ profile }: Props) => {
         className="flex-1 overflow-y-auto relative"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
+        {/* Team color stripe: decorative only, the stored team color never colors text or icons. */}
         <div className="h-[3px] w-full shrink-0" style={{ background: primaryColor }} />
         <PullToRefreshIndicator progress={progress} refreshing={refreshing} threshold={threshold} />
         <main

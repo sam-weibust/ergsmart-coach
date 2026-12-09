@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * Active tab: full-brightness label, accent icon, 2px accent line above it.
  * Inactive: tertiary text (>= 4.5:1 on surface-2). Colors come only from the
  * design tokens, never from the team brand color, which can be dark enough to
- * disappear on the dark nav (the old bug: #1A1A2E on surface-2 was 1.05:1).
+ * disappear on the dark nav (the old bug: a navy team color on surface-2 was 1.05:1).
  *
  * The bar is 64px (h-16) plus the bottom safe area; screens put
  * BOTTOM_NAV_CLEARANCE of bottom padding under their content.

@@ -124,7 +124,7 @@ export const RacePaceBoat = ({ workout, userPRs }: RacePaceBoatProps) => {
               <span className="font-medium">Target: </span>{formatSeconds(targetSplitSec)}
             </div>
             {diff !== null && (
-              <Badge variant="outline" className={diff > 0 ? "text-destructive border-destructive/30" : diff < 0 ? "text-green-600 border-green-500/30" : ""}>
+              <Badge variant="outline" className={diff > 0 ? "text-destructive border-destructive/30" : diff < 0 ? "text-success border-success/30" : ""}>
                 {diff > 0 ? <TrendingDown className="h-3 w-3 mr-1" /> : diff < 0 ? <TrendingUp className="h-3 w-3 mr-1" /> : <Minus className="h-3 w-3 mr-1" />}
                 {diff > 0 ? "+" : ""}{diff.toFixed(1)}s/500m
               </Badge>
@@ -156,7 +156,7 @@ export const RacePaceBoat = ({ workout, userPRs }: RacePaceBoatProps) => {
                       />
                       {/* Actual bar */}
                       <div
-                        className={`absolute top-0 h-full rounded ${ahead ? "bg-green-500/60" : "bg-destructive/50"}`}
+                        className={`absolute top-0 h-full rounded ${ahead ? "bg-success/60" : "bg-destructive/50"}`}
                         style={{ width: `${actualWidth}%` }}
                       />
                       {/* Labels */}
@@ -171,7 +171,7 @@ export const RacePaceBoat = ({ workout, userPRs }: RacePaceBoatProps) => {
             </div>
             {cumulativeDiffPerSplit !== null && (
               <p className="text-xs text-muted-foreground mt-2">
-                Total difference over {distance}m: <span className={`font-medium ${cumulativeDiffPerSplit > 0 ? "text-destructive" : "text-green-600"}`}>
+                Total difference over {distance}m: <span className={`font-medium ${cumulativeDiffPerSplit > 0 ? "text-destructive" : "text-success"}`}>
                   {cumulativeDiffPerSplit > 0 ? "+" : ""}{cumulativeDiffPerSplit.toFixed(1)}s
                 </span>
               </p>

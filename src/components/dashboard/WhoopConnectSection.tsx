@@ -239,7 +239,7 @@ export default function WhoopConnectSection() {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-3">
             {connected
-              ? <CheckCircle2 className="h-5 w-5 text-green-500" />
+              ? <CheckCircle2 className="h-5 w-5 text-success" />
               : <XCircle className="h-5 w-5 text-muted-foreground" />}
             <div>
               <div className="flex items-center gap-2">

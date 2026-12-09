@@ -62,25 +62,21 @@ const Coaches = () => {
   ];
 
   return (
-    <div style={{ fontFamily: "'Proxima Nova', -apple-system, BlinkMacSystemFont, sans-serif", margin: 0, padding: 0, backgroundColor: "#FFFFFF" }}>
+    <div className="bg-background text-foreground" style={{ fontFamily: "'Proxima Nova', -apple-system, BlinkMacSystemFont, sans-serif", margin: 0, padding: 0 }}>
       <style>{`
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-link { color: rgba(26,26,46,0.56); text-decoration: none; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; transition: color .15s cubic-bezier(.4,0,.2,1); }
-        .nav-link:hover { color: #1A1A2E; }
-        .feature-card { background: #FFFFFF; border: 1px solid #E2E1E9; border-radius: 6px; padding: 24px; transition: box-shadow .2s cubic-bezier(.4,0,.2,1), transform .2s cubic-bezier(.4,0,.2,1); }
-        .feature-card:hover { box-shadow: 0 4px 20px 0 hsla(0,0%,87%,.2); transform: translateY(-2px); }
-        .pricing-card { background: #FFFFFF; border: 1px solid #E2E1E9; border-radius: 6px; padding: 28px; transition: box-shadow .2s cubic-bezier(.4,0,.2,1); }
-        .pricing-card:hover { box-shadow: 0 4px 20px 0 hsla(0,0%,87%,.2); }
-        /* Pill buttons, matching the marketing site */
-        .btn-primary { background: #1A1A2E; color: #FFFFFF; border: 1px solid #1A1A2E; padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: background .2s cubic-bezier(.4,0,.2,1), transform .15s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
-        .btn-primary:hover { background: rgba(26,26,46,0.88); transform: translateY(-1px); }
-        .btn-outline { background: transparent; color: #1A1A2E; border: 1px solid rgba(26,26,46,0.14); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: border-color .2s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
-        .btn-outline:hover { border-color: #1A1A2E; }
-        /* Inverted variants for the navy accent sections */
-        .btn-primary-invert { background: #FFFFFF; color: #1A1A2E; border: 1px solid #FFFFFF; padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: opacity .2s cubic-bezier(.4,0,.2,1), transform .15s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
-        .btn-primary-invert:hover { opacity: .88; transform: translateY(-1px); }
-        .btn-outline-invert { background: transparent; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.4); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: border-color .2s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
-        .btn-outline-invert:hover { border-color: #FFFFFF; }
+        /* Colors come only from the design tokens (src/styles/design-tokens.css). */
+        .nav-link { color: rgb(var(--text-secondary)); text-decoration: none; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; transition: color .15s cubic-bezier(.4,0,.2,1); }
+        .nav-link:hover { color: rgb(var(--text-primary)); }
+        .feature-card { background: rgb(var(--surface-1)); border: 1px solid var(--border-strong); border-radius: 6px; padding: 24px; transition: background .2s cubic-bezier(.4,0,.2,1), transform .2s cubic-bezier(.4,0,.2,1); }
+        .feature-card:hover { background: rgb(var(--surface-2)); transform: translateY(-2px); }
+        .pricing-card { background: rgb(var(--surface-1)); border: 1px solid var(--border-strong); border-radius: 6px; padding: 28px; }
+        /* Pill buttons, matching the marketing site. White on accent is 4.27:1,
+           the documented primary-button exception (no token pair passes). */
+        .btn-primary { background: rgb(var(--accent)); color: rgb(var(--text-primary)); border: 1px solid rgb(var(--accent)); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: background .2s cubic-bezier(.4,0,.2,1), transform .15s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
+        .btn-primary:hover { background: rgb(var(--accent-hover)); border-color: rgb(var(--accent-hover)); transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: rgb(var(--text-primary)); border: 1px solid var(--border-strong); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: border-color .2s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
+        .btn-outline:hover { border-color: rgb(var(--text-primary)); }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
         @media (max-width: 768px) {
           .coaches-features-grid { grid-template-columns: 1fr !important; }
@@ -99,16 +95,15 @@ const Coaches = () => {
 
       {/* ── NAVBAR ─────────────────────────────────────────────── */}
       <nav style={{
-        backgroundColor: "#FFFFFF", padding: "0 24px", display: "flex", alignItems: "center",
+        padding: "0 24px", display: "flex", alignItems: "center",
         justifyContent: "space-between", height: "64px", position: "sticky", top: 0, zIndex: 100,
-        borderBottom: "1px solid rgba(26,26,46,0.08)",
-      }}>
+      }} className="bg-background border-b border-border">
         <div
           style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}
           onClick={() => navigate("/")}
         >
           <img src={logoIcon} alt="CrewSync" style={{ height: "36px", width: "36px", objectFit: "contain", borderRadius: "8px" }} />
-          <span style={{ color: "#1A1A2E", fontFamily: "'Arial Black', 'Arial Bold', Gadget, Arial, sans-serif", fontWeight: 900, fontSize: "20px", letterSpacing: "-0.02em" }}>CrewSync</span>
+          <span className="text-foreground" style={{ fontFamily: "'Arial Black', 'Arial Bold', Gadget, Arial, sans-serif", fontWeight: 900, fontSize: "20px", letterSpacing: "-0.02em" }}>CrewSync</span>
         </div>
         <div className="nav-links-row" style={{ display: "flex", alignItems: "center", gap: "28px" }}>
           <a href="/" className="nav-link" onClick={(e) => { e.preventDefault(); navigate("/"); }}>Home</a>
@@ -124,18 +119,18 @@ const Coaches = () => {
       </nav>
 
       {/* ── HERO ───────────────────────────────────────────────── */}
-      <section style={{
-        backgroundColor: "#FFFFFF", padding: "90px 24px 80px", textAlign: "center",
+      <section className="bg-background" style={{
+        padding: "90px 24px 80px", textAlign: "center",
         display: "flex", flexDirection: "column", alignItems: "center", position: "relative", overflow: "hidden",
       }}>
         <div style={{ position: "relative", maxWidth: "800px", animation: "fadeInUp 0.7s ease both" }}>
-          <span style={{ display: "inline-block", backgroundColor: "rgba(26,26,46,0.06)", border: "1px solid rgba(26,26,46,0.14)", color: "#1A1A2E", fontSize: "12px", fontWeight: 700, padding: "6px 16px", borderRadius: "100px", marginBottom: "28px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+          <span className="bg-surface-2 border border-border-strong text-foreground" style={{ display: "inline-block", fontSize: "12px", fontWeight: 700, padding: "6px 16px", borderRadius: "100px", marginBottom: "28px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
             FOR COACHES
           </span>
-          <h1 style={{ color: "#1A1A2E", fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 900, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
+          <h1 className="text-foreground" style={{ fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 900, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
             Run Your Whole Team<br />From One Place.
           </h1>
-          <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 0 44px", maxWidth: "600px" }}>
+          <p className="text-muted-foreground" style={{ fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 0 44px", maxWidth: "600px" }}>
             Workouts, lineups, attendance, erg pieces, seat racing and team training plans for high school, club and college programs. Athletes join your team with a code.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center", marginBottom: "20px" }}>
@@ -156,28 +151,28 @@ const Coaches = () => {
               Download Quick Start Guide
             </a>
           </div>
-          <p style={{ color: "rgba(26,26,46,0.56)", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600, margin: 0 }}>
+          <p className="text-subtle" style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600, margin: 0 }}>
             Free during beta.
           </p>
         </div>
       </section>
 
       {/* ── PROBLEM SECTION ────────────────────────────────────── */}
-      <section style={{ backgroundColor: "#F7F7FA", padding: "80px 24px" }}>
+      <section className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-          <h2 style={{ color: "#1A1A2E", fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Coaching is harder than it should be.
           </h2>
-          <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "16px", textAlign: "center", marginBottom: "48px", maxWidth: "560px", margin: "0 auto 48px" }}>
+          <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", marginBottom: "48px", maxWidth: "560px", margin: "0 auto 48px" }}>
             Most programs are held together by workarounds. CrewSync replaces them all.
           </p>
           <div className="coaches-problems-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
             {problemCards.map((card) => (
-              <div key={card.title} style={{ backgroundColor: "#ffffff", border: "1px solid #E2E1E9", borderRadius: "6px", padding: "28px 24px" }}>
-                <span style={{ display: "inline-block", backgroundColor: "rgba(226,75,74,0.10)", color: "#e24b4a", fontSize: "11px", fontWeight: 700, padding: "4px 10px", borderRadius: "100px", marginBottom: "16px", letterSpacing: "0.08em" }}>PROBLEM</span>
+              <div key={card.title} className="bg-surface-2 border border-border" style={{ borderRadius: "6px", padding: "28px 24px" }}>
+                <span className="inline-flex items-center gap-1.5 bg-destructive/10 border border-destructive/30 text-foreground" style={{ fontSize: "11px", fontWeight: 700, padding: "4px 10px", borderRadius: "100px", marginBottom: "16px", letterSpacing: "0.08em" }}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-destructive" />PROBLEM</span>
                 <div style={{ fontSize: "28px", marginBottom: "12px" }}>{card.icon}</div>
-                <h3 style={{ color: "#1A1A2E", fontWeight: 700, fontSize: "16px", margin: "0 0 10px" }}>{card.title}</h3>
-                <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
+                <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "16px", margin: "0 0 10px" }}>{card.title}</h3>
+                <p className="text-muted-foreground" style={{ fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
               </div>
             ))}
           </div>
@@ -185,20 +180,20 @@ const Coaches = () => {
       </section>
 
       {/* ── FEATURES SECTION ───────────────────────────────────── */}
-      <section style={{ backgroundColor: "#ffffff", padding: "80px 24px" }}>
+      <section className="bg-background" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-          <h2 style={{ color: "#1A1A2E", fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Built for how coaches actually work.
           </h2>
-          <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "16px", textAlign: "center", maxWidth: "560px", margin: "0 auto 48px" }}>
+          <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", maxWidth: "560px", margin: "0 auto 48px" }}>
             Six tools that replace the spreadsheets, group texts and disconnected apps. Plus season management, multi-season analytics, season recaps, regattas, a recruiting hub, team branding and an athletic director dashboard.
           </p>
           <div className="coaches-features-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
             {featureCards.map((card) => (
               <div key={card.title} className="feature-card">
                 <div style={{ fontSize: "28px", marginBottom: "12px" }}>{card.icon}</div>
-                <h3 style={{ color: "#1A1A2E", fontWeight: 700, fontSize: "15px", margin: "0 0 8px" }}>{card.title}</h3>
-                <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
+                <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "15px", margin: "0 0 8px" }}>{card.title}</h3>
+                <p className="text-muted-foreground" style={{ fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
               </div>
             ))}
           </div>
@@ -206,29 +201,29 @@ const Coaches = () => {
       </section>
 
       {/* ── SOCIAL PROOF ───────────────────────────────────────── */}
-      <section style={{ backgroundColor: "#1A1A2E", padding: "80px 24px" }}>
+      <section className="bg-background" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
           <div className="coaches-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "32px", textAlign: "center", marginBottom: "56px" }}>
             {stats.map(({ value, label }) => (
               <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                <span style={{ color: "#ffffff", fontSize: "2.5rem", fontWeight: 800, lineHeight: 1 }}>{value}</span>
-                <span style={{ color: "rgba(255,255,255,0.5)", fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 500 }}>{label}</span>
+                <span className="text-foreground" style={{ fontSize: "2.5rem", fontWeight: 800, lineHeight: 1 }}>{value}</span>
+                <span className="text-subtle" style={{ fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 500 }}>{label}</span>
               </div>
             ))}
           </div>
 
           {/* Coach quote placeholder */}
-          <div style={{ maxWidth: "640px", margin: "0 auto", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: "6px", padding: "32px 36px", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <p style={{ color: "rgba(255,255,255,0.85)", fontSize: "17px", lineHeight: 1.7, margin: "0 0 24px", fontStyle: "italic" }}>
+          <div className="bg-surface-1 border border-border-strong" style={{ maxWidth: "640px", margin: "0 auto", borderRadius: "6px", padding: "32px 36px" }}>
+            <p className="text-foreground" style={{ fontSize: "17px", lineHeight: 1.7, margin: "0 0 24px", fontStyle: "italic" }}>
               "CrewSync gave us one place for everything. Lineup changes take seconds instead of 20 minutes of group texts."
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <div style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: "rgba(255,255,255,0.14)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <span style={{ color: "#FFFFFF", fontWeight: 700, fontSize: "16px" }}>C</span>
+              <div className="bg-surface-3" style={{ width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <span className="text-foreground" style={{ fontWeight: 700, fontSize: "16px" }}>C</span>
               </div>
               <div>
-                <p style={{ color: "#ffffff", fontWeight: 700, fontSize: "14px", margin: "0 0 2px" }}>Coach Placeholder</p>
-                <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "13px", margin: 0 }}>Head Coach, University Rowing Program</p>
+                <p className="text-foreground" style={{ fontWeight: 700, fontSize: "14px", margin: "0 0 2px" }}>Coach Placeholder</p>
+                <p className="text-muted-foreground" style={{ fontSize: "13px", margin: 0 }}>Head Coach, University Rowing Program</p>
               </div>
             </div>
           </div>
@@ -236,30 +231,30 @@ const Coaches = () => {
       </section>
 
       {/* ── PRICING ────────────────────────────────────────────── */}
-      <section style={{ backgroundColor: "#F7F7FA", padding: "80px 24px" }}>
+      <section className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-          <h2 style={{ color: "#1A1A2E", fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Simple pricing for your program.
           </h2>
-          <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "16px", textAlign: "center", marginBottom: "48px" }}>
+          <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", marginBottom: "48px" }}>
             Free during beta — paid plans launch Fall 2026.
           </p>
 
           <div className="coaches-pricing-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "24px", marginBottom: "32px" }}>
             {/* Team Pro */}
             <div className="pricing-card" style={{ position: "relative" }}>
-              <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#1A1A2E", color: "#ffffff", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
+              <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                 FREE DURING BETA
               </div>
-              <h3 style={{ color: "#1A1A2E", fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Team Pro</h3>
-              <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "14px", margin: "0 0 4px" }}>Up to 30 athletes</p>
-              <p style={{ color: "#1A1A2E", fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
-                $49<span style={{ fontSize: "15px", fontWeight: 500, color: "rgba(26,26,46,0.56)" }}>/mo</span>
+              <h3 className="text-foreground" style={{ fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Team Pro</h3>
+              <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Up to 30 athletes</p>
+              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
+                $49<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
                 {["Lineup Builder + Seat Racing", "Erg Piece Assignments + Attendance", "Practice Calendar + Spreadsheet Plan Import"].map((f) => (
-                  <li key={f} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#1A1A2E", fontSize: "14px" }}>
-                    <span style={{ color: "#1A1A2E", fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
+                  <li key={f} className="text-foreground" style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "14px" }}>
+                    <span className="text-success" style={{ fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
                     {f}
                   </li>
                 ))}
@@ -270,19 +265,19 @@ const Coaches = () => {
             </div>
 
             {/* Elite Team */}
-            <div className="pricing-card" style={{ border: "1px solid #1A1A2E", position: "relative" }}>
-              <div style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", backgroundColor: "#1A1A2E", color: "#ffffff", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
+            <div className="pricing-card" style={{ borderColor: "rgb(var(--accent))", position: "relative" }}>
+              <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                 MOST POPULAR
               </div>
-              <h3 style={{ color: "#1A1A2E", fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Elite Team</h3>
-              <p style={{ color: "rgba(26,26,46,0.70)", fontSize: "14px", margin: "0 0 4px" }}>Unlimited athletes</p>
-              <p style={{ color: "#1A1A2E", fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
-                $99<span style={{ fontSize: "15px", fontWeight: 500, color: "rgba(26,26,46,0.56)" }}>/mo</span>
+              <h3 className="text-foreground" style={{ fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Elite Team</h3>
+              <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Unlimited athletes</p>
+              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
+                $99<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
                 {["Everything in Team Pro", "AI team training plans + lineup optimizer", "Recruiting profiles + parent reports", "Athletic director dashboard"].map((f) => (
-                  <li key={f} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#1A1A2E", fontSize: "14px" }}>
-                    <span style={{ color: "#1A1A2E", fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
+                  <li key={f} className="text-foreground" style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "14px" }}>
+                    <span className="text-success" style={{ fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
                     {f}
                   </li>
                 ))}
@@ -297,7 +292,7 @@ const Coaches = () => {
             <a
               href="/pricing"
               onClick={(e) => { e.preventDefault(); navigate("/pricing"); }}
-              style={{ color: "#1A1A2E", fontWeight: 600, fontSize: "14px", textDecoration: "underline", textUnderlineOffset: "4px" }}
+              className="text-foreground underline decoration-primary" style={{ fontWeight: 600, fontSize: "14px", textUnderlineOffset: "4px" }}
             >
               See full pricing details →
             </a>
@@ -306,21 +301,21 @@ const Coaches = () => {
       </section>
 
       {/* ── CTA SECTION ────────────────────────────────────────── */}
-      <section style={{ backgroundColor: "#1A1A2E", padding: "96px 24px", textAlign: "center" }}>
+      <section className="bg-surface-1 border-t border-border" style={{ padding: "96px 24px", textAlign: "center" }}>
         <div style={{ maxWidth: "640px", margin: "0 auto" }}>
-          <h2 style={{ color: "#ffffff", fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 900, margin: "0 0 16px", letterSpacing: "-0.03em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 900, margin: "0 0 16px", letterSpacing: "-0.03em" }}>
             Ready to run practice in CrewSync?
           </h2>
-          <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "17px", margin: "0 0 40px", lineHeight: 1.6 }}>
+          <p className="text-muted-foreground" style={{ fontSize: "17px", margin: "0 0 40px", lineHeight: 1.6 }}>
             Create your team, share the join code, and publish tomorrow's workout in under 10 minutes. Free during beta.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center" }}>
-            <button className="btn-primary-invert" style={{ fontSize: "13px", padding: "15px 32px" }} onClick={() => navigate("/auth/signup")}>
+            <button className="btn-primary" style={{ fontSize: "13px", padding: "15px 32px" }} onClick={() => navigate("/auth/signup")}>
               Get Started Free
             </button>
             <a
               href="/coach-quickstart.html"
-              className="btn-outline-invert"
+              className="btn-outline"
               style={{ fontSize: "16px", padding: "15px 32px" }}
               target="_blank"
               rel="noopener noreferrer"
@@ -332,15 +327,15 @@ const Coaches = () => {
       </section>
 
       {/* ── FOOTER ─────────────────────────────────────────────── */}
-      <footer style={{ backgroundColor: "#1A1A2E", padding: "48px 24px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+      <footer className="bg-background border-t border-border" style={{ padding: "48px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "32px", marginBottom: "36px" }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
                 <img src={logoIcon} alt="CrewSync" style={{ height: "32px", width: "32px", objectFit: "contain", borderRadius: "6px" }} />
-                <span style={{ color: "#ffffff", fontWeight: 800, fontSize: "18px" }}>CrewSync</span>
+                <span className="text-foreground" style={{ fontWeight: 800, fontSize: "18px" }}>CrewSync</span>
               </div>
-              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "14px", margin: 0 }}>Built for rowing programs and the coaches who run them.</p>
+              <p className="text-muted-foreground" style={{ fontSize: "14px", margin: 0 }}>Built for rowing programs and the coaches who run them.</p>
             </div>
             <nav className="footer-links" style={{ display: "flex", gap: "24px", flexWrap: "wrap", alignItems: "center" }}>
               {[
@@ -353,17 +348,16 @@ const Coaches = () => {
                   key={label}
                   href={href}
                   onClick={(e) => { e.preventDefault(); navigate(href); }}
-                  style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none", fontSize: "14px", transition: "color 0.2s" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = "#ffffff")}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  style={{ textDecoration: "none", fontSize: "14px" }}
                 >
                   {label}
                 </a>
               ))}
             </nav>
           </div>
-          <div style={{ borderTop: "1px solid rgba(255,255,255,0.07)", paddingTop: "24px" }}>
-            <p style={{ color: "rgba(255,255,255,0.35)", fontSize: "13px", margin: 0 }}>
+          <div className="border-t border-border" style={{ paddingTop: "24px" }}>
+            <p className="text-subtle" style={{ fontSize: "13px", margin: 0 }}>
               © {new Date().getFullYear()} CrewSync. All rights reserved.
             </p>
           </div>

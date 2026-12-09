@@ -90,11 +90,11 @@ const WellnessCheckin = ({ teamId, userId }: Props) => {
 
   if (todayCheckin && !open) {
     return (
-      <Card className="border-green-200 dark:border-green-800 bg-green-50/30 dark:bg-green-950/20">
+      <Card className="border-success/30 bg-success/6">
         <CardContent className="py-2 px-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 text-xs">
-              <span className="font-medium text-green-700 dark:text-green-400">Today's Check-in ✓</span>
+              <span className="font-medium text-success">Today's Check-in ✓</span>
               <span className="flex items-center gap-1 text-muted-foreground">
                 <Battery className="h-3 w-3" />{(todayCheckin as any).energy ?? "—"}/10
               </span>
@@ -113,7 +113,7 @@ const WellnessCheckin = ({ teamId, userId }: Props) => {
   }
 
   return (
-    <Card className="border-amber-200 dark:border-amber-800">
+    <Card className="border-warning/30">
       <CardContent className="p-3 space-y-3">
         <p className="text-sm font-medium">How are you feeling today?</p>
         <ScaleInput label="Energy" icon={Battery} value={energy} onChange={setEnergy} />

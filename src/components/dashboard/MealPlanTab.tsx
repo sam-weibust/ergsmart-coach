@@ -229,7 +229,7 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Flame className="h-5 w-5 text-orange-500" />
+                <Flame className="h-5 w-5 text-warning" />
                 Today's Calorie Tracker
               </CardTitle>
               <CardDescription>
@@ -252,17 +252,17 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
           {todayData && (
             <div className="grid grid-cols-3 gap-3">
               <div className="text-center p-3 bg-muted rounded-lg">
-                <Beef className="h-4 w-4 mx-auto mb-1 text-red-500" />
+                <Beef className="h-4 w-4 mx-auto mb-1 text-destructive" />
                 <div className="text-lg font-bold">{Math.round(todayData.protein)}g</div>
                 <div className="text-xs text-muted-foreground">Protein</div>
               </div>
               <div className="text-center p-3 bg-muted rounded-lg">
-                <Wheat className="h-4 w-4 mx-auto mb-1 text-amber-500" />
+                <Wheat className="h-4 w-4 mx-auto mb-1 text-warning" />
                 <div className="text-lg font-bold">{Math.round(todayData.carbs)}g</div>
                 <div className="text-xs text-muted-foreground">Carbs</div>
               </div>
               <div className="text-center p-3 bg-muted rounded-lg">
-                <Droplets className="h-4 w-4 mx-auto mb-1 text-blue-500" />
+                <Droplets className="h-4 w-4 mx-auto mb-1 text-primary" />
                 <div className="text-lg font-bold">{Math.round(todayData.fats)}g</div>
                 <div className="text-xs text-muted-foreground">Fats</div>
               </div>
@@ -281,7 +281,7 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Apple className="h-5 w-5 text-green-500" />
+            <Apple className="h-5 w-5 text-success" />
             Food Preferences
           </CardTitle>
           <CardDescription>
@@ -330,7 +330,7 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Heart className="h-5 w-5 text-red-500 fill-red-500" />
+              <Heart className="h-5 w-5 text-destructive fill-destructive" />
               Favorite Meals ({favoriteMeals.length})
             </CardTitle>
             <CardDescription>
@@ -348,7 +348,7 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium whitespace-nowrap">{meal.calories} cal</span>
                     <button onClick={() => toggleFavorite(meal.id, true)}>
-                      <Heart className="h-4 w-4 text-red-500 fill-red-500" />
+                      <Heart className="h-4 w-4 text-destructive fill-destructive" />
                     </button>
                   </div>
                 </div>
@@ -440,15 +440,15 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
 
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t">
                       <div className="text-center p-2 bg-muted rounded">
-                        <div className="text-lg font-bold text-red-500">{meal.protein}g</div>
+                        <div className="text-lg font-bold text-foreground">{meal.protein}g</div>
                         <div className="text-xs text-muted-foreground">Protein</div>
                       </div>
                       <div className="text-center p-2 bg-muted rounded">
-                        <div className="text-lg font-bold text-amber-500">{meal.carbs}g</div>
+                        <div className="text-lg font-bold text-warning">{meal.carbs}g</div>
                         <div className="text-xs text-muted-foreground">Carbs</div>
                       </div>
                       <div className="text-center p-2 bg-muted rounded">
-                        <div className="text-lg font-bold text-blue-500">{meal.fats}g</div>
+                        <div className="text-lg font-bold text-foreground">{meal.fats}g</div>
                         <div className="text-xs text-muted-foreground">Fats</div>
                       </div>
                     </div>
@@ -530,15 +530,15 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
                         <div className="text-xs text-muted-foreground">Calories</div>
                       </div>
                       <div className="p-2 bg-background rounded">
-                        <div className="text-xl font-bold text-red-500">{generatedPlan.dailyTotals.protein}g</div>
+                        <div className="text-xl font-bold text-destructive">{generatedPlan.dailyTotals.protein}g</div>
                         <div className="text-xs text-muted-foreground">Protein</div>
                       </div>
                       <div className="p-2 bg-background rounded">
-                        <div className="text-xl font-bold text-amber-500">{generatedPlan.dailyTotals.carbs}g</div>
+                        <div className="text-xl font-bold text-warning">{generatedPlan.dailyTotals.carbs}g</div>
                         <div className="text-xs text-muted-foreground">Carbs</div>
                       </div>
                       <div className="p-2 bg-background rounded">
-                        <div className="text-xl font-bold text-blue-500">{generatedPlan.dailyTotals.fats}g</div>
+                        <div className="text-xl font-bold text-primary">{generatedPlan.dailyTotals.fats}g</div>
                         <div className="text-xs text-muted-foreground">Fats</div>
                       </div>
                     </div>
@@ -593,9 +593,9 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
                       </span>
                       <div className="flex items-center gap-3 text-sm text-muted-foreground">
                         <span>{day.calories} cal</span>
-                        <span className="text-red-500">{Math.round(day.protein)}g P</span>
-                        <span className="text-amber-500">{Math.round(day.carbs)}g C</span>
-                        <span className="text-blue-500">{Math.round(day.fats)}g F</span>
+                        <span className="text-foreground">{Math.round(day.protein)}g P</span>
+                        <span className="text-warning">{Math.round(day.carbs)}g C</span>
+                        <span className="text-foreground">{Math.round(day.fats)}g F</span>
                       </div>
                     </div>
                   </AccordionTrigger>
@@ -610,7 +610,7 @@ const MealPlanTab = ({ profile }: MealPlanTabProps) => {
                           <div className="flex items-center gap-2 ml-2">
                             <span className="text-xs font-medium whitespace-nowrap">{meal.calories} cal</span>
                             <button onClick={() => toggleFavorite(meal.id, !!meal.is_favorite)}>
-                              <Heart className={`h-4 w-4 ${meal.is_favorite ? "text-red-500 fill-red-500" : "text-muted-foreground"}`} />
+                              <Heart className={`h-4 w-4 ${meal.is_favorite ? "text-destructive fill-destructive" : "text-muted-foreground"}`} />
                             </button>
                           </div>
                         </div>

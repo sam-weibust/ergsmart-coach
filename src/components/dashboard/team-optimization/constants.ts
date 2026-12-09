@@ -53,16 +53,16 @@ export function formatTime(seconds: number): string {
 }
 
 export const FATIGUE_COLORS: Record<number, string> = {
-  1: "bg-green-500", 2: "bg-green-400", 3: "bg-green-300",
-  4: "bg-yellow-300", 5: "bg-yellow-400", 6: "bg-yellow-500",
-  7: "bg-orange-400", 8: "bg-red-400", 9: "bg-red-500", 10: "bg-red-600",
+  1: "bg-success", 2: "bg-success", 3: "bg-success",
+  4: "bg-warning", 5: "bg-warning", 6: "bg-warning",
+  7: "bg-warning", 8: "bg-destructive", 9: "bg-destructive", 10: "bg-destructive",
 };
 
 export function getFatigueColor(score: number | null): string {
   if (!score) return "bg-muted";
-  if (score <= 3) return "bg-green-500/70";
-  if (score <= 6) return "bg-yellow-400/70";
-  return "bg-red-500/70";
+  if (score <= 3) return "bg-success/70";
+  if (score <= 6) return "bg-warning/70";
+  return "bg-destructive/70";
 }
 
 export function displayName(profile: any): string {

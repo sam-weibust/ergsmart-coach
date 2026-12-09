@@ -341,9 +341,9 @@ export default function RegattaResultsView({ regatta, profile, onClose }: Props)
                                   <Clock className="h-2.5 w-2.5" />{entry.finish_time}
                                 </span>
                                 {entry.delta && entry.delta !== "+0:00.0" && (
-                                  <span className="text-[10px] text-muted-foreground/70">{entry.delta}</span>
+                                  <span className="text-[10px] text-subtle">{entry.delta}</span>
                                 )}
-                                {entry.split && <span className="text-[10px] text-muted-foreground/70 block">{entry.split}/500m</span>}
+                                {entry.split && <span className="text-[10px] text-subtle block">{entry.split}/500m</span>}
                               </div>
                             )}
                             {isClaimed ? (

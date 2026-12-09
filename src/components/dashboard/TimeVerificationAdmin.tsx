@@ -219,7 +219,7 @@ export const TimeVerificationAdmin = () => {
           </div>
         ) : (
           <div className="text-center py-8 text-muted-foreground">
-            <CheckCircle className="h-12 w-12 mx-auto mb-2 text-green-500" />
+            <CheckCircle className="h-12 w-12 mx-auto mb-2 text-success" />
             <p>No pending submissions to review</p>
           </div>
         )}

@@ -12,6 +12,7 @@ import {
   ResponsiveContainer, Legend, Cell,
 } from "recharts";
 import { formatSplit, formatTime } from "./constants";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface Props {
   teamId: string;
@@ -21,7 +22,7 @@ interface Props {
   boats?: any[];
 }
 
-const SESSION_COLORS = ["#6366f1", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6", "#ec4899"];
+const SESSION_COLORS = [colors.accent, colors.warning, colors.success, colors.danger, colors.accentHover, colors.accentHover];
 
 interface SessionData {
   id: string;
@@ -57,7 +58,7 @@ const SplitTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-popover border border-border rounded-lg p-2 text-xs">
-      <p className="text-foreground/60 mb-1">{label}</p>
+      <p className="text-muted-foreground mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} style={{ color: p.color }}>
           {p.name}: {formatSplitSec(p.value)}
@@ -69,7 +70,7 @@ const SplitTooltip = ({ active, payload, label }: any) => {
 
 function invertedSplitTick({ x, y, payload }: any) {
   return (
-    <text x={x} y={y} dy={4} fill="#94a3b8" fontSize={10} textAnchor="end">
+    <text x={x} y={y} dy={4} fill={colors.textTertiary} fontSize={10} textAnchor="end">
       {formatSplitSec(payload.value)}
     </text>
   );
@@ -382,7 +383,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-foreground">Workout Comparison</h2>
-            <p className="text-sm text-foreground/50 mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               Select 2–6 sessions to compare performance side by side
             </p>
           </div>
@@ -399,13 +400,13 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
 
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-6 w-6 animate-spin text-foreground/40" />
+            <Loader2 className="h-6 w-6 animate-spin text-subtle" />
           </div>
         ) : sessions.length === 0 ? (
           <Card className="bg-card border-border">
             <CardContent className="py-12 text-center">
-              <p className="text-foreground/40">No logged on-water sessions found for this season.</p>
-              <p className="text-foreground/30 text-sm mt-1">Log sessions from the Practice Detail tab.</p>
+              <p className="text-subtle">No logged on-water sessions found for this season.</p>
+              <p className="text-subtle text-sm mt-1">Log sessions from the Practice Detail tab.</p>
             </CardContent>
           </Card>
         ) : (
@@ -421,7 +422,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                     isSelected
                       ? "bg-primary/10 border-primary/40"
                       : isDisabled
-                      ? "opacity-40 border-white/5 cursor-not-allowed"
+                      ? "opacity-40 border-border cursor-not-allowed"
                       : "bg-card border-border hover:bg-accent"
                   }`}
                 >
@@ -440,25 +441,25 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                       </p>
                     </div>
                     <div>
-                      <p className="text-foreground/70 text-sm truncate">{s.boatName}</p>
-                      <p className="text-foreground/40 text-xs">{s.boatClass}</p>
+                      <p className="text-muted-foreground text-sm truncate">{s.boatName}</p>
+                      <p className="text-subtle text-xs">{s.boatClass}</p>
                     </div>
                     <div>
-                      <p className="text-foreground/50 text-xs">Avg Split</p>
+                      <p className="text-muted-foreground text-xs">Avg Split</p>
                       <p className="text-foreground text-sm font-mono">
                         {s.avgSplit ? formatSplitSec(s.avgSplit) : "—"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-foreground/50 text-xs">Distance</p>
+                      <p className="text-muted-foreground text-xs">Distance</p>
                       <p className="text-foreground text-sm">{s.totalDistance ? `${(s.totalDistance / 1000).toFixed(1)}k` : "—"}</p>
                     </div>
                     <div>
-                      <p className="text-foreground/50 text-xs">Pieces</p>
+                      <p className="text-muted-foreground text-xs">Pieces</p>
                       <p className="text-foreground text-sm">{s.pieceCount}</p>
                     </div>
                     <div>
-                      <p className="text-foreground/50 text-xs">Attendance</p>
+                      <p className="text-muted-foreground text-xs">Attendance</p>
                       <p className="text-foreground text-sm">{s.attendance}/{s.totalRoster}</p>
                     </div>
                   </div>
@@ -479,7 +480,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         )}
 
         {selectedIds.size === 1 && (
-          <p className="text-foreground/40 text-sm text-center">Select at least one more session to compare</p>
+          <p className="text-subtle text-sm text-center">Select at least one more session to compare</p>
         )}
       </div>
     );
@@ -498,7 +499,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           variant="ghost"
           size="sm"
           onClick={() => { setComparing(false); setAiAnalysis(null); }}
-          className="text-foreground/60 hover:text-foreground gap-1.5 px-2"
+          className="text-muted-foreground hover:text-foreground gap-1.5 px-2"
         >
           <ChevronLeft className="h-4 w-4" />
           Back
@@ -513,7 +514,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         {selectedSessions.map((s, i) => (
           <div key={s.id} className="flex items-center gap-1.5">
             <div className="h-3 w-3 rounded-full" style={{ backgroundColor: colorFor(i) }} />
-            <span className="text-xs text-foreground/70">{labelFor(s)}</span>
+            <span className="text-xs text-muted-foreground">{labelFor(s)}</span>
           </div>
         ))}
       </div>
@@ -524,10 +525,10 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           <Card key={s.id} className="bg-card border-border">
             <CardContent className="p-3">
               <div className="h-1.5 rounded-full mb-2" style={{ backgroundColor: colorFor(i) }} />
-              <p className="text-foreground/50 text-xs truncate">{labelFor(s)}</p>
+              <p className="text-muted-foreground text-xs truncate">{labelFor(s)}</p>
               <p className="text-foreground font-bold mt-1">{s.totalDistance ? `${(s.totalDistance / 1000).toFixed(1)}k` : "—"}</p>
-              <p className="text-foreground/60 text-xs">{s.totalTime ? formatTime(s.totalTime) : "—"}</p>
-              <p className="text-foreground/50 text-xs mt-1">{s.attendance}/{s.totalRoster} athletes</p>
+              <p className="text-muted-foreground text-xs">{s.totalTime ? formatTime(s.totalTime) : "—"}</p>
+              <p className="text-muted-foreground text-xs mt-1">{s.attendance}/{s.totalRoster} athletes</p>
             </CardContent>
           </Card>
         ))}
@@ -537,15 +538,15 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
       <Card className="bg-card border-border">
         <CardHeader className="pb-2">
           <CardTitle className="text-foreground text-base">Average Split per Session</CardTitle>
-          <p className="text-foreground/40 text-xs">Lower (faster) is better — fastest session highlighted</p>
+          <p className="text-subtle text-xs">Lower (faster) is better — fastest session highlighted</p>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={avgSplitChartData} margin={{ top: 5, right: 10, left: 50, bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+              <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.08)} />
               <XAxis
                 dataKey="name"
-                tick={{ fill: "#94a3b8", fontSize: 10 }}
+                tick={{ fill: colors.textTertiary, fontSize: 10 }}
                 angle={-25}
                 textAnchor="end"
                 interval={0}
@@ -559,7 +560,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                     key={i}
                     fill={entry.color}
                     opacity={fastestIdx === i ? 1 : 0.6}
-                    stroke={fastestIdx === i ? "#fff" : "transparent"}
+                    stroke={fastestIdx === i ? colors.textPrimary : "transparent"}
                     strokeWidth={fastestIdx === i ? 1.5 : 0}
                   />
                 ))}
@@ -577,20 +578,20 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         <CardContent>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={strokeRateChartData} margin={{ top: 5, right: 10, left: 10, bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+              <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.08)} />
               <XAxis
                 dataKey="name"
-                tick={{ fill: "#94a3b8", fontSize: 10 }}
+                tick={{ fill: colors.textTertiary, fontSize: 10 }}
                 angle={-25}
                 textAnchor="end"
                 interval={0}
                 height={50}
               />
-              <YAxis tick={{ fill: "#94a3b8", fontSize: 10 }} />
+              <YAxis tick={{ fill: colors.textTertiary, fontSize: 10 }} />
               <Tooltip
-                contentStyle={{ backgroundColor: "#ffffff", border: "1px solid #E2E1E9", borderRadius: 6, color: "#1A1A2E" }}
-                labelStyle={{ color: "#94a3b8" }}
-                itemStyle={{ color: "#fff" }}
+                contentStyle={{ backgroundColor: colors.surface3, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
+                labelStyle={{ color: colors.textTertiary }}
+                itemStyle={{ color: colors.textPrimary }}
               />
               <Bar dataKey="rate" name="Stroke Rate (spm)" radius={[4, 4, 0, 0]}>
                 {strokeRateChartData.map((entry, i) => (
@@ -611,8 +612,8 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           <CardContent>
             <ResponsiveContainer width="100%" height={240}>
               <LineChart data={splitPer500Data} margin={{ top: 5, right: 10, left: 50, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="mark" tick={{ fill: "#94a3b8", fontSize: 10 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.08)} />
+                <XAxis dataKey="mark" tick={{ fill: colors.textTertiary, fontSize: 10 }} />
                 <YAxis tick={invertedSplitTick} domain={["auto", "auto"]} reversed={false} />
                 <Tooltip content={<SplitTooltip />} />
                 <Legend
@@ -647,8 +648,8 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           <CardContent>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={pieceSplitData} margin={{ top: 5, right: 10, left: 50, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="piece" tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.08)} />
+                <XAxis dataKey="piece" tick={{ fill: colors.textTertiary, fontSize: 11 }} />
                 <YAxis tick={invertedSplitTick} domain={["auto", "auto"]} />
                 <Tooltip content={<SplitTooltip />} />
                 <Legend
@@ -681,7 +682,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           <table className="w-full text-sm min-w-[600px]">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-foreground/40 text-xs font-medium text-left py-2 pr-4">Field</th>
+                <th className="text-subtle text-xs font-medium text-left py-2 pr-4">Field</th>
                 {selectedSessions.map((s, i) => (
                   <th key={s.id} className="text-left py-2 px-2">
                     <span className="text-xs font-semibold" style={{ color: colorFor(i) }}>
@@ -691,7 +692,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-border">
               {[
                 { label: "Date", value: (s: SessionData) => new Date(s.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) },
                 { label: "Boat", value: (s: SessionData) => `${s.boatName} (${s.boatClass})` },
@@ -704,9 +705,9 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                 { label: "Attendance", value: (s: SessionData) => `${s.attendance}/${s.totalRoster}` },
               ].map((row) => (
                 <tr key={row.label}>
-                  <td className="text-foreground/40 text-xs py-2 pr-4 font-medium">{row.label}</td>
+                  <td className="text-subtle text-xs py-2 pr-4 font-medium">{row.label}</td>
                   {selectedSessions.map((s) => (
-                    <td key={s.id} className="text-foreground/80 text-xs py-2 px-2 max-w-[200px] truncate">
+                    <td key={s.id} className="text-foreground text-xs py-2 px-2 max-w-[200px] truncate">
                       {row.value(s)}
                     </td>
                   ))}
@@ -722,7 +723,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         <Card className="bg-card border-border">
           <CardHeader className="pb-2">
             <CardTitle className="text-foreground text-base">Lineup Changes</CardTitle>
-            <p className="text-foreground/40 text-xs">Seats that changed vs. the first selected session</p>
+            <p className="text-subtle text-xs">Seats that changed vs. the first selected session</p>
           </CardHeader>
           <CardContent className="space-y-4">
             {lineupDiff!.map((diff) =>
@@ -731,7 +732,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                   <p className="text-xs font-medium mb-2" style={{ color: colorFor(diff.colorIdx) }}>
                     vs {labelFor(diff.session)}
                     {diff.splitDiff !== null && (
-                      <span className={`ml-2 ${diff.splitDiff < 0 ? "text-green-400" : "text-red-400"}`}>
+                      <span className={`ml-2 ${diff.splitDiff < 0 ? "text-success" : "text-foreground"}`}>
                         ({diff.splitDiff < 0 ? "" : "+"}{formatSplitSec(Math.abs(diff.splitDiff))} split change)
                       </span>
                     )}
@@ -739,11 +740,11 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {diff.changes.map((change) => (
                       <div key={change.seat} className="flex items-center gap-2 bg-card rounded px-2 py-1.5 text-xs">
-                        <Badge variant="outline" className="border-border text-foreground/60 text-[10px] shrink-0">
+                        <Badge variant="outline" className="border-border text-muted-foreground text-[10px] shrink-0">
                           {change.seat}
                         </Badge>
-                        <span className="text-foreground/50 truncate">{change.from}</span>
-                        <span className="text-foreground/30">→</span>
+                        <span className="text-muted-foreground truncate">{change.from}</span>
+                        <span className="text-subtle">→</span>
                         <span className="text-foreground truncate">{change.to}</span>
                       </div>
                     ))}
@@ -780,13 +781,13 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
         </CardHeader>
         <CardContent>
           {aiError && (
-            <div className="flex items-center gap-2 text-red-400 text-sm">
+            <div className="flex items-center gap-2 text-foreground text-sm">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {aiError}
             </div>
           )}
           {aiLoading && !aiAnalysis && (
-            <div className="flex items-center justify-center py-8 gap-3 text-foreground/40">
+            <div className="flex items-center justify-center py-8 gap-3 text-subtle">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span className="text-sm">Generating coaching analysis…</span>
             </div>
@@ -794,19 +795,19 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           {aiAnalysis && (
             <div className="space-y-4">
               {[
-                { key: "STRONGEST SESSION", label: "Strongest Session", color: "text-green-400" },
-                { key: "PACING PATTERNS", label: "Pacing Patterns", color: "text-blue-400" },
+                { key: "STRONGEST SESSION", label: "Strongest Session", color: "text-success" },
+                { key: "PACING PATTERNS", label: "Pacing Patterns", color: "text-foreground" },
                 { key: "PERFORMANCE TREND", label: "Performance Trend", color: "text-primary" },
-                { key: "CONDITIONS CORRELATION", label: "Conditions Correlation", color: "text-yellow-400" },
-                { key: "NEXT PRACTICE FOCUS", label: "Next Practice Focus", color: "text-cyan-400" },
-                { key: "ANOMALIES", label: "Anomalies", color: "text-orange-400" },
+                { key: "CONDITIONS CORRELATION", label: "Conditions Correlation", color: "text-warning" },
+                { key: "NEXT PRACTICE FOCUS", label: "Next Practice Focus", color: "text-foreground" },
+                { key: "ANOMALIES", label: "Anomalies", color: "text-warning" },
               ].map(({ key, label, color }) => {
                 const text = aiAnalysis.sections[key];
                 if (!text) return null;
                 return (
                   <div key={key}>
                     <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${color}`}>{label}</p>
-                    <p className="text-foreground/80 text-sm leading-relaxed">{text}</p>
+                    <p className="text-foreground text-sm leading-relaxed">{text}</p>
                   </div>
                 );
               })}
@@ -814,14 +815,14 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                 variant="ghost"
                 size="sm"
                 onClick={() => { setAiAnalysis(null); analysisCache.current.delete(Array.from(selectedIds).sort().join(",")); }}
-                className="text-foreground/30 hover:text-foreground/60 text-xs mt-2"
+                className="text-subtle hover:text-muted-foreground text-xs mt-2"
               >
                 Regenerate analysis
               </Button>
             </div>
           )}
           {!aiAnalysis && !aiLoading && !aiError && (
-            <p className="text-foreground/40 text-sm">
+            <p className="text-subtle text-sm">
               Tap "Analyze with AI" to get a detailed coaching report covering performance trends, pacing strategy, and recommendations.
             </p>
           )}

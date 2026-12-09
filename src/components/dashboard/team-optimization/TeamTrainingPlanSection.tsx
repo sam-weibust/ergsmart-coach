@@ -319,7 +319,7 @@ const TeamTrainingPlanSection = ({ teamId, teamName, isCoach }: Props) => {
                           >
                             <div className="flex items-center gap-2 mb-2">
                               <p className="text-sm font-semibold">{day.day || `Day ${di + 1}`}</p>
-                              {isRest && <Badge className="text-xs bg-green-100 text-green-800 border-green-200">Rest Day</Badge>}
+                              {isRest && <Badge className="text-xs bg-success/10 text-success border-success/30">Rest Day</Badge>}
                             </div>
                             {renderSessionBlock(day.required)}
                             {day.optional && renderSessionBlock(day.optional, `Optional — ${day.optional.type || "UT2"}`)}

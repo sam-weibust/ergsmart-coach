@@ -24,12 +24,12 @@ const STATE_GRID: Record<string, [number, number]> = {
 };
 
 const divisionColors: Record<string, string> = {
-  D1: "bg-red-500",
-  D2: "bg-blue-500",
-  D3: "bg-green-500",
-  Ivy: "bg-purple-500",
-  NAIA: "bg-orange-500",
-  Club: "bg-gray-500",
+  D1: "bg-destructive",
+  D2: "bg-primary",
+  D3: "bg-success",
+  Ivy: "bg-primary",
+  NAIA: "bg-warning",
+  Club: "bg-subtle",
 };
 
 const AlumniNetworkSection = () => {
@@ -278,7 +278,7 @@ const AlumniNetworkSection = () => {
                       <span className="font-medium text-sm text-foreground">{a.athlete_name}</span>
                       {a.grad_year && <span className="text-xs text-muted-foreground">'{String(a.grad_year).slice(-2)}</span>}
                       {a.division && (
-                        <Badge className={`text-xs text-white ${divisionColors[a.division] || "bg-gray-500"}`}>
+                        <Badge className={`text-xs text-foreground ${divisionColors[a.division] || "bg-subtle"}`}>
                           {a.division}
                         </Badge>
                       )}

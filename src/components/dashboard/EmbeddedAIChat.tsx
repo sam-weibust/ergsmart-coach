@@ -154,7 +154,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
   return (
     <div className="flex flex-col h-full bg-card border border-border rounded-xl overflow-hidden" style={{ touchAction: "manipulation" }}>
       {/* AI Disclaimer */}
-      <div className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-800 text-[10px] text-blue-700 dark:text-blue-400 text-center">
+      <div className="px-3 py-1.5 bg-primary/10 border-b border-primary/30 text-[10px] text-foreground text-center">
         AI-generated advice only. Consult a qualified coach. Not responsible for injuries.
       </div>
       {/* Header */}
@@ -164,18 +164,18 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
             <Sparkles className="h-3.5 w-3.5 text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">AI Coach</p>
-            <p className="text-[10px] text-white/50">Powered by Claude</p>
+            <p className="text-sm font-semibold text-foreground">AI Coach</p>
+            <p className="text-[10px] text-subtle">Powered by Claude</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
-            <Button onClick={clearHistory} variant="ghost" size="icon" className="h-7 w-7 text-white/50 hover:text-white hover:bg-white/10">
+            <Button onClick={clearHistory} variant="ghost" size="icon" className="h-7 w-7 text-subtle hover:text-foreground hover:bg-foreground/10">
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           )}
           {collapsible && (
-            <Button onClick={() => setCollapsed(!collapsed)} variant="ghost" size="icon" className="h-7 w-7 text-white/50 hover:text-white hover:bg-white/10">
+            <Button onClick={() => setCollapsed(!collapsed)} variant="ghost" size="icon" className="h-7 w-7 text-subtle hover:text-foreground hover:bg-foreground/10">
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} />
             </Button>
           )}
@@ -211,7 +211,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
                     )}
                     <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                       {msg.role === "assistant" ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none text-xs leading-relaxed">
+                        <div className="prose prose-sm prose-invert max-w-none text-xs leading-relaxed">
                           <ReactMarkdown>{msg.content}</ReactMarkdown>
                         </div>
                       ) : (

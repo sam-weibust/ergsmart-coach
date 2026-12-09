@@ -348,14 +348,8 @@ const Dashboard = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="relative">
-            <div
-              className="w-16 h-16 rounded-full border-4 animate-spin"
-              style={{ borderColor: `${teamColor}30`, borderTopColor: teamColor }}
-            />
-            <Sparkles
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 animate-pulse-soft"
-              style={{ color: teamColor }}
-            />
+            <div className="w-16 h-16 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+            <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 animate-pulse-soft text-primary" />
           </div>
           <p className="text-muted-foreground font-medium">Loading your training...</p>
         </div>
@@ -391,10 +385,7 @@ const Dashboard = () => {
   if (!teamsLoaded || !profile || !coachCheckDone) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div
-          className="w-10 h-10 rounded-full border-4 animate-spin"
-          style={{ borderColor: `${teamColor}30`, borderTopColor: teamColor }}
-        />
+        <div className="w-10 h-10 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
       </div>
     );
   }
@@ -549,18 +540,18 @@ const Dashboard = () => {
 
       {/* ── Header ────────────────────────────────────────────────────────── */}
       <header
-        className="border-b border-white/10 z-20 shadow-sm shrink-0"
-        style={{ background: teamColor, paddingTop: "env(safe-area-inset-top, 0px)" }}
+        className="border-b border-border z-20 shadow-sm shrink-0 bg-surface-1"
+        style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div className="px-4 py-3 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <img
               src={teamLogo || crewsyncLogo}
               alt={teamName || "CrewSync"}
-              className="h-10 w-10 rounded-xl shadow-sm border border-white/20 hover:scale-105 transition-transform cursor-pointer object-cover bg-white/10"
+              className="h-10 w-10 rounded-xl shadow-sm border border-border-strong hover:scale-105 transition-transform cursor-pointer object-cover bg-foreground/10"
               onClick={() => navTo("dashboard")}
             />
-            <span className="font-bold text-lg hidden sm:inline text-white">
+            <span className="font-bold text-lg hidden sm:inline text-foreground">
               {teamName || "CrewSync"}
             </span>
           </div>
@@ -570,7 +561,7 @@ const Dashboard = () => {
               onClick={handleLogout}
               variant="ghost"
               size="sm"
-              className="gap-2 text-white/80 hover:text-white hover:bg-white/10"
+              className="gap-2 text-foreground hover:text-foreground hover:bg-foreground/10"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -587,7 +578,8 @@ const Dashboard = () => {
           className="flex-1 overflow-y-auto relative"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
-          {/* Team color accent bar */}
+          {/* Team color accent bar: the one place the stored team color is shown
+              (decorative stripe, carries no text or state). */}
           <div className="h-[3px] w-full shrink-0" style={{ background: teamColor }} />
           <PullToRefreshIndicator progress={progress} refreshing={refreshing} threshold={threshold} />
           <main

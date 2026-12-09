@@ -14,22 +14,26 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Trash2 } from "lucide-react";
+import { colors } from "@/lib/design-system";
 
+// Event-type colors come from the design tokens only (no extra hues). They are
+// used as dots, left stripes and 20% tints behind foreground text, never as
+// solid fills behind text or as small text color.
 export const EVENT_TYPES = [
-  { value: "regatta",    label: "Regatta",      color: "#D4AF37" },
-  { value: "team_meal",  label: "Team Meal",    color: "#16a34a" },
-  { value: "meeting",    label: "Meeting",      color: "#2563eb" },
-  { value: "erg_testing",label: "Erg Testing",  color: "#ea580c" },
-  { value: "strength",   label: "Strength",     color: "#7c3aed" },
-  { value: "rest_day",   label: "Rest Day",     color: "#6b7280" },
-  { value: "travel",     label: "Travel",       color: "#0d9488" },
-  { value: "other",      label: "Other",        color: "#1A1A2E" },
+  { value: "regatta",    label: "Regatta",      color: colors.warning },
+  { value: "team_meal",  label: "Team Meal",    color: colors.success },
+  { value: "meeting",    label: "Meeting",      color: colors.accent },
+  { value: "erg_testing",label: "Erg Testing",  color: colors.danger },
+  { value: "strength",   label: "Strength",     color: colors.accentHover },
+  { value: "rest_day",   label: "Rest Day",     color: colors.textTertiary },
+  { value: "travel",     label: "Travel",       color: colors.textSecondary },
+  { value: "other",      label: "Other",        color: colors.textTertiary },
 ] as const;
 
 export type EventType = typeof EVENT_TYPES[number]["value"];
 
 export function getEventColor(type: EventType | string): string {
-  return EVENT_TYPES.find(e => e.value === type)?.color ?? "#1A1A2E";
+  return EVENT_TYPES.find(e => e.value === type)?.color ?? colors.textTertiary;
 }
 
 interface Props {

@@ -12,11 +12,11 @@ import { fmtSeconds } from "./utils";
 
 const COLUMNS: { id: BoardStatus; label: string; color: string }[] = [
   { id: "watching", label: "Watching", color: "bg-muted" },
-  { id: "contacted", label: "Contacted", color: "bg-blue-100 dark:bg-blue-900/30" },
-  { id: "interested", label: "Interested", color: "bg-yellow-100 dark:bg-yellow-900/30" },
-  { id: "offered", label: "Offered", color: "bg-orange-100 dark:bg-orange-900/30" },
-  { id: "committed", label: "Committed", color: "bg-green-100 dark:bg-green-900/30" },
-  { id: "not_a_fit", label: "Not a Fit", color: "bg-red-100 dark:bg-red-900/30" },
+  { id: "contacted", label: "Contacted", color: "bg-primary/10" },
+  { id: "interested", label: "Interested", color: "bg-warning/10" },
+  { id: "offered", label: "Offered", color: "bg-warning/10" },
+  { id: "committed", label: "Committed", color: "bg-success/10" },
+  { id: "not_a_fit", label: "Not a Fit", color: "bg-destructive/10" },
 ];
 
 interface Props {

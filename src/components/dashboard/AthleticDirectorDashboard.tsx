@@ -17,6 +17,7 @@ import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend,
 } from "recharts";
+import { chart, colors } from "@/lib/design-system";
 
 function formatSplit(s: number | null | undefined): string {
   if (!s) return "—";
@@ -207,11 +208,11 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
   }
 
   function lightColor(light: TrafficLight) {
-    return { green: "text-green-500", yellow: "text-amber-500", red: "text-red-500" }[light];
+    return { green: "text-success", yellow: "text-warning", red: "text-foreground" }[light];
   }
 
   function lightBg(light: TrafficLight) {
-    return { green: "border-green-200 bg-green-50 dark:bg-green-950/20", yellow: "border-amber-200 bg-amber-50 dark:bg-amber-950/20", red: "border-red-200 bg-red-50 dark:bg-red-950/20" }[light];
+    return { green: "border-success/30 bg-success/10", yellow: "border-warning/30 bg-warning/10", red: "border-destructive/30 bg-destructive/10" }[light];
   }
 
   // ── Org-wide stats ────────────────────────────────────────────────────────
@@ -429,7 +430,7 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                     <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
                       <span>{(meters / 1000).toFixed(1)}k m this week</span>
                       {teamAlertCount > 0 && (
-                        <span className="text-amber-600 font-semibold flex items-center gap-1">
+                        <span className="text-warning font-semibold flex items-center gap-1">
                           <AlertTriangle className="h-3 w-3" />
                           {teamAlertCount} alert{teamAlertCount > 1 ? "s" : ""}
                         </span>
@@ -455,11 +456,11 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                 <p className="text-sm font-semibold mb-3">Attendance Rate by Program</p>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={comparisonChartData()} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }} />
-                    <Bar dataKey="Attendance %" fill="#1A1A2E" radius={[4, 4, 0, 0]} />
+                    <Tooltip contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }} />
+                    <Bar dataKey="Attendance %" fill={chart.primary} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -467,11 +468,11 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                 <p className="text-sm font-semibold mb-3">Weekly Meters by Program</p>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={comparisonChartData()} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }} />
-                    <Bar dataKey="Meters (k)" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                    <Tooltip contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }} />
+                    <Bar dataKey="Meters (k)" fill={chart.secondary} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -495,7 +496,7 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
               return (
                 <div key={alert.id} className="flex items-start gap-3 border border-border rounded-xl p-3.5">
                   <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${
-                    alert.alert_type === "performance_decline" || alert.alert_type === "no_activity" ? "text-red-500" : "text-amber-500"
+                    alert.alert_type === "performance_decline" || alert.alert_type === "no_activity" ? "text-foreground" : "text-warning"
                   }`} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-foreground">{alert.message}</p>
@@ -529,7 +530,7 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                 <div className="flex items-center gap-2">
                   <Switch checked={annUrgent} onCheckedChange={setAnnUrgent} id="urgent-toggle" />
                   <Label htmlFor="urgent-toggle" className="text-sm flex items-center gap-1.5 cursor-pointer">
-                    <Bell className="h-3.5 w-3.5 text-red-500" />
+                    <Bell className="h-3.5 w-3.5 text-destructive" />
                     Urgent (sends push notification)
                   </Label>
                 </div>
@@ -653,7 +654,7 @@ function ProgramDetail({ team, tab, setTab, ergData, attendanceData, alerts, onB
                   <tr key={m.user_id} className="border-b border-border hover:bg-muted/30">
                     <td className="py-2 px-3 font-medium">{m.profile?.full_name || m.profile?.username || "Unknown"}</td>
                     <td className="py-2 px-3 text-center font-mono text-sm">{formatSplit(m.profile?.best_2k_seconds)}</td>
-                    <td className={`py-2 px-3 text-center text-sm font-semibold ${flagAtt ? "text-red-500" : "text-foreground"}`}>
+                    <td className={`py-2 px-3 text-center text-sm font-semibold ${flagAtt ? "text-foreground" : "text-foreground"}`}>
                       {att !== null ? `${att}%` : "—"}
                       {flagAtt && <span className="ml-1 text-xs">⚠️</span>}
                     </td>
@@ -674,12 +675,12 @@ function ProgramDetail({ team, tab, setTab, ergData, attendanceData, alerts, onB
               <p className="text-sm font-semibold mb-3">Team Avg 2K Split Trend (seconds)</p>
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={avg2kTrend} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                   <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} domain={["auto", "auto"]} />
-                  <Tooltip contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }}
+                  <Tooltip contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }}
                     formatter={(v: number) => [formatSplit(v), "Avg 2K"]} />
-                  <Line type="monotone" dataKey="avg2k" stroke="#1A1A2E" strokeWidth={2} dot={{ fill: "#1A1A2E", r: 3 }} />
+                  <Line type="monotone" dataKey="avg2k" stroke={chart.primary} strokeWidth={2} dot={{ fill: chart.primary, r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -709,12 +710,12 @@ function ProgramDetail({ team, tab, setTab, ergData, attendanceData, alerts, onB
               <p className="text-sm font-semibold mb-3">Weekly Attendance Rate</p>
               <ResponsiveContainer width="100%" height={200}>
                 <LineChart data={attChartData} margin={{ top: 0, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                   <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} domain={[0, 100]} />
-                  <Tooltip contentStyle={{ background: "rgb(var(--card))", border: "1px solid var(--border)", borderRadius: 8 }}
+                  <Tooltip contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8 }}
                     formatter={(v: number) => [`${v}%`, "Attendance"]} />
-                  <Line type="monotone" dataKey="rate" stroke="#1A1A2E" strokeWidth={2} dot={{ fill: "#1A1A2E", r: 3 }} />
+                  <Line type="monotone" dataKey="rate" stroke={chart.primary} strokeWidth={2} dot={{ fill: chart.primary, r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -728,11 +729,11 @@ function ProgramDetail({ team, tab, setTab, ergData, attendanceData, alerts, onB
               .sort((a: any, b: any) => a.att - b.att)
               .map((m: any) => (
                 <div key={m.user_id} className="flex items-center justify-between text-sm border-b border-border py-1.5">
-                  <span className={m.att < 70 ? "text-red-600 font-semibold" : "text-foreground"}>
+                  <span className={m.att < 70 ? "text-foreground font-semibold" : "text-foreground"}>
                     {m.profile?.full_name || m.profile?.username}
                     {m.att < 70 && " ⚠️"}
                   </span>
-                  <span className={`font-semibold ${m.att < 70 ? "text-red-600" : "text-foreground"}`}>{m.att}%</span>
+                  <span className={`font-semibold ${m.att < 70 ? "text-foreground" : "text-foreground"}`}>{m.att}%</span>
                 </div>
               ))}
           </div>
@@ -772,7 +773,7 @@ function ProgramDetail({ team, tab, setTab, ergData, attendanceData, alerts, onB
         <div className="border-t border-border pt-4 space-y-2">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active Alerts</p>
           {alerts.map((a: any) => (
-            <div key={a.id} className="flex items-start gap-2 text-sm text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+            <div key={a.id} className="flex items-start gap-2 text-sm text-warning bg-warning/10 border border-warning/30 rounded-lg px-3 py-2">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
               <span>{a.message}</span>
             </div>

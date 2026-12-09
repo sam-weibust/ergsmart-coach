@@ -164,9 +164,9 @@ export default function StrengthProgramSection({ profile }: Props) {
               {Object.entries(pd?.intensity_by_erg_week || {}).map(([key, val]: any) => (
                 <div key={key} className="flex items-center gap-1.5">
                   <span className={`w-2 h-2 rounded-full ${
-                    key === "easy" ? "bg-green-500" :
-                    key === "medium" ? "bg-yellow-500" :
-                    key === "hard" ? "bg-red-500" : "bg-blue-400"
+                    key === "easy" ? "bg-success" :
+                    key === "medium" ? "bg-warning" :
+                    key === "hard" ? "bg-destructive" : "bg-primary"
                   }`} />
                   <span className="text-muted-foreground">{val.label}</span>
                 </div>
@@ -246,9 +246,9 @@ export default function StrengthProgramSection({ profile }: Props) {
                             </div>
                             {/* Rowing note */}
                             {ex.rowing_note && (
-                              <div className="flex gap-1.5 bg-blue-50 dark:bg-blue-950/30 rounded-lg px-2.5 py-1.5">
-                                <Info className="h-3 w-3 text-blue-500 shrink-0 mt-0.5" />
-                                <p className="text-xs text-blue-700 dark:text-blue-300">{ex.rowing_note}</p>
+                              <div className="flex gap-1.5 bg-primary/10 rounded-lg px-2.5 py-1.5">
+                                <Info className="h-3 w-3 text-primary shrink-0 mt-0.5" />
+                                <p className="text-xs text-foreground">{ex.rowing_note}</p>
                               </div>
                             )}
                           </div>
@@ -295,9 +295,9 @@ export default function StrengthProgramSection({ profile }: Props) {
           </div>
 
           {/* Taper note */}
-          <div className="rounded-xl border bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800 px-4 py-3">
-            <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1">Taper Protocol</p>
-            <div className="text-xs text-amber-700 dark:text-amber-300 space-y-0.5">
+          <div className="rounded-xl border bg-warning/10 border-warning/30 px-4 py-3">
+            <p className="text-xs font-semibold text-warning mb-1">Taper Protocol</p>
+            <div className="text-xs text-warning space-y-0.5">
               {Object.entries(pd?.taper_protocol || {}).map(([k, v]: any) => (
                 <p key={k}>• {v}</p>
               ))}

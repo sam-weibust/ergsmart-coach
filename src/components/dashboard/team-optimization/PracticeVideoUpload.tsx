@@ -138,9 +138,9 @@ const PracticeVideoUpload = ({ sessionId, teamId, userId }: Props) => {
                 ) : (
                   <button
                     onClick={() => setPlayingId(v.id)}
-                    className="w-full aspect-video flex items-center justify-center bg-black/60 hover:bg-black/40 transition-colors"
+                    className="w-full aspect-video flex items-center justify-center bg-background/60 hover:bg-background/40 transition-colors"
                   >
-                    <Play className="h-8 w-8 text-white" />
+                    <Play className="h-8 w-8 text-foreground" />
                   </button>
                 )
               ) : (
@@ -155,7 +155,7 @@ const PracticeVideoUpload = ({ sessionId, teamId, userId }: Props) => {
               </div>
               <button
                 onClick={() => deleteVideo.mutate(v)}
-                className="absolute top-1 right-1 hidden group-hover:flex bg-black/50 rounded p-0.5 text-white hover:bg-red-600/70"
+                className="absolute top-1 right-1 hidden group-hover:flex bg-background/50 rounded p-0.5 text-foreground hover:bg-destructive/70"
               >
                 <Trash2 className="h-3 w-3" />
               </button>

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
+import { colors } from "@/lib/design-system";
 
 const DISMISS_KEY = "crewsync_app_banner_dismissed";
 const DISMISS_TTL = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -55,13 +56,12 @@ export function AppStoreBanner() {
         left: 0,
         right: 0,
         zIndex: 9999,
-        backgroundColor: "#FFFFFF",
-        borderBottom: "1px solid #E2E1E9",
+        backgroundColor: colors.surface1,
+        borderBottom: `1px solid ${colors.borderStrong}`,
         display: "flex",
         alignItems: "center",
         gap: "10px",
         padding: "10px 12px",
-        boxShadow: "0 4px 20px 0 hsla(0,0%,87%,.2)",
       }}
     >
       {/* Logo */}
@@ -73,10 +73,10 @@ export function AppStoreBanner() {
 
       {/* Text */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ color: "#1A1A2E", fontSize: 13, fontWeight: 600, lineHeight: 1.3 }}>
+        <div style={{ color: colors.textPrimary, fontSize: 13, fontWeight: 600, lineHeight: 1.3 }}>
           Get the full CrewSync experience
         </div>
-        <div style={{ color: "#6B6B7D", fontSize: 11, lineHeight: 1.3, marginTop: 1 }}>
+        <div style={{ color: colors.textSecondary, fontSize: 11, lineHeight: 1.3, marginTop: 1 }}>
           Live PM5 tracking, Bluetooth, and more
         </div>
       </div>
@@ -88,8 +88,8 @@ export function AppStoreBanner() {
         rel="noopener noreferrer"
         onClick={dismiss}
         style={{
-          backgroundColor: "#1A1A2E",
-          color: "#ffffff",
+          backgroundColor: colors.accent,
+          color: colors.textPrimary,
           fontSize: 12,
           fontWeight: 600,
           padding: "6px 12px",
@@ -110,7 +110,7 @@ export function AppStoreBanner() {
           border: "none",
           cursor: "pointer",
           padding: 4,
-          color: "#6B6B7D",
+          color: colors.textSecondary,
           flexShrink: 0,
           display: "flex",
           alignItems: "center",

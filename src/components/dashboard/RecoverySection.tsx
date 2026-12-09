@@ -23,11 +23,11 @@ const BODY_REGIONS = [
 ];
 
 const SEVERITY_COLORS: Record<number, string> = {
-  1: "bg-green-200 dark:bg-green-900",
-  2: "bg-yellow-200 dark:bg-yellow-800",
-  3: "bg-orange-200 dark:bg-orange-800",
-  4: "bg-red-300 dark:bg-red-800",
-  5: "bg-red-500 dark:bg-red-700",
+  1: "bg-success/10",
+  2: "bg-warning/10",
+  3: "bg-warning/10",
+  4: "bg-destructive",
+  5: "bg-destructive",
 };
 
 const RecoverySection = ({ profile }: RecoverySectionProps) => {
@@ -102,14 +102,14 @@ const RecoverySection = ({ profile }: RecoverySectionProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-400">
+      <div className="p-3 bg-warning/10 border border-warning/30 rounded-lg text-xs text-warning">
         <strong>Health Disclaimer:</strong> CrewSync recovery scores are for informational purposes only and are not medical advice. Injury logs are not medical records. Consult a healthcare professional for any health concerns.
       </div>
       {/* Log Form */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <HeartPulse className="h-5 w-5 text-red-500" />
+            <HeartPulse className="h-5 w-5 text-destructive" />
             Log Injury / Recovery
           </CardTitle>
           <CardDescription>Track pain and recovery to help your AI coach adjust training</CardDescription>

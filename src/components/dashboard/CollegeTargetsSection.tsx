@@ -20,16 +20,16 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const API_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 const FIT_COLORS: Record<string, string> = {
-  likely: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
-  target: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
-  reach: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300",
+  likely: "bg-success/10 text-success",
+  target: "bg-primary/10 text-foreground",
+  reach: "bg-warning/10 text-warning",
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  interested: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
-  visited: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
-  offered: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+  interested: "bg-surface-2 text-foreground",
+  contacted: "bg-warning/10 text-warning",
+  visited: "bg-primary/10 text-foreground",
+  offered: "bg-success/10 text-success",
 };
 
 export const CollegeTargetsSection = () => {
@@ -187,7 +187,7 @@ export const CollegeTargetsSection = () => {
                           )}
 
                           {t.improve_notes && t.fit_score !== "likely" && (
-                            <div className="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-md px-2 py-1.5">
+                            <div className="mt-2 flex items-start gap-1.5 text-xs text-warning bg-warning/10 rounded-md px-2 py-1.5">
                               <TrendingUp className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
                               <span>{t.improve_notes}</span>
                             </div>
@@ -244,9 +244,9 @@ export const CollegeTargetsSection = () => {
         <Card className="bg-muted/50">
           <CardContent className="pt-4 text-xs text-muted-foreground space-y-1">
             <p className="font-semibold text-sm">How fit scores work</p>
-            <p><span className="font-medium text-green-600">Likely</span> — Your stats exceed typical standards for this division</p>
-            <p><span className="font-medium text-blue-600">Target</span> — You're within the typical range for this division</p>
-            <p><span className="font-medium text-orange-600">Reach</span> — You'd need improvement to be recruited at this level</p>
+            <p><span className="font-medium text-success">Likely</span> — Your stats exceed typical standards for this division</p>
+            <p><span className="font-medium text-foreground">Target</span> — You're within the typical range for this division</p>
+            <p><span className="font-medium text-warning">Reach</span> — You'd need improvement to be recruited at this level</p>
             <p className="pt-1">Tap <Sparkles className="h-3 w-3 inline" /> to run the AI analysis on any school.</p>
           </CardContent>
         </Card>

@@ -387,7 +387,7 @@ const OrganizationSection = ({ profile }: Props) => {
   };
 
   const conditionLabel = (c: number) => ["", "Poor", "Fair", "Good", "Very Good", "Excellent"][c] || "?";
-  const conditionColor = (c: number) => c <= 2 ? "text-red-500" : c === 3 ? "text-yellow-500" : "text-green-500";
+  const conditionColor = (c: number) => c <= 2 ? "text-foreground" : c === 3 ? "text-warning" : "text-success";
 
   const totalRevenue = membershipPayments
     .filter((p: any) => p.status === "paid")
@@ -534,7 +534,7 @@ const OrganizationSection = ({ profile }: Props) => {
             </div>
 
             {/* SafeSport indicator */}
-            <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
+            <div className="flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-xs text-foreground">
               <Shield className="h-3.5 w-3.5 shrink-0" />
               <span><strong>SafeSport Compliant</strong> — all coach-athlete messaging across this organization is transparent and visible to all coaches.</span>
             </div>
@@ -608,7 +608,7 @@ const OrganizationSection = ({ profile }: Props) => {
                   <div className="space-y-2">
                     {leaderboard.map((athlete: any, i: number) => (
                       <div key={athlete.id} className="flex items-center gap-3 p-2 border rounded-lg text-sm">
-                        <span className={`w-6 text-center font-bold text-xs ${i < 3 ? "text-amber-500" : "text-muted-foreground"}`}>
+                        <span className={`w-6 text-center font-bold text-xs ${i < 3 ? "text-warning" : "text-muted-foreground"}`}>
                           {i + 1}
                         </span>
                         <div className="flex-1 min-w-0">
@@ -656,7 +656,7 @@ const OrganizationSection = ({ profile }: Props) => {
                 <Card key={msg.id}>
                   <CardContent className="py-3">
                     <div className="flex items-center gap-2 mb-1.5">
-                      <Badge className="text-[10px] h-4 px-1 bg-amber-500">ORG</Badge>
+                      <Badge className="text-[10px] h-4 px-1 bg-warning">ORG</Badge>
                       <span className="text-xs font-semibold">
                         {msg.profile?.full_name || msg.profile?.username || "Unknown"}
                       </span>
@@ -719,7 +719,7 @@ const OrganizationSection = ({ profile }: Props) => {
             {/* Flagged items first */}
             {(equipment as any[]).filter((e: any) => e.is_flagged).length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-red-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wide mb-2 flex items-center gap-1">
                   <Flag className="h-3 w-3" /> Needs Repair
                 </p>
                 {(equipment as any[]).filter((e: any) => e.is_flagged).map((item: any) => (
@@ -744,7 +744,7 @@ const OrganizationSection = ({ profile }: Props) => {
             <div className="grid grid-cols-3 gap-3">
               <Card>
                 <CardContent className="py-3 text-center">
-                  <p className="text-2xl font-bold text-green-600">${totalRevenue.toFixed(0)}</p>
+                  <p className="text-2xl font-bold text-success">${totalRevenue.toFixed(0)}</p>
                   <p className="text-xs text-muted-foreground">Revenue Collected</p>
                 </CardContent>
               </Card>
@@ -756,7 +756,7 @@ const OrganizationSection = ({ profile }: Props) => {
               </Card>
               <Card>
                 <CardContent className="py-3 text-center">
-                  <p className="text-2xl font-bold text-red-500">{(membershipPayments as any[]).filter((p: any) => p.status === "overdue").length}</p>
+                  <p className="text-2xl font-bold text-destructive">{(membershipPayments as any[]).filter((p: any) => p.status === "overdue").length}</p>
                   <p className="text-xs text-muted-foreground">Overdue</p>
                 </CardContent>
               </Card>
@@ -814,7 +814,7 @@ const OrganizationSection = ({ profile }: Props) => {
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">${Number(pay.amount).toFixed(2)}</p>
-                      <Badge className={`text-[10px] h-4 px-1 ${pay.status === "paid" ? "bg-green-500" : pay.status === "overdue" ? "bg-red-500" : "bg-yellow-500"}`}>
+                      <Badge className={`text-[10px] h-4 px-1 ${pay.status === "paid" ? "bg-success" : pay.status === "overdue" ? "bg-destructive" : "bg-warning"}`}>
                         {pay.status}
                       </Badge>
                     </div>
@@ -907,7 +907,7 @@ const OrganizationSection = ({ profile }: Props) => {
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Top Athletes by 2k</p>
                   {leaderboard.slice(0, 5).map((a: any, i: number) => (
                     <div key={a.id} className="flex items-center justify-between text-sm py-1 border-b last:border-0">
-                      <span className={`w-5 font-bold text-xs ${i < 3 ? "text-amber-500" : "text-muted-foreground"}`}>{i + 1}</span>
+                      <span className={`w-5 font-bold text-xs ${i < 3 ? "text-warning" : "text-muted-foreground"}`}>{i + 1}</span>
                       <span className="flex-1">{a.full_name || a.username}</span>
                       <span className="font-mono font-semibold">{formatSplit(a.best_2k_seconds)}</span>
                     </div>
@@ -917,9 +917,9 @@ const OrganizationSection = ({ profile }: Props) => {
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Equipment Needing Repair</p>
                   {(equipment as any[]).filter((e: any) => e.is_flagged).length === 0
-                    ? <p className="text-sm text-green-600">All equipment in good condition.</p>
+                    ? <p className="text-sm text-success">All equipment in good condition.</p>
                     : (equipment as any[]).filter((e: any) => e.is_flagged).map((e: any) => (
-                      <p key={e.id} className="text-sm text-red-500">⚠ {e.name} ({e.type})</p>
+                      <p key={e.id} className="text-sm text-foreground">⚠ {e.name} ({e.type})</p>
                     ))
                   }
                 </div>
@@ -1006,7 +1006,7 @@ function EquipmentRow({ item, isAdmin, onFlag, conditionLabel, conditionColor }:
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-medium">{item.name}</span>
           <Badge variant="outline" className="text-[10px] h-4 px-1">{item.type}</Badge>
-          {item.is_flagged && <Flag className="h-3 w-3 text-red-500" />}
+          {item.is_flagged && <Flag className="h-3 w-3 text-destructive" />}
         </div>
         {item.notes && <p className="text-xs text-muted-foreground mt-0.5">{item.notes}</p>}
       </div>
@@ -1015,7 +1015,7 @@ function EquipmentRow({ item, isAdmin, onFlag, conditionLabel, conditionColor }:
           {item.condition}/5 — {conditionLabel(item.condition)}
         </p>
         {isAdmin && (
-          <button onClick={onFlag} className="text-[11px] text-muted-foreground hover:text-red-500 transition-colors">
+          <button onClick={onFlag} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
             {item.is_flagged ? "Unflag" : "Flag for repair"}
           </button>
         )}

@@ -109,7 +109,7 @@ function VerifiedBadge({ source }: { source: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex items-center gap-0.5 text-emerald-600 cursor-default">
+        <span className="inline-flex items-center gap-0.5 text-success cursor-default">
           {icon}
         </span>
       </TooltipTrigger>
@@ -121,9 +121,9 @@ function VerifiedBadge({ source }: { source: string }) {
 // ── Rank icon ────────────────────────────────────────────────────────────────
 
 function RankIcon({ rank }: { rank: number }) {
-  if (rank === 1) return <Trophy className="h-5 w-5 text-yellow-500" />;
-  if (rank === 2) return <Medal className="h-5 w-5 text-gray-400" />;
-  if (rank === 3) return <Award className="h-5 w-5 text-amber-600" />;
+  if (rank === 1) return <Trophy className="h-5 w-5 text-warning" />;
+  if (rank === 2) return <Medal className="h-5 w-5 text-muted-foreground" />;
+  if (rank === 3) return <Award className="h-5 w-5 text-warning" />;
   return <span className="text-sm font-bold text-muted-foreground w-5 text-center">{rank}</span>;
 }
 
@@ -638,7 +638,7 @@ export default function LeaderboardPage() {
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {/* Integrity note */}
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900 text-sm text-emerald-800 dark:text-emerald-300">
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-success/10 border border-success/30 text-sm text-success">
           <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
           <span>
             All times verified via Concept2 Logbook sync or live PM5 connection.

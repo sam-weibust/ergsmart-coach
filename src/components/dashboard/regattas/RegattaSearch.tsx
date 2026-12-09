@@ -502,7 +502,7 @@ export default function RegattaSearch({ profile }: { profile: any }) {
                       </div>
                     ))}
                     {data.entries.length > 3 && (
-                      <p className="text-xs text-muted-foreground/70">+{data.entries.length - 3} more results</p>
+                      <p className="text-xs text-subtle">+{data.entries.length - 3} more results</p>
                     )}
                   </div>
                 </CardContent>
@@ -587,7 +587,7 @@ export default function RegattaSearch({ profile }: { profile: any }) {
                           {[r.location, r.state].filter(Boolean).join(", ")}
                         </span>
                       )}
-                      {r.host_club && <span className="text-muted-foreground/70 truncate">{r.host_club}</span>}
+                      {r.host_club && <span className="text-subtle truncate">{r.host_club}</span>}
                     </div>
                     <Button
                       size="sm"

@@ -279,7 +279,7 @@ const BoatPerformanceHistory = ({ teamId, isCoach, boats, seasonId }: Props) => 
               <CardContent>
                 <div className="flex flex-wrap gap-1.5">
                   {bestSession.splits.map((sp: any, i: number) => (
-                    <span key={i} className="text-xs font-mono px-1.5 py-0.5 rounded bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                    <span key={i} className="text-xs font-mono px-1.5 py-0.5 rounded bg-success/10 text-success">
                       {formatSplit(sp.split_seconds)}
                     </span>
                   ))}

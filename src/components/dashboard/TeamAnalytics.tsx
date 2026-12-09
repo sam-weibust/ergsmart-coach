@@ -37,11 +37,11 @@ const timeToSeconds = (timeString: string): number => {
 const getRankIcon = (index: number) => {
   switch (index) {
     case 0:
-      return <Trophy className="h-5 w-5 text-yellow-500" />;
+      return <Trophy className="h-5 w-5 text-warning" />;
     case 1:
-      return <Medal className="h-5 w-5 text-gray-400" />;
+      return <Medal className="h-5 w-5 text-muted-foreground" />;
     case 2:
-      return <Award className="h-5 w-5 text-amber-600" />;
+      return <Award className="h-5 w-5 text-warning" />;
     default:
       return <span className="w-5 text-center font-bold text-muted-foreground">{index + 1}</span>;
   }
@@ -201,24 +201,24 @@ export const TeamAnalytics = ({ teamId, teamName }: TeamAnalyticsProps) => {
               </div>
             </div>
             
-            <div className="text-center p-4 bg-green-500/5 rounded-xl border border-green-500/20">
-              <div className="text-2xl font-bold text-green-600">{teamStats.totalWorkouts}</div>
+            <div className="text-center p-4 bg-success/5 rounded-xl border border-success/20">
+              <div className="text-2xl font-bold text-success">{teamStats.totalWorkouts}</div>
               <div className="text-sm text-muted-foreground">Total Workouts</div>
               <div className="text-xs text-muted-foreground mt-1">
                 {teamStats.avgWorkoutsPerMember.toFixed(1)} per member
               </div>
             </div>
             
-            <div className="text-center p-4 bg-blue-500/5 rounded-xl border border-blue-500/20">
-              <div className="text-2xl font-bold text-blue-600">
+            <div className="text-center p-4 bg-primary/5 rounded-xl border border-primary/20">
+              <div className="text-2xl font-bold text-primary">
                 {formatSecondsToTime(teamStats.teamAvg2K)}
               </div>
               <div className="text-sm text-muted-foreground">Avg 2K Time</div>
               <div className="text-xs text-muted-foreground mt-1">Team average</div>
             </div>
             
-            <div className="text-center p-4 bg-amber-500/5 rounded-xl border border-amber-500/20">
-              <div className="text-2xl font-bold text-amber-600">{teamStats.improvingMembers}</div>
+            <div className="text-center p-4 bg-warning/5 rounded-xl border border-warning/20">
+              <div className="text-2xl font-bold text-warning">{teamStats.improvingMembers}</div>
               <div className="text-sm text-muted-foreground">Improving</div>
               <div className="text-xs text-muted-foreground mt-1">Recent PRs</div>
             </div>
@@ -248,7 +248,7 @@ export const TeamAnalytics = ({ teamId, teamName }: TeamAnalyticsProps) => {
               <div
                 key={member.user_id}
                 className={`grid grid-cols-6 gap-2 items-center p-2 rounded-lg ${
-                  index === 0 ? "bg-yellow-500/10" : index < 3 ? "bg-muted/50" : ""
+                  index === 0 ? "bg-warning/10" : index < 3 ? "bg-muted/50" : ""
                 }`}
               >
                 <div className="flex items-center justify-center">
@@ -272,9 +272,9 @@ export const TeamAnalytics = ({ teamId, teamName }: TeamAnalyticsProps) => {
                 </div>
                 <div className="text-center">
                   {member.improvement ? (
-                    <TrendingUp className="h-4 w-4 text-green-500 mx-auto" />
+                    <TrendingUp className="h-4 w-4 text-success mx-auto" />
                   ) : member.hasGoals ? (
-                    <Target className="h-4 w-4 text-blue-500 mx-auto" />
+                    <Target className="h-4 w-4 text-primary mx-auto" />
                   ) : (
                     <Calendar className="h-4 w-4 text-muted-foreground mx-auto" />
                   )}

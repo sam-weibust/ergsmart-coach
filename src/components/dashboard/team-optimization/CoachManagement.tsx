@@ -20,9 +20,9 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const ROLE_BADGE_CLASS: Record<string, string> = {
-  head_coach: "bg-blue-700 text-white",
-  assistant_coach: "bg-blue-400 text-white",
-  volunteer_coach: "bg-gray-500 text-white",
+  head_coach: "bg-primary text-primary-foreground",
+  assistant_coach: "bg-primary text-primary-foreground",
+  volunteer_coach: "bg-subtle text-foreground",
 };
 
 interface Props {
@@ -142,7 +142,7 @@ const CoachManagement = ({ teamId, teamName, isCoach, profile }: Props) => {
               <p className="font-medium">{headCoachProfile.full_name || headCoachProfile.username || headCoachProfile.email}</p>
               <p className="text-xs text-muted-foreground">{headCoachProfile.email}</p>
             </div>
-            <Badge className="bg-blue-700 text-white text-xs">Head Coach</Badge>
+            <Badge className="bg-primary text-primary-foreground text-xs">Head Coach</Badge>
           </div>
         )}
 

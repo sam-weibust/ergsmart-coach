@@ -18,7 +18,7 @@
    design-tokens.css variable — see the `colors` block there for the map.
 
    Previously this file held a deliberate light theme (white background, navy
-   #1A1A2E accent, Proxima Nova/Arial Black) with dark mode disabled outright.
+   accent, Proxima Nova/Arial Black) with dark mode disabled outright.
    That decision is reversed here at the user's explicit direction: this is a
    full dark redesign of the coach/athlete app experience, not a toggle.
    src/pages/LandingPage.tsx has its own separate, already-shipped design
@@ -56,7 +56,7 @@
   :root {
     /* Team branding — overridden dynamically by TeamBrandingProvider.
        Default fallback is the design system accent, not a per-team color. */
-    --team-color: #2272FF;
+    --team-color: rgb(var(--accent));
     --team-color-rgb: 34, 114, 255;
 
     /* Typography — Space Grotesk only, no separate display face. Hierarchy
@@ -92,11 +92,14 @@
        --surface-3 instead, which the design system already defines for
        exactly this purpose (hover / active / selected states). */
 
+    /* Text on solid status fills: white fails 4.5:1 on danger (3.76) and
+       success (2.28), canvas passes (5.00 / 8.25). White on accent (4.27) is
+       the one documented exception: no token pair passes on the accent. */
     --destructive: var(--danger);
-    --destructive-foreground: var(--text-primary);
+    --destructive-foreground: var(--canvas);
 
     /* button.tsx's "success" variant reads these directly. */
-    --success-foreground: var(--text-primary);
+    --success-foreground: var(--canvas);
     --warning-foreground: var(--canvas);
 
     /* --border itself is NOT redeclared here — design-tokens.css already
@@ -113,23 +116,23 @@
 
     /* Gradients — "for emphasis, not decoration" per the design system.
        Flattened to solid dark-canvas colors; nothing here is a true gradient. */
-    --gradient-primary: linear-gradient(135deg, #08121F, #08121F);
-    --gradient-hero: linear-gradient(135deg, #08121F, #08121F);
-    --gradient-card: linear-gradient(145deg, #132036, #132036);
-    --gradient-subtle: linear-gradient(180deg, #08121F, #0D1929);
-    --gradient-warm: linear-gradient(135deg, #08121F, #08121F);
-    --gradient-energetic: linear-gradient(135deg, #08121F, #08121F);
+    --gradient-primary: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-hero: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-card: linear-gradient(145deg, rgb(var(--surface-2)), rgb(var(--surface-2)));
+    --gradient-subtle: linear-gradient(180deg, rgb(var(--canvas)), rgb(var(--surface-1)));
+    --gradient-warm: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-energetic: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
 
     /* Shadows — dark UIs communicate elevation mainly through the
        surface-1/2/3 step and borders, not shadow. These exist for the few
        elements that do float above everything (modals, dropdowns). */
-    --shadow-raised: 0 4px 12px 0 rgba(0, 0, 0, 0.3);
-    --shadow-floating: 0 8px 24px 0 rgba(0, 0, 0, 0.4);
-    --shadow-floating-strong: 0 8px 24px 0 rgba(0, 0, 0, 0.5);
-    --shadow-overlay: 0 16px 48px 0 rgba(0, 0, 0, 0.5);
+    --shadow-raised: 0 4px 12px 0 rgb(var(--canvas) / 0.6);
+    --shadow-floating: 0 8px 24px 0 rgb(var(--canvas) / 0.7);
+    --shadow-floating-strong: 0 8px 24px 0 rgb(var(--canvas) / 0.8);
+    --shadow-overlay: 0 16px 48px 0 rgb(var(--canvas) / 0.8);
 
     /* Legacy aliases mapped onto the tokens above */
-    --shadow-glow: 0 0 24px 0 rgba(34, 114, 255, 0.25);
+    --shadow-glow: 0 0 24px 0 rgb(var(--accent) / 0.25);
     --shadow-glow-secondary: var(--shadow-floating-strong);
     --shadow-soft: var(--shadow-floating);
     --shadow-medium: var(--shadow-floating-strong);
@@ -241,7 +244,7 @@
 
   /* Single accent — no two-tone gradient text */
   .text-gradient {
-    color: hsl(var(--primary));
+    color: rgb(var(--primary));
   }
 
   /* The design system lists blur/backdrop-blur as an anti-pattern: solid
@@ -336,7 +339,7 @@
   }
 
   .animate-shimmer {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--text-primary) / 0.06), transparent);
     background-size: 200% 100%;
     animation: shimmer 2s infinite;
   }
@@ -378,6 +381,36 @@
   .focus-ring {
     @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
   }
+}
+
+/* ── Charts (recharts) ───────────────────────────────────────────────────
+   Recharts defaults (mid-gray ticks, white tooltip, series-colored legend text)
+   are light-theme values. CSS beats SVG presentation attributes, so these
+   token overrides apply to every chart without touching each one. */
+.recharts-cartesian-axis-tick-value,
+.recharts-label,
+.recharts-polar-angle-axis-tick-value,
+.recharts-polar-radius-axis-tick-value {
+  fill: rgb(var(--text-tertiary));
+}
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--border-strong);
+}
+.recharts-default-tooltip {
+  background-color: rgb(var(--surface-3)) !important;
+  border-color: var(--border-strong) !important;
+  border-radius: 8px;
+  color: rgb(var(--text-primary));
+}
+.recharts-tooltip-label {
+  color: rgb(var(--text-secondary));
+}
+.recharts-tooltip-item {
+  color: rgb(var(--text-primary)) !important;
+}
+.recharts-legend-item-text {
+  color: rgb(var(--text-secondary)) !important;
 }
 
 /* ── iOS / Mobile touch fixes ─────────────────────────────────────────── */

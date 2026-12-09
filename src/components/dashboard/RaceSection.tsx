@@ -18,6 +18,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { getSessionUser } from '@/lib/getUser';
+import { chart } from "@/lib/design-system";
 import { csToInterval } from "@/lib/ergFormat";
 
 // ── BLE UUIDs (Concept2 PM5) ────────────────────────────────────
@@ -80,7 +81,7 @@ interface RaceParticipant {
 
 type AppState = "home" | "waiting" | "countdown" | "racing" | "results";
 
-const ATHLETE_COLORS = ["#4ade80","#60a5fa","#f87171","#fbbf24","#a78bfa","#fb923c","#34d399","#e879f9"];
+const ATHLETE_COLORS = chart.series;
 const DISTANCES = [500, 1000, 2000];
 
 // ── Main Component ───────────────────────────────────────────────
@@ -560,11 +561,11 @@ export default function RaceSection() {
           <div className="flex items-center gap-3">
             <Swords className="h-5 w-5 text-[rgb(var(--success))]" />
             <span className="font-bold">{raceDist}m Race</span>
-            <Badge variant="outline" className="text-[rgb(var(--success))] border-green-400/50 text-xs">{participants.length} athletes</Badge>
+            <Badge variant="outline" className="text-[rgb(var(--success))] border-success/50 text-xs">{participants.length} athletes</Badge>
           </div>
           <div className="flex items-center gap-2">
             {(iFinished || allFinished) && (
-              <Button size="sm" className="h-7 text-xs bg-green-600 hover:bg-green-700" onClick={showResultsNow}>
+              <Button size="sm" className="h-7 text-xs bg-success hover:bg-success/90" onClick={showResultsNow}>
                 <Flag className="h-3 w-3 mr-1" /> Results
               </Button>
             )}
@@ -602,9 +603,9 @@ export default function RaceSection() {
                   </span>
 
                   {/* Name */}
-                  <span className={`font-semibold text-sm flex-1 ${isMe ? "text-green-300" : "text-foreground"}`}>
+                  <span className={`font-semibold text-sm flex-1 ${isMe ? "text-success" : "text-foreground"}`}>
                     {p.display_name}
-                    {isMe && <span className="ml-1 text-xs text-green-500">(you)</span>}
+                    {isMe && <span className="ml-1 text-xs text-success">(you)</span>}
                     {finished && <span className="ml-1 text-xs text-[rgb(var(--warning))]">✓ Finished</span>}
                   </span>
 
@@ -631,7 +632,7 @@ export default function RaceSection() {
                     className={`h-full rounded-full transition-all duration-500 ${
                       finished ? "bg-[rgb(var(--warning))]" :
                       isLeader ? "bg-[rgb(var(--success))]" :
-                      isMe ? "bg-blue-400" : "bg-gray-500"
+                      isMe ? "bg-primary" : "bg-subtle"
                     }`}
                     style={{ width: `${progress}%` }}
                   />
@@ -702,8 +703,8 @@ export default function RaceSection() {
                     {isDNF ? "—" : rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : <span className="text-muted-foreground text-sm font-bold">{rank}</span>}
                   </div>
                   <div className="flex-1">
-                    <div className={`font-semibold ${isMe ? "text-green-300" : "text-foreground"}`}>
-                      {p.display_name} {isMe && <span className="text-xs text-green-500">(you)</span>}
+                    <div className={`font-semibold ${isMe ? "text-success" : "text-foreground"}`}>
+                      {p.display_name} {isMe && <span className="text-xs text-success">(you)</span>}
                     </div>
                     {isDNF ? (
                       <div className="text-xs text-muted-foreground">Did not finish</div>
@@ -725,26 +726,26 @@ export default function RaceSection() {
               <h3 className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Race Replay — Split over Distance</h3>
               <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={replayData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                   <XAxis
                     dataKey="dist"
                     type="number"
                     domain={["dataMin", "dataMax"]}
                     tickFormatter={v => `${v}m`}
-                    tick={{ fill: "#6b7280", fontSize: 10 }}
-                    axisLine={{ stroke: "#374151" }}
+                    tick={{ fill: chart.axis, fontSize: 10 }}
+                    axisLine={{ stroke: chart.axisLine }}
                     tickLine={false}
                   />
                   <YAxis
                     reversed
                     tickFormatter={v => fmtPace(v)}
-                    tick={{ fill: "#6b7280", fontSize: 10 }}
-                    axisLine={{ stroke: "#374151" }}
+                    tick={{ fill: chart.axis, fontSize: 10 }}
+                    axisLine={{ stroke: chart.axisLine }}
                     tickLine={false}
                     width={48}
                   />
                   <Tooltip
-                    contentStyle={{ background: "#111827", border: "1px solid #374151", borderRadius: 8, fontSize: 11 }}
+                    contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8, fontSize: 11 }}
                     labelFormatter={v => `${v}m`}
                     formatter={(val: any, key: string) => {
                       const p = results.find(r => r.user_id === key);
@@ -790,7 +791,7 @@ export default function RaceSection() {
       <div className="min-h-screen bg-background text-foreground flex flex-col">
         <div className="flex items-center justify-between px-4 py-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-blue-400" />
+            <Users className="h-5 w-5 text-primary" />
             <span className="font-bold">Race Lobby</span>
           </div>
           <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive text-xs" onClick={leaveRoom}>
@@ -812,7 +813,7 @@ export default function RaceSection() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">Share this code with up to {8 - participants.length} more teammates</p>
-            <Badge className="mt-2 bg-blue-900/50 text-blue-300 border-blue-700/50">{room.distance}m</Badge>
+            <Badge className="mt-2 bg-primary/20 text-foreground border-primary/50">{room.distance}m</Badge>
           </div>
 
           {/* Participants */}
@@ -823,10 +824,10 @@ export default function RaceSection() {
                 <div key={p.user_id} className={`flex items-center gap-3 p-3 rounded-lg border ${
                   p.user_id === myUserId ? "border-[rgb(var(--success))]/40 bg-[rgb(var(--success))]/10" : "border-border bg-muted/50"
                 }`}>
-                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold" style={{ color: ATHLETE_COLORS[idx % ATHLETE_COLORS.length] }}>
+                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-foreground" style={{ boxShadow: `inset 0 0 0 2px ${ATHLETE_COLORS[idx % ATHLETE_COLORS.length]}` }}>
                     {p.display_name.charAt(0).toUpperCase()}
                   </div>
-                  <span className={`flex-1 text-sm font-medium ${p.user_id === myUserId ? "text-green-300" : "text-foreground"}`}>
+                  <span className={`flex-1 text-sm font-medium ${p.user_id === myUserId ? "text-success" : "text-foreground"}`}>
                     {p.display_name}
                     {p.user_id === room.creator_id && <span className="ml-1.5 text-[10px] text-[rgb(var(--warning))] bg-[rgb(var(--warning))]/10 px-1.5 py-0.5 rounded">HOST</span>}
                     {p.user_id === myUserId && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
@@ -845,7 +846,7 @@ export default function RaceSection() {
                 <p className="text-xs text-muted-foreground text-center">Waiting for at least 1 more athlete to join…</p>
               )}
               <Button
-                className="w-full h-12 text-base font-bold bg-green-600 hover:bg-green-700 disabled:opacity-40"
+                className="w-full h-12 text-base font-bold bg-success hover:bg-success/90 disabled:opacity-40"
                 disabled={!canStart}
                 onClick={startRace}
               >
@@ -875,13 +876,13 @@ export default function RaceSection() {
       </div>
 
       {/* BLE Connection */}
-      <Card className={`border ${ergConnected ? "border-[rgb(var(--success))]/40 bg-green-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+      <Card className={`border ${ergConnected ? "border-[rgb(var(--success))]/40 bg-success/5" : "border-warning/40 bg-warning/5"}`}>
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className={`w-3 h-3 rounded-full ${ergConnected ? "bg-[rgb(var(--success))] animate-pulse" : "bg-amber-400"}`} />
+              <div className={`w-3 h-3 rounded-full ${ergConnected ? "bg-[rgb(var(--success))] animate-pulse" : "bg-warning"}`} />
               <div>
-                <p className={`font-semibold text-sm ${ergConnected ? "text-green-600 dark:text-[rgb(var(--success))]" : "text-amber-600 dark:text-amber-400"}`}>
+                <p className={`font-semibold text-sm ${ergConnected ? "text-success" : "text-warning"}`}>
                   {ergConnected ? "Erg Connected — Ready to Race" : "Erg Not Connected"}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -968,7 +969,7 @@ export default function RaceSection() {
               <Flag className="h-4 w-4 mr-2" /> Create Room
             </Button>
             {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+              <p className="text-xs text-warning flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> Connect your erg first
               </p>
             )}
@@ -979,7 +980,7 @@ export default function RaceSection() {
         <Card className="border-border shadow-card hover:shadow-md transition-shadow">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-500" /> Join a Race
+              <Users className="h-5 w-5 text-primary" /> Join a Race
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -993,14 +994,14 @@ export default function RaceSection() {
               maxLength={6}
             />
             <Button
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-primary hover:bg-primary/90"
               disabled={joinCode.length < 4 || !ergConnected}
               onClick={() => joinRoom(joinCode)}
             >
               <ChevronRightIcon /> Join Room
             </Button>
             {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+              <p className="text-xs text-warning flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> Connect your erg first
               </p>
             )}

@@ -29,6 +29,41 @@ export const colors = {
   dangerSubtle: "rgba(239,68,68,0.12)",
 } as const;
 
+/** Translucent variant of a token hex (for tints, series 2+, grid lines). */
+export function withAlpha(hex: string, alpha: number): string {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/**
+ * Chart colors (recharts / canvas). Only the token set plus opacity: no extra
+ * hues. Series order: accent first, then status colors, then translucent
+ * accent / text steps for charts with many series.
+ */
+export const chart = {
+  grid: colors.border,
+  axis: colors.textTertiary,
+  axisLine: colors.borderStrong,
+  tooltipBg: colors.surface3,
+  tooltipBorder: colors.borderStrong,
+  primary: colors.accent,
+  secondary: colors.textSecondary,
+  // Opaque 6-digit hexes only, so callers can append a hex alpha suffix.
+  series: [
+    colors.accent,
+    colors.success,
+    colors.warning,
+    colors.danger,
+    colors.textPrimary,
+    colors.textSecondary,
+    colors.accentHover,
+    colors.textTertiary,
+  ],
+} as const;
+
 export const spacing = {
   1: "4px",
   2: "8px",

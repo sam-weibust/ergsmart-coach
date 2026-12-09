@@ -47,7 +47,7 @@ type SubView =
  * Sub-views render inline with a back button.
  */
 export default function SettingsTab(props: AthleteTabProps) {
-  const { userId, profile, teamColor, onRefresh } = props;
+  const { userId, profile, onRefresh } = props;
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -295,7 +295,7 @@ export default function SettingsTab(props: AthleteTabProps) {
         <h2 className="label-caption px-1">Role</h2>
         <div className="rounded-lg bg-surface-2 p-4">
           <p className="mb-3 text-sm text-muted-foreground">Switch between athlete, coxswain, and coach.</p>
-          <ChangeRoleSection profile={profile} accentColor={teamColor} />
+          <ChangeRoleSection profile={profile} />
         </div>
       </section>
 

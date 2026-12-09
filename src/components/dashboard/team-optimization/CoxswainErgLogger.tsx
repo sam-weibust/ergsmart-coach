@@ -190,7 +190,7 @@ const CoxswainErgLogger = ({ assignment, teamId, teamMembers, profile, boats, on
                     Piece {p.piece_number} — {p.piece_type}
                     {p.distance && ` · ${p.distance}m`}
                     {p.target_split_seconds && (
-                      <span className="text-blue-400 ml-2">Target: {formatSplit(p.target_split_seconds)}/500m</span>
+                      <span className="text-foreground ml-2">Target: {formatSplit(p.target_split_seconds)}/500m</span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">

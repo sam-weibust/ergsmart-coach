@@ -48,8 +48,8 @@ interface RecruitEmailSectionProps {
 }
 
 const confidenceConfig = {
-  verified: { label: "Verified", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", icon: Shield },
-  likely: { label: "Likely", color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30", icon: Shield },
+  verified: { label: "Verified", color: "bg-success/15 text-success border-success/30", icon: Shield },
+  likely: { label: "Likely", color: "bg-warning/15 text-warning border-warning/30", icon: Shield },
   "pattern-based": { label: "Pattern", color: "bg-muted text-muted-foreground border-border", icon: Shield },
 };
 
@@ -208,9 +208,9 @@ const RecruitEmailSection = ({
                   </div>
                 );
               })}
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-                <p className="text-[10px] text-amber-700 dark:text-amber-400">
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-warning/10 border border-warning/20">
+                <AlertTriangle className="h-3.5 w-3.5 text-warning mt-0.5 shrink-0" />
+                <p className="text-[10px] text-warning">
                   Coach emails are AI-generated based on known university patterns. Always verify before sending by checking the school's athletics website.
                 </p>
               </div>

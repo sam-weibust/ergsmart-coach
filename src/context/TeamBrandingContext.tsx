@@ -2,8 +2,12 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
+import { colors } from "@/lib/design-system";
 
-const DEFAULT_COLOR = "#1A1A2E";
+// Fallback when a team has no stored color. The team color is a stored, user-chosen
+// value: it may be shown as a swatch or a thin brand stripe, never as text,
+// icon, or UI-chrome color (see src/components/BottomNav.tsx).
+const DEFAULT_COLOR = colors.accent;
 
 export interface TeamBranding {
   teamId: string | null;
@@ -31,7 +35,7 @@ function hexToRgb(hex: string): string {
   const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return r
     ? `${parseInt(r[1], 16)}, ${parseInt(r[2], 16)}, ${parseInt(r[3], 16)}`
-    : "10, 22, 40";
+    : "34, 114, 255";
 }
 
 function applyToDom(color: string) {

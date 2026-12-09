@@ -16,10 +16,10 @@ import { getSessionUser } from '@/lib/getUser';
 
 const getNotificationIcon = (type: string) => {
   switch (type) {
-    case "friend_request": return <UserPlus className="h-4 w-4 text-blue-500" />;
-    case "message": return <MessageSquare className="h-4 w-4 text-green-500" />;
-    case "workout_reminder": return <Dumbbell className="h-4 w-4 text-orange-500" />;
-    case "plan_shared": return <Share2 className="h-4 w-4 text-purple-500" />;
+    case "friend_request": return <UserPlus className="h-4 w-4 text-primary" />;
+    case "message": return <MessageSquare className="h-4 w-4 text-success" />;
+    case "workout_reminder": return <Dumbbell className="h-4 w-4 text-warning" />;
+    case "plan_shared": return <Share2 className="h-4 w-4 text-primary" />;
     default: return <Bell className="h-4 w-4" />;
   }
 };
@@ -140,7 +140,7 @@ export const NotificationBell = () => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative text-white/80 hover:text-white hover:bg-white/10">
+        <Button variant="ghost" size="icon" className="relative text-foreground hover:text-foreground hover:bg-foreground/10">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge 

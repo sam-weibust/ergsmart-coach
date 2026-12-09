@@ -202,8 +202,8 @@ const AthleteTeamTab = ({
               <div className={cn(
                 "flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium",
                 myStatus === "present"
-                  ? "bg-green-500/10 text-green-700 border-green-500/30"
-                  : "bg-red-500/10 text-red-700 border-red-500/30"
+                  ? "bg-success/10 text-success border-success/30"
+                  : "bg-destructive/10 text-foreground border-destructive/30"
               )}>
                 {myStatus === "present"
                   ? <><CheckCircle2 className="h-4 w-4 shrink-0" />You're confirmed for practice</>
@@ -222,7 +222,7 @@ const AthleteTeamTab = ({
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <Button
-                className="h-16 text-sm bg-green-600 hover:bg-green-700 text-white gap-2 font-semibold"
+                className="h-16 text-sm bg-success hover:bg-success/90 text-background gap-2 font-semibold"
                 onClick={() => checkIn.mutate("present")}
                 disabled={checkIn.isPending}
               >
@@ -233,7 +233,7 @@ const AthleteTeamTab = ({
                 I'll Be There
               </Button>
               <Button
-                className="h-16 text-sm bg-red-600 hover:bg-red-700 text-white gap-2 font-semibold"
+                className="h-16 text-sm bg-destructive hover:bg-destructive/90 text-background gap-2 font-semibold"
                 onClick={() => checkIn.mutate("absent")}
                 disabled={checkIn.isPending}
               >
@@ -314,7 +314,7 @@ const AthleteTeamTab = ({
                             {seat.name || "—"}
                           </span>
                           {isMe && (
-                            <Badge className="bg-white/20 text-primary-foreground border-white/30 text-[10px] px-1.5 py-0 shrink-0">
+                            <Badge className="bg-foreground/20 text-primary-foreground border-border-strong text-[10px] px-1.5 py-0 shrink-0">
                               YOU
                             </Badge>
                           )}
@@ -357,8 +357,8 @@ const AthleteTeamTab = ({
                   <div key={m.id} className={cn("flex items-center gap-2 py-1.5 text-sm", isMe && "font-medium")}>
                     <span className={cn(
                       "h-2.5 w-2.5 rounded-full shrink-0",
-                      status === "present" ? "bg-green-500" :
-                      status === "absent" ? "bg-red-500" :
+                      status === "present" ? "bg-success" :
+                      status === "absent" ? "bg-destructive" :
                       "bg-muted-foreground/30"
                     )} />
                     <span className="text-foreground flex-1 truncate">

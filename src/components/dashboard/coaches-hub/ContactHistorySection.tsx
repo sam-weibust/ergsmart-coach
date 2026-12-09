@@ -9,8 +9,8 @@ interface Props {
 
 const STATUS_COLORS: Record<string, string> = {
   sent: "bg-muted text-muted-foreground",
-  replied: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  no_response: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+  replied: "bg-success/10 text-success",
+  no_response: "bg-destructive/10 text-foreground",
 };
 
 export function ContactHistorySection({ coachId }: Props) {

@@ -217,7 +217,7 @@ export default function RecentRegattas({ profile }: { profile: any }) {
                         </span>
                       )}
                       {races === 0 && entries === 0 && (
-                        <span className="text-muted-foreground/60 italic text-xs">Results not yet imported</span>
+                        <span className="text-subtle italic text-xs">Results not yet imported</span>
                       )}
                     </div>
                     {races === 0 && entries === 0 && (

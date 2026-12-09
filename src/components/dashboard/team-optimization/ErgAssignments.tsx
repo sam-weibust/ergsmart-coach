@@ -22,10 +22,10 @@ interface Props {
 }
 
 const RESULT_STATUS_CLASS: Record<string, string> = {
-  completed: "bg-green-500/20 text-green-400 border-green-500/30",
-  pending:   "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  overdue:   "bg-red-500/20 text-red-400 border-red-500/30",
-  excused:   "bg-gray-500/20 text-gray-400 border-gray-500/30",
+  completed: "bg-success/20 text-success border-success/30",
+  pending:   "bg-warning/20 text-warning border-warning/30",
+  overdue:   "bg-destructive/20 text-foreground border-destructive/30",
+  excused:   "bg-subtle/20 text-muted-foreground border-border-strong",
 };
 
 const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialAssignment }: Props) => {
@@ -177,7 +177,7 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
       {!isLoading && visibleAssignments.length === 0 && (
         <Card>
           <CardContent className="py-10 text-center space-y-2">
-            <Dumbbell className="h-8 w-8 mx-auto text-muted-foreground/30" />
+            <Dumbbell className="h-8 w-8 mx-auto text-subtle" />
             <p className="text-sm text-muted-foreground">
               {isCoach ? "No erg workouts created yet." : "No erg workouts assigned to you yet."}
             </p>
@@ -214,7 +214,7 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
                     <div className="flex items-center gap-2 flex-wrap mb-1.5">
                       <span className="font-semibold text-sm">{a.title}</span>
                       {isUpcoming && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-blue-500/10 text-blue-400 border-blue-500/20">
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
                           Upcoming
                         </Badge>
                       )}
@@ -230,7 +230,7 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
                         <span>{piecesArr.length} piece{piecesArr.length !== 1 ? "s" : ""}</span>
                       )}
                       {firstTarget && (
-                        <span className="text-blue-400 font-medium">
+                        <span className="text-foreground font-medium">
                           {firstTarget.target_split_type === "relative_2k"
                             ? (() => {
                                 const off = firstTarget.target_split_offset_seconds ?? 0;
@@ -241,7 +241,7 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
                       )}
                     </div>
                     {a.deadline && (
-                      <p className="text-xs text-yellow-400 mt-0.5">
+                      <p className="text-xs text-warning mt-0.5">
                         Due {new Date(a.deadline).toLocaleDateString()}
                       </p>
                     )}

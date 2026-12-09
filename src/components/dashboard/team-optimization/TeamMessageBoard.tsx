@@ -20,7 +20,7 @@ interface Props {
 
 const CATEGORY_COLORS: Record<string, string> = {
   announcement: "bg-primary text-primary-foreground",
-  lineup: "bg-blue-100 text-blue-800",
+  lineup: "bg-primary/10 text-foreground",
   general: "bg-muted text-muted-foreground",
 };
 

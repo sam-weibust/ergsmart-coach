@@ -69,7 +69,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
               onClick={() => toggleGradYear(y)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                 filters.gradYears.includes(y)
-                  ? "bg-primary text-white border-primary"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "border-border text-muted-foreground hover:border-primary/50"
               }`}
             >

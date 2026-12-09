@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { format, subDays, subMonths, parseISO, startOfWeek } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { colors } from "@/lib/design-system";
 
 interface PerformanceSectionProps {
   profile: any;
@@ -261,9 +262,9 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
     if (trend === null || Math.abs(trend) < 0.5) return <Minus className="h-4 w-4 text-muted-foreground" />;
     const positive = inverse ? trend < 0 : trend > 0;
     return positive ? (
-      <TrendingUp className="h-4 w-4 text-green-500" />
+      <TrendingUp className="h-4 w-4 text-success" />
     ) : (
-      <TrendingDown className="h-4 w-4 text-red-500" />
+      <TrendingDown className="h-4 w-4 text-destructive" />
     );
   };
 
@@ -403,7 +404,7 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-yellow-500" />
+              <Trophy className="h-5 w-5 text-warning" />
               Personal Records
             </CardTitle>
           </CardHeader>
@@ -415,8 +416,8 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
                   className="p-4 rounded-lg border bg-warning/10 border-warning/20"
                 >
                   <div className="flex justify-between items-start mb-2">
-                    <Badge variant="secondary" className="bg-yellow-500/20 text-yellow-600">{type}</Badge>
-                    <Trophy className="h-4 w-4 text-yellow-500" />
+                    <Badge variant="secondary" className="bg-warning/20 text-warning">{type}</Badge>
+                    <Trophy className="h-4 w-4 text-warning" />
                   </div>
                   <p className="text-2xl font-bold">{formatSplitSeconds(Number(score.avg_split_seconds))}</p>
                   <p className="text-xs text-muted-foreground">
@@ -445,7 +446,7 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
               <div className="flex items-center gap-1 text-sm">
                 <TrendBadge trend={wattsTrend} />
                 {wattsTrend !== null && (
-                  <span className={wattsTrend > 0 ? "text-green-500" : "text-red-500"}>
+                  <span className={wattsTrend > 0 ? "text-success" : "text-foreground"}>
                     {Math.abs(wattsTrend).toFixed(1)}%
                   </span>
                 )}
@@ -508,7 +509,7 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
               <div className="flex items-center gap-1 text-sm">
                 <TrendBadge trend={splitTrend} inverse />
                 {splitTrend !== null && (
-                  <span className={splitTrend < 0 ? "text-green-500" : "text-red-500"}>
+                  <span className={splitTrend < 0 ? "text-success" : "text-foreground"}>
                     {Math.abs(splitTrend).toFixed(1)}%
                   </span>
                 )}
@@ -649,7 +650,7 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
               <div className="flex items-center gap-1 text-sm">
                 <TrendBadge trend={loadTrend} />
                 {loadTrend !== null && (
-                  <span className={loadTrend > 0 ? "text-green-500" : "text-red-500"}>
+                  <span className={loadTrend > 0 ? "text-success" : "text-foreground"}>
                     {Math.abs(loadTrend).toFixed(1)}%
                   </span>
                 )}
@@ -676,15 +677,15 @@ const PerformanceSection = ({ profile }: PerformanceSectionProps) => {
                       return (
                         <div className="bg-popover border rounded-lg p-3 shadow-lg">
                           <p className="font-medium text-sm">{d.label}</p>
-                          <p className="text-blue-400 text-sm">Erg: {d.erg.toFixed(1)}km</p>
-                          <p className="text-green-400 text-sm">On-water: {d.ow.toFixed(1)}km</p>
+                          <p className="text-foreground text-sm">Erg: {d.erg.toFixed(1)}km</p>
+                          <p className="text-success text-sm">On-water: {d.ow.toFixed(1)}km</p>
                           <p className="text-primary text-sm">Total: {(d.erg + d.ow).toFixed(1)}km</p>
                         </div>
                       );
                     }}
                   />
-                  <Bar dataKey="erg" fill="rgb(var(--primary))" radius={[0, 0, 0, 0]} name="Erg" stackId="a" />
-                  <Bar dataKey="ow" fill="hsl(142, 71%, 45%)" radius={[4, 4, 0, 0]} name="On-water" stackId="a" />
+                  <Bar dataKey="erg" fill={colors.accent} radius={[0, 0, 0, 0]} name="Erg" stackId="a" />
+                  <Bar dataKey="ow" fill={colors.success} radius={[4, 4, 0, 0]} name="On-water" stackId="a" />
                 </BarChart>
               </ResponsiveContainer>
             )}

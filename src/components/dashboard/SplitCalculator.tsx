@@ -165,9 +165,9 @@ export const SplitCalculator = () => {
                         {s.deviation === 0 ? (
                           <Badge variant="secondary" className="text-xs">Even</Badge>
                         ) : s.deviation < 0 ? (
-                          <Badge className="bg-green-500/10 text-green-600 border-green-500/20 text-xs">{s.deviation}%</Badge>
+                          <Badge className="bg-success/10 text-success border-success/20 text-xs">{s.deviation}%</Badge>
                         ) : (
-                          <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-xs">+{s.deviation}%</Badge>
+                          <Badge className="bg-warning/10 text-warning border-warning/20 text-xs">+{s.deviation}%</Badge>
                         )}
                       </TableCell>
                     </TableRow>

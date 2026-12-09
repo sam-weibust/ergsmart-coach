@@ -49,10 +49,10 @@ function parseDurationMins(text: string): string {
 
 const getZoneColor = (zone: string) => {
   switch (zone?.toUpperCase()) {
-    case "UT2": return "bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30";
-    case "UT1": return "bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-500/30";
-    case "TR": return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 border-yellow-500/30";
-    case "AT": return "bg-red-500/20 text-red-700 dark:text-red-400 border-red-500/30";
+    case "UT2": return "bg-success/20 text-success border-success/30";
+    case "UT1": return "bg-primary/20 text-foreground border-primary/30";
+    case "TR": return "bg-warning/20 text-warning border-warning/30";
+    case "AT": return "bg-destructive/20 text-foreground border-destructive/30";
     default: return "bg-muted text-muted-foreground";
   }
 };
@@ -183,9 +183,9 @@ const TodaysWorkouts = ({ profile }: TodaysWorkoutsProps) => {
   // Bug fix #8: Show parse error card
   if (planParseError) {
     return (
-      <Card className="border-yellow-500/30 bg-yellow-500/5">
+      <Card className="border-warning/30 bg-warning/5">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-yellow-600">
+          <CardTitle className="flex items-center gap-2 text-warning">
             <AlertTriangle className="h-5 w-5" />
             Plan Reading Issue
           </CardTitle>
@@ -410,7 +410,7 @@ const TodaysWorkouts = ({ profile }: TodaysWorkoutsProps) => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Flower2 className="h-5 w-5 text-purple-500" />
+              <Flower2 className="h-5 w-5 text-primary" />
               Yoga / Recovery Session
             </CardTitle>
           </CardHeader>
@@ -430,7 +430,7 @@ const TodaysWorkouts = ({ profile }: TodaysWorkoutsProps) => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Activity className="h-5 w-5 text-blue-500" />
+              <Activity className="h-5 w-5 text-primary" />
               Today's Workout
             </CardTitle>
           </CardHeader>
@@ -446,7 +446,7 @@ const TodaysWorkouts = ({ profile }: TodaysWorkoutsProps) => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Activity className="h-5 w-5 text-blue-500" />
+                <Activity className="h-5 w-5 text-primary" />
                 Erg Workout
                 {ergWorkout.zone && (
                   <Badge variant="outline" className={getZoneColor(ergWorkout.zone)}>
@@ -548,7 +548,7 @@ const TodaysWorkouts = ({ profile }: TodaysWorkoutsProps) => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Dumbbell className="h-5 w-5 text-orange-500" />
+                <Dumbbell className="h-5 w-5 text-warning" />
                 Strength Workout
                 {strengthWorkout.focus && (
                   <Badge variant="outline">{strengthWorkout.focus}</Badge>

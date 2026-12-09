@@ -66,7 +66,7 @@ function CheckoutButton({
       disabled={loading}
       className={
         className ??
-        "flex w-full items-center justify-center gap-2 text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mb-5 disabled:opacity-60"
+        "flex w-full items-center justify-center gap-2 text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary-hover transition-colors mb-5 disabled:opacity-60"
       }
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -314,8 +314,8 @@ const FAQ_ITEMS = [
 // ── Cell renderer ─────────────────────────────────────────────────────────────
 
 function Cell({ value }: { value: boolean | string }) {
-  if (value === true) return <Check className="h-4 w-4 text-green-500 mx-auto" />;
-  if (value === false) return <X className="h-4 w-4 text-muted-foreground/40 mx-auto" />;
+  if (value === true) return <Check className="h-4 w-4 text-success mx-auto" />;
+  if (value === false) return <X className="h-4 w-4 text-subtle mx-auto" />;
   return <span className="text-xs text-muted-foreground text-center block">{value}</span>;
 }
 
@@ -327,7 +327,7 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
   return (
     <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
       {plan.badge && (
-        <span className={`absolute -top-3 left-6 text-xs font-semibold text-white px-3 py-1 rounded-full ${plan.badgeColor}`}>
+        <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${plan.badgeColor}`}>
           {plan.badge}
         </span>
       )}
@@ -345,12 +345,12 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
         ) : (
           <>
             <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl line-through text-muted-foreground/60 font-semibold">
+              <span className="text-2xl line-through text-subtle font-semibold">
                 ${plan.price}/mo
               </span>
             </div>
             <div className="flex items-baseline gap-1 flex-wrap">
-              <span className="text-3xl font-black text-green-600">${plan.betaPrice.toFixed(2).replace(/\.00$/, "")}</span>
+              <span className="text-3xl font-black text-success">${plan.betaPrice.toFixed(2).replace(/\.00$/, "")}</span>
               <span className="text-muted-foreground text-sm">/mo</span>
               <span className="text-xs text-muted-foreground">for beta users</span>
             </div>
@@ -359,15 +359,15 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
       </div>
 
       {hasBeta && (
-        <div className="mb-4 flex items-center gap-1.5 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
-          <span className="text-green-600 text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+        <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
+          <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
         </div>
       )}
 
       {plan.ctaHref ? (
         <Link
           to={plan.ctaHref}
-          className="block text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mb-5"
+          className="block text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary-hover transition-colors mb-5"
         >
           {plan.cta}
         </Link>
@@ -378,7 +378,7 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
       <ul className="space-y-2 flex-1">
         {plan.features.map((f) => (
           <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span>{f}</span>
           </li>
         ))}
@@ -406,7 +406,7 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
 
   return (
     <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
-      <span className={`absolute -top-3 left-6 text-xs font-semibold text-white px-3 py-1 rounded-full ${badgeColor}`}>
+      <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${badgeColor}`}>
         {badge}
       </span>
 
@@ -417,12 +417,12 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
 
       <div className="mb-1">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-2xl line-through text-muted-foreground/60 font-semibold">
+          <span className="text-2xl line-through text-subtle font-semibold">
             ${pricing.price}/mo
           </span>
         </div>
         <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-black text-green-600">${pricing.betaPrice}</span>
+          <span className="text-3xl font-black text-success">${pricing.betaPrice}</span>
           <span className="text-muted-foreground text-sm">/mo</span>
           <span className="text-xs text-muted-foreground">for beta users</span>
         </div>
@@ -433,8 +433,8 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
         )}
       </div>
 
-      <div className="mb-4 mt-3 flex items-center gap-1.5 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
-        <span className="text-green-600 text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+      <div className="mb-4 mt-3 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
+        <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
       </div>
 
       <CheckoutButton planId={planId} teamSize={teamSize} label={`Subscribe to ${name}`} />
@@ -442,7 +442,7 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
       <ul className="space-y-2 flex-1">
         {features.map((f) => (
           <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span>{f}</span>
           </li>
         ))}
@@ -456,7 +456,7 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
 function OrgPlanCard() {
   return (
     <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow max-w-xl mx-auto">
-      <span className={`absolute -top-3 left-6 text-xs font-semibold text-white px-3 py-1 rounded-full ${ORG_PLAN.badgeColor}`}>
+      <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${ORG_PLAN.badgeColor}`}>
         {ORG_PLAN.badge}
       </span>
 
@@ -467,19 +467,19 @@ function OrgPlanCard() {
 
       <div className="mb-4">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-2xl line-through text-muted-foreground/60 font-semibold">
+          <span className="text-2xl line-through text-subtle font-semibold">
             ${ORG_PLAN.price}/mo
           </span>
         </div>
         <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-black text-green-600">${ORG_PLAN.betaPrice}</span>
+          <span className="text-3xl font-black text-success">${ORG_PLAN.betaPrice}</span>
           <span className="text-muted-foreground text-sm">/mo</span>
           <span className="text-xs text-muted-foreground">for beta users</span>
         </div>
       </div>
 
-      <div className="mb-4 flex items-center gap-1.5 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2">
-        <span className="text-green-600 text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+      <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
+        <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
       </div>
 
       <CheckoutButton planId="org" label="Subscribe to Organization" />
@@ -487,7 +487,7 @@ function OrgPlanCard() {
       <ul className="space-y-2 flex-1">
         {ORG_PLAN.features.map((f) => (
           <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
             <span>{f}</span>
           </li>
         ))}
@@ -538,7 +538,7 @@ export default function PricingPage() {
           </Link>
           <div className="flex items-center gap-3">
             <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link to="/auth/signup" className="text-sm font-semibold bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+            <Link to="/auth/signup" className="text-sm font-semibold bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors">
               Get started free
             </Link>
           </div>
@@ -546,7 +546,7 @@ export default function PricingPage() {
       </nav>
 
       {/* Beta banner */}
-      <div className="bg-primary text-primary-foreground text-center py-3 px-4">
+      <div className="bg-primary/10 border-b border-primary/30 text-foreground text-center py-3 px-4">
         <p className="text-sm font-medium">
           🎉 <strong>All features are free during beta.</strong> Paid plans launch Fall 2026 — sign up now to lock in <strong>20% off all plans for life.</strong>
         </p>
@@ -557,8 +557,8 @@ export default function PricingPage() {
         {/* Hero */}
         <div className="text-center space-y-4">
           <div className="flex justify-center">
-            <span className="inline-flex items-center gap-1.5 bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400 text-xs font-semibold px-3 py-1 rounded-full border border-green-200 dark:border-green-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+            <span className="inline-flex items-center gap-1.5 bg-success/10 text-success text-xs font-semibold px-3 py-1 rounded-full border border-success/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
               Nonprofits — contact us for free access
             </span>
           </div>
@@ -568,10 +568,10 @@ export default function PricingPage() {
           </p>
           {/* SafeSport Badge */}
           <div className="flex justify-center mt-4">
-            <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-full px-4 py-2 text-sm">
-              <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-              <span className="font-semibold text-blue-700 dark:text-blue-300">SafeSport Compliant Messaging</span>
-              <Check className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 text-sm">
+              <Shield className="h-4 w-4 text-primary" />
+              <span className="font-semibold text-foreground">SafeSport Compliant Messaging</span>
+              <Check className="h-4 w-4 text-primary" />
             </div>
           </div>
 
@@ -590,7 +590,7 @@ export default function PricingPage() {
             </button>
             <button
               onClick={() => { setPlanType("team"); setShowOrg(true); }}
-              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 ${showOrg ? "bg-amber-600 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 ${showOrg ? "bg-warning text-background shadow" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Building2 className="h-4 w-4" />
               Organization
@@ -605,14 +605,14 @@ export default function PricingPage() {
           </div>
         ) : showOrg ? (
           <>
-            <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm text-amber-800 dark:text-amber-300 text-center">
+            <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 text-sm text-warning text-center">
               <strong>Organization Plan</strong> — manage up to 5 teams and 500 athletes under one roof. Includes SafeSport compliant messaging, equipment inventory, dues collection, and board reporting. Additional teams $100/month each.
             </div>
             <OrgPlanCard />
           </>
         ) : (
           <>
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 text-sm text-blue-800 dark:text-blue-300 text-center">
+            <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 text-sm text-foreground text-center">
               <strong>Athletes don't need a paid plan.</strong> Free users get full team participation. Team plans cover the coach — athletes automatically inherit individual benefits based on your plan tier.
             </div>
 
@@ -627,7 +627,7 @@ export default function PricingPage() {
                 planId="team_pro"
                 name="Team Pro"
                 badge="For Developing Programs"
-                badgeColor="bg-blue-500"
+                badgeColor="bg-primary"
                 pricing={TEAM_PRO_PRICING[teamSize]}
                 teamSize={teamSize}
                 features={TEAM_PRO_FEATURES}
@@ -637,7 +637,7 @@ export default function PricingPage() {
                 planId="elite_team"
                 name="Elite Team"
                 badge="Most Popular"
-                badgeColor="bg-purple-500"
+                badgeColor="bg-primary"
                 pricing={ELITE_TEAM_PRICING[teamSize]}
                 teamSize={teamSize}
                 features={ELITE_TEAM_FEATURES}
@@ -646,10 +646,10 @@ export default function PricingPage() {
             </div>
 
             {/* CrewLAB comparison callout */}
-            <div className="bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 rounded-lg p-6">
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                <span className="font-bold text-slate-900 dark:text-white">CrewLAB charges $167/month</span> for communication tools only.{" "}
-                <span className="font-bold text-slate-900 dark:text-white">CrewSync at ${TEAM_PRO_PRICING[teamSize].price}/month</span> includes everything CrewLAB does{" "}
+            <div className="bg-surface-2 border border-border rounded-lg p-6">
+              <p className="text-sm text-foreground leading-relaxed">
+                <span className="font-bold text-foreground">CrewLAB charges $167/month</span> for communication tools only.{" "}
+                <span className="font-bold text-foreground">CrewSync at ${TEAM_PRO_PRICING[teamSize].price}/month</span> includes everything CrewLAB does{" "}
                 <span className="italic">plus</span> Concept2 sync, erg piece assignments, AI lineup optimizer, on-water tracking, recruiting tools, and more.
               </p>
             </div>
@@ -667,8 +667,8 @@ export default function PricingPage() {
         )}
 
         {/* Beta discount note */}
-        <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-5 text-center">
-          <p className="text-green-800 dark:text-green-300 font-semibold text-sm">
+        <div className="bg-success/10 border border-success/30 rounded-lg p-5 text-center">
+          <p className="text-success font-semibold text-sm">
             🎉 Beta users lock in 20% off all plans for life — applied automatically when billing launches. No coupon needed.
           </p>
         </div>
@@ -678,9 +678,9 @@ export default function PricingPage() {
           <h2 className="text-3xl font-black text-center text-foreground">Why sign up now?</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI team plans, recruiting tools, team management — completely free while we're in beta.", color: "text-blue-500" },
-              { icon: Shield, title: "Lock in 20% off, forever", desc: "Beta users are flagged in our system. When billing launches you automatically receive 20% off your chosen plan for life.", color: "text-green-500" },
-              { icon: Sparkles, title: "Help shape the product", desc: "Your feedback directly influences what gets built. Beta users get early access to new features before anyone else.", color: "text-purple-500" },
+              { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI team plans, recruiting tools, team management — completely free while we're in beta.", color: "text-foreground" },
+              { icon: Shield, title: "Lock in 20% off, forever", desc: "Beta users are flagged in our system. When billing launches you automatically receive 20% off your chosen plan for life.", color: "text-success" },
+              { icon: Sparkles, title: "Help shape the product", desc: "Your feedback directly influences what gets built. Beta users get early access to new features before anyone else.", color: "text-foreground" },
             ].map(({ icon: Icon, title, desc, color }) => (
               <div key={title} className="bg-card border border-border rounded-lg p-6 space-y-3">
                 <Icon className={`h-8 w-8 ${color}`} />
@@ -697,12 +697,12 @@ export default function PricingPage() {
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-sm min-w-[600px]">
               <thead>
-                <tr className="bg-primary text-primary-foreground">
+                <tr className="bg-surface-2 text-foreground border-b border-border-strong">
                   <th className="text-left py-4 px-4 font-semibold w-52">Feature</th>
                   <th className="text-center py-4 px-3 font-semibold">Free</th>
                   <th className="text-center py-4 px-3 font-semibold">Pro</th>
                   <th className="text-center py-4 px-3 font-semibold">Elite</th>
-                  <th className="text-center py-4 px-3 font-semibold border-l border-white/20">Team Pro</th>
+                  <th className="text-center py-4 px-3 font-semibold border-l border-border-strong">Team Pro</th>
                   <th className="text-center py-4 px-3 font-semibold">Elite Team</th>
                 </tr>
               </thead>
@@ -732,24 +732,24 @@ export default function PricingPage() {
         </div>
 
         {/* Nonprofit callout */}
-        <div className="bg-primary rounded-lg p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center gap-6">
+        <div className="bg-surface-1 border border-border-strong rounded-lg p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center gap-6">
           <div className="flex-1 space-y-3">
             <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-white/70 shrink-0" />
-              <h2 className="text-xl font-bold text-white">Nonprofits</h2>
+              <Users className="h-5 w-5 text-muted-foreground shrink-0" />
+              <h2 className="text-xl font-bold text-foreground">Nonprofits</h2>
             </div>
-            <p className="text-white/75 text-sm leading-relaxed max-w-2xl">
+            <p className="text-foreground text-sm leading-relaxed max-w-2xl">
               Verified 501(c)(3) nonprofit rowing organizations get full Elite Team access at no cost. Contact us to apply.
             </p>
           </div>
           <div className="shrink-0 flex flex-col items-start md:items-end gap-2">
             <a
               href="mailto:sam.weibust@gmail.com?subject=CrewSync%20Nonprofit%20Application&body=Organization%20name%3A%20%0AEIN%3A%20%0ABrief%20description%20of%20your%20program%3A%20"
-              className="inline-block bg-background text-foreground font-bold px-6 py-3 rounded-lg text-sm hover:bg-background/90 transition-colors whitespace-nowrap"
+              className="inline-block bg-primary text-primary-foreground font-bold px-6 py-3 rounded-lg text-sm hover:bg-primary-hover transition-colors whitespace-nowrap"
             >
               Contact Us
             </a>
-            <p className="text-white/50 text-xs max-w-xs text-left md:text-right leading-relaxed">
+            <p className="text-subtle text-xs max-w-xs text-left md:text-right leading-relaxed">
               Schools and school athletic programs are not eligible. Community rowing clubs, adaptive rowing programs, and registered nonprofit organizations qualify.
             </p>
           </div>
@@ -779,26 +779,26 @@ export default function PricingPage() {
         </div>
 
         {/* CTA */}
-        <div className="bg-primary rounded-lg p-10 text-center space-y-5">
-          <h2 className="text-3xl font-black text-white">Start free. Lock in your discount.</h2>
-          <p className="text-white/70 text-lg max-w-xl mx-auto">
+        <div className="bg-surface-1 border border-border-strong rounded-lg p-10 text-center space-y-5">
+          <h2 className="text-3xl font-black text-foreground">Start free. Lock in your discount.</h2>
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Sign up today while everything is free and secure your 20% beta user discount — applied automatically when billing launches Fall 2026.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/auth/signup"
-              className="inline-block bg-background text-foreground font-bold px-8 py-3.5 rounded-lg text-sm hover:bg-background/90 transition-colors"
+              className="inline-block bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-lg text-sm hover:bg-primary-hover transition-colors"
             >
               Get started free →
             </Link>
             <Link
               to="/dashboard"
-              className="inline-block border border-white/30 text-white font-semibold px-8 py-3.5 rounded-lg text-sm hover:bg-white/10 transition-colors"
+              className="inline-block border border-border-strong text-foreground font-semibold px-8 py-3.5 rounded-lg text-sm hover:bg-foreground/10 transition-colors"
             >
               Go to dashboard
             </Link>
           </div>
-          <p className="text-white/40 text-xs">Free during beta — paid plans launch Fall 2026.</p>
+          <p className="text-subtle text-xs">Free during beta — paid plans launch Fall 2026.</p>
         </div>
 
       </div>

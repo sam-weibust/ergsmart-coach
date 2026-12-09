@@ -153,12 +153,12 @@ const PieceTracker = ({ sessionId, teamId, userId, readOnly = false }: Props) =>
                   {p.distance && <span>{p.distance}m</span>}
                   {p.time_seconds && <span className="font-mono">{formatTime(p.time_seconds)}</span>}
                   {p.average_split_seconds && (
-                    <span className={`font-mono font-semibold ${hitTarget === true ? "text-green-600" : hitTarget === false ? "text-red-600" : ""}`}>
+                    <span className={`font-mono font-semibold ${hitTarget === true ? "text-success" : hitTarget === false ? "text-foreground" : ""}`}>
                       {formatSplit(p.average_split_seconds)}/500m
                     </span>
                   )}
-                  {hitTarget === true && <TrendingDown className="h-3 w-3 text-green-600" />}
-                  {hitTarget === false && <TrendingUp className="h-3 w-3 text-red-600" />}
+                  {hitTarget === true && <TrendingDown className="h-3 w-3 text-success" />}
+                  {hitTarget === false && <TrendingUp className="h-3 w-3 text-destructive" />}
                   {p.target_split_seconds && (
                     <span className="flex items-center gap-0.5 text-muted-foreground">
                       <Target className="h-2.5 w-2.5" />{formatSplit(p.target_split_seconds)}

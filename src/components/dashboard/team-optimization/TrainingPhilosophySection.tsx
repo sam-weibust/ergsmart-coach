@@ -118,7 +118,7 @@ export default function TrainingPhilosophySection({ teamId, isCoach }: Props) {
           {isLoading ? (
             <p className="text-xs text-muted-foreground">Loading…</p>
           ) : philosophy ? (
-            <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+            <p className="text-xs text-success flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" />
               Custom methodology — last updated {new Date(philosophy.updated_at).toLocaleDateString()}
             </p>

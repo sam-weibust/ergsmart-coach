@@ -237,7 +237,7 @@ const PracticeDetail = ({ teamId, isCoach, profile, seasonId }: Props) => {
                       </div>
                     </div>
                   ) : selectedSession.coach_notes ? (
-                    <p className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded p-2">
+                    <p className="text-xs text-muted-foreground bg-warning/10 border border-warning/30 rounded p-2">
                       {selectedSession.coach_notes}
                     </p>
                   ) : isCoach ? (

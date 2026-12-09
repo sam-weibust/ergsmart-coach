@@ -13,20 +13,21 @@ import {
 } from "recharts";
 import { ArrowLeft, Brain, ChevronDown, ChevronUp, Send, Grid3x3 } from "lucide-react";
 import { formatSplit, displayName, getFatigueColor } from "./constants";
+import { chart, colors } from "@/lib/design-system";
 
 const STATUS_COLORS: Record<string, string> = {
-  completed: "bg-green-500/20 text-green-400 border-green-500/30",
-  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  overdue: "bg-red-500/20 text-red-400 border-red-500/30",
-  excused: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+  completed: "bg-success/20 text-success border-success/30",
+  pending: "bg-warning/20 text-warning border-warning/30",
+  overdue: "bg-destructive/20 text-foreground border-destructive/30",
+  excused: "bg-subtle/20 text-muted-foreground border-border-strong",
 };
 
 function splitColor(actual: number | null, target: number | null): string {
   if (!actual || !target) return "text-foreground";
   const diff = actual - target;
-  if (Math.abs(diff) <= 2) return "text-green-400";
-  if (Math.abs(diff) <= 5) return "text-yellow-400";
-  return "text-red-400";
+  if (Math.abs(diff) <= 2) return "text-success";
+  if (Math.abs(diff) <= 5) return "text-warning";
+  return "text-foreground";
 }
 
 interface Props {
@@ -251,7 +252,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
     return point;
   });
 
-  const COLORS = ["#60a5fa","#34d399","#f59e0b","#f87171","#a78bfa","#fb923c","#38bdf8","#4ade80"];
+  const COLORS = chart.series;
 
   return (
     <div className="space-y-4">
@@ -264,7 +265,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
           <h2 className="font-semibold text-base">{assignment.title}</h2>
           <p className="text-xs text-muted-foreground">
             {assignment.scheduled_date} · {completed.length}/{results.length} completed
-            {overdue.length > 0 && <span className="text-red-400 ml-2">{overdue.length} overdue</span>}
+            {overdue.length > 0 && <span className="text-foreground ml-2">{overdue.length} overdue</span>}
           </p>
         </div>
         <Badge variant="outline" className={STATUS_COLORS[assignment.status] || ""}>{assignment.status}</Badge>
@@ -322,15 +323,15 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                           {result.status === "excused" && attendance?.status === "absent" ? "Excused — Absent" : result.status}
                         </Badge>
                         {loggedBy && result.logged_by_role === "coxswain" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-blue-500/10 text-blue-400 border-blue-500/20">
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
                             Logged by {displayName(loggedBy)}
                           </Badge>
                         )}
                         {result.logged_by_role === "athlete" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-green-500/10 text-green-400 border-green-500/20">Self</Badge>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-success/10 text-success border-success/20">Self</Badge>
                         )}
                         {result.erg_score_id && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-purple-500/10 text-purple-400 border-purple-500/20">C2 Sync</Badge>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">C2 Sync</Badge>
                         )}
                       </div>
                     </div>
@@ -340,7 +341,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                       <div className="flex gap-1 shrink-0">
                         <span className={`h-2.5 w-2.5 rounded-full ${getFatigueColor(wellness.energy)}`} title={`Energy: ${wellness.energy}`} />
                         <span className={`h-2.5 w-2.5 rounded-full ${getFatigueColor(10 - (wellness.soreness || 5))}`} title={`Soreness: ${wellness.soreness}`} />
-                        <span className={`h-2.5 w-2.5 rounded-full ${wellness.sleep_hours >= 8 ? "bg-green-500/70" : wellness.sleep_hours >= 6 ? "bg-yellow-400/70" : "bg-red-500/70"}`} title={`Sleep: ${wellness.sleep_hours}h`} />
+                        <span className={`h-2.5 w-2.5 rounded-full ${wellness.sleep_hours >= 8 ? "bg-success/70" : wellness.sleep_hours >= 6 ? "bg-warning/70" : "bg-destructive/70"}`} title={`Sleep: ${wellness.sleep_hours}h`} />
                       </div>
                     )}
 
@@ -370,10 +371,10 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                                   <span className="text-muted-foreground">/ {formatSplit(targetSplit)}</span>
                                 )}
                                 {relativeLabel && (
-                                  <span className="text-blue-400">{relativeLabel}</span>
+                                  <span className="text-foreground">{relativeLabel}</span>
                                 )}
                                 {p.actual_stroke_rate && (
-                                  <span className={`ml-2 ${targetPiece?.target_stroke_rate ? (Math.abs(p.actual_stroke_rate - targetPiece.target_stroke_rate) <= 1 ? "text-green-400" : "text-yellow-400") : ""}`}>
+                                  <span className={`ml-2 ${targetPiece?.target_stroke_rate ? (Math.abs(p.actual_stroke_rate - targetPiece.target_stroke_rate) <= 1 ? "text-success" : "text-warning") : ""}`}>
                                     {p.actual_stroke_rate} spm
                                   </span>
                                 )}
@@ -436,7 +437,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                   className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
                     hiddenAthletes.has(m.user_id)
                       ? "border-border text-muted-foreground"
-                      : "border-transparent text-white"
+                      : "border-transparent text-foreground"
                   }`}
                   style={{ backgroundColor: hiddenAthletes.has(m.user_id) ? "transparent" : COLORS[i % COLORS.length] + "40", borderColor: COLORS[i % COLORS.length] }}
                 >
@@ -447,7 +448,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
 
             <ResponsiveContainer width="100%" height={240}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                 <XAxis dataKey="piece" label={{ value: "Piece", position: "insideBottom", offset: -2 }} tick={{ fontSize: 11 }} />
                 <YAxis
                   reversed
@@ -472,7 +473,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                 <Line
                   type="monotone"
                   dataKey="average"
-                  stroke="#ffffff"
+                  stroke={colors.textPrimary}
                   strokeWidth={2.5}
                   strokeDasharray="6 3"
                   dot={false}

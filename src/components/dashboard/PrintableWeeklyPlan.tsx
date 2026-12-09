@@ -28,18 +28,18 @@ interface PrintableWeeklyPlanProps {
 
 const getPhaseColor = (phase?: string): string => {
   const p = phase?.toLowerCase() || "";
-  if (p.includes("easy") || p.includes("base")) return "bg-green-100 text-green-800";
-  if (p.includes("med") || p.includes("build")) return "bg-blue-100 text-blue-800";
-  if (p.includes("hard") || p.includes("peak") || p.includes("race")) return "bg-red-100 text-red-800";
+  if (p.includes("easy") || p.includes("base")) return "bg-success/10 text-success";
+  if (p.includes("med") || p.includes("build")) return "bg-primary/10 text-foreground";
+  if (p.includes("hard") || p.includes("peak") || p.includes("race")) return "bg-destructive/10 text-foreground";
   return "bg-muted text-muted-foreground";
 };
 
 const getZoneCellColor = (zone?: string | null): string => {
   switch (zone?.toUpperCase()) {
-    case "UT2": return "bg-green-100 text-green-900";
-    case "UT1": return "bg-blue-100 text-blue-900";
-    case "TR": case "TR1": case "TR2": return "bg-yellow-100 text-yellow-900";
-    case "AT": return "bg-red-100 text-red-900";
+    case "UT2": return "bg-success/10 text-success";
+    case "UT1": return "bg-primary/10 text-foreground";
+    case "TR": case "TR1": case "TR2": return "bg-warning/10 text-warning";
+    case "AT": return "bg-destructive/10 text-foreground";
     default: return "";
   }
 };

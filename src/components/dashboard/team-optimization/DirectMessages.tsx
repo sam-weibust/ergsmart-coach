@@ -30,9 +30,9 @@ interface Thread {
 }
 
 const SafeSportBadge = () => (
-  <div className="flex items-center gap-1.5 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-1.5 text-xs">
-    <Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-    <span className="font-semibold text-blue-700 dark:text-blue-300">SafeSport Compliant</span>
+  <div className="flex items-center gap-1.5 bg-primary/10 border border-primary/30 rounded-lg px-3 py-1.5 text-xs">
+    <Shield className="h-3.5 w-3.5 text-primary shrink-0" />
+    <span className="font-semibold text-foreground">SafeSport Compliant</span>
   </div>
 );
 
@@ -336,7 +336,7 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium truncate">{selectedThread_?.label}</p>
             {isCoachThread && (
-              <p className="text-xs text-blue-600 dark:text-blue-400 flex items-center gap-1">
+              <p className="text-xs text-foreground flex items-center gap-1">
                 <Shield className="h-3 w-3" />
                 {isDMThread ? "Private between athletes" : "Visible to all coaches · SafeSport compliant"}
               </p>
@@ -349,13 +349,13 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
 
         {/* SafeSport notice for coach messages */}
         {isCoach && isCoachThread && safesportMode && (
-          <div className="mb-3 flex items-start gap-2 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
+          <div className="mb-3 flex items-start gap-2 bg-primary/10 border border-primary/30 rounded-lg px-3 py-2 text-xs text-foreground">
             <Shield className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>This message is visible to all coaches on your team in compliance with SafeSport guidelines.</span>
           </div>
         )}
         {isCoach && isCoachThread && !safesportMode && (
-          <div className="mb-3 flex items-start gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-700 rounded-lg px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+          <div className="mb-3 flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-lg px-3 py-2 text-xs text-warning">
             <Shield className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>SafeSport mode is off. This message is only visible to you and the recipient. Not recommended for programs with minor athletes.</span>
           </div>
@@ -536,7 +536,7 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="text-sm font-medium truncate">{thread.label}</p>
                         {thread.isGroup && <Badge variant="outline" className="text-[10px] px-1 h-4 shrink-0">Group</Badge>}
-                        {thread.key === "coach-thread" && <Badge variant="outline" className="text-[10px] px-1 h-4 shrink-0 text-blue-600 border-blue-300">SafeSport</Badge>}
+                        {thread.key === "coach-thread" && <Badge variant="outline" className="text-[10px] px-1 h-4 shrink-0 text-foreground border-primary/30">SafeSport</Badge>}
                       </div>
                       {thread.lastMessage && (
                         <span className="text-[10px] text-muted-foreground shrink-0">
@@ -557,12 +557,12 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
 
       {isCoach && safesportMode && (
         <p className="text-xs text-muted-foreground text-center pt-2 flex items-center justify-center gap-1">
-          <Shield className="h-3 w-3 text-blue-500" />
+          <Shield className="h-3 w-3 text-primary" />
           All coach-athlete messages are visible to every coach on this team per SafeSport guidelines.
         </p>
       )}
       {isCoach && !safesportMode && (
-        <p className="text-xs text-amber-600 dark:text-amber-400 text-center pt-2 flex items-center justify-center gap-1">
+        <p className="text-xs text-warning text-center pt-2 flex items-center justify-center gap-1">
           <Shield className="h-3 w-3" />
           SafeSport mode is off — coach-athlete messages are not shared with other coaches.
         </p>

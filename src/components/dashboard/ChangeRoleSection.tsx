@@ -54,10 +54,8 @@ const ROLE_LABEL: Record<string, string> = {
  */
 export default function ChangeRoleSection({
   profile,
-  accentColor = "rgb(var(--primary))",
 }: {
   profile: any;
-  accentColor?: string;
 }) {
   const { toast } = useToast();
   const currentRole = resolveRole(profile);
@@ -125,11 +123,10 @@ export default function ChangeRoleSection({
                   onClick={() => setSelected(opt.key)}
                   className={cn(
                     "w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-colors",
-                    isSel ? "border-transparent ring-2" : "border-border hover:bg-muted/50"
+                    isSel ? "border-transparent ring-2 ring-primary" : "border-border hover:bg-muted/50"
                   )}
-                  style={isSel ? { ["--tw-ring-color" as any]: accentColor } : undefined}
                 >
-                  <opt.icon className="h-5 w-5 shrink-0" style={{ color: accentColor }} />
+                  <opt.icon className="h-5 w-5 shrink-0 text-primary" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium flex items-center gap-2">
                       {opt.label}
@@ -143,7 +140,7 @@ export default function ChangeRoleSection({
           </div>
 
           {isChanged && (
-            <div className="flex gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-400">
+            <div className="flex gap-2 rounded-lg bg-warning/10 border border-warning/30 p-3 text-xs text-warning">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
                 Changing your role to <strong>{ROLE_LABEL[selected]}</strong> will update your app experience. This

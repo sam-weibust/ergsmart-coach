@@ -542,7 +542,7 @@ const HistorySection = ({ profile }: HistorySectionProps) => {
                                 {(totalTimeStr || avgPaceStr) && (
                                   <div className="flex items-center gap-3 mt-0.5 text-sm text-muted-foreground">
                                     {totalTimeStr && <span className="font-mono">{totalTimeStr}</span>}
-                                    {totalTimeStr && avgPaceStr && <span className="text-muted-foreground/40">·</span>}
+                                    {totalTimeStr && avgPaceStr && <span className="text-subtle">·</span>}
                                     {avgPaceStr && <span className="font-mono">{avgPaceStr}/500m</span>}
                                   </div>
                                 )}

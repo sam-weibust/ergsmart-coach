@@ -17,15 +17,16 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { format, parseISO } from "date-fns";
+import { colors } from "@/lib/design-system";
 
 // ── Types & constants ────────────────────────────────────────────────────────
 
 type ActivityType = "Run" | "Bike" | "Swim";
 
 const ACTIVITY_COLORS: Record<ActivityType, string> = {
-  Run: "#10b981",
-  Bike: "#f59e0b",
-  Swim: "#3b82f6",
+  Run: colors.success,
+  Bike: colors.warning,
+  Swim: colors.accent,
 };
 
 const ACTIVITY_ICONS: Record<ActivityType, React.ElementType> = {

@@ -25,11 +25,11 @@ const WorkoutDisplay = ({ plan }: WorkoutDisplayProps) => {
   const getIntensityColor = (intensity: string) => {
     switch (intensity.toLowerCase()) {
       case "low":
-        return "bg-green-500/10 text-green-700 dark:text-green-400";
+        return "bg-success/10 text-success";
       case "medium":
-        return "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400";
+        return "bg-warning/10 text-warning";
       case "high":
-        return "bg-red-500/10 text-red-700 dark:text-red-400";
+        return "bg-destructive/10 text-foreground";
       default:
         return "bg-primary/10 text-primary";
     }
