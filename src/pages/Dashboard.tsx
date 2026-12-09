@@ -30,6 +30,7 @@ import TeamHubTab from "@/components/dashboard/tabs/TeamHubTab";
 import SettingsTab from "@/components/dashboard/tabs/SettingsTab";
 import { JoinTeamState } from "@/components/dashboard/tabs/teamSections";
 import AthleticDirectorDashboard from "@/components/dashboard/AthleticDirectorDashboard";
+import { isCoachUser } from "@/components/routing/roleHome";
 import type { AthleteTabProps } from "@/components/dashboard/tabs/types";
 
 // ─── ATHLETE SHELL CONSTANTS ─────────────────────────────────────────────────
@@ -196,13 +197,19 @@ const Dashboard = () => {
       (profile as any)?.is_coxswain === true
     );
 
-  // Redirect coaches to the dedicated coach experience
+  // Redirect coaches (by role, or because they own/coach a team) to the
+  // dedicated coach experience. Until that check finishes, hold the spinner so
+  // a coach never sees the athlete join-code gate flash.
+  const [coachCheckDone, setCoachCheckDone] = useState(false);
   useEffect(() => {
     if (!profile) return;
-    const role = (profile as any)?.user_type || (profile as any)?.role;
-    if (role === "coach" || role === "head_coach") {
-      navigate("/teams/today", { replace: true });
-    }
+    let cancelled = false;
+    isCoachUser((profile as any).id, profile).then((isCoach) => {
+      if (cancelled) return;
+      if (isCoach) navigate("/teams/today", { replace: true });
+      else setCoachCheckDone(true);
+    });
+    return () => { cancelled = true; };
   }, [profile, navigate]);
 
   // Accept coach invite from URL token
@@ -380,7 +387,7 @@ const Dashboard = () => {
 
   // Membership or profile still loading: hold on the spinner rather than
   // flashing the join screen at someone who is on a team.
-  if (!teamsLoaded || !profile) {
+  if (!teamsLoaded || !profile || !coachCheckDone) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div

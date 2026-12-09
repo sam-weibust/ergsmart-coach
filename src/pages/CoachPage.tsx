@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSessionUser } from "@/lib/getUser";
 import { TeamBrandingProvider } from "@/context/TeamBrandingContext";
 import CoachApp from "@/components/coach/CoachApp";
+import { isCoachUser } from "@/components/routing/roleHome";
 import { Loader2 } from "lucide-react";
 
 const CoachPage = () => {
@@ -34,16 +35,21 @@ const CoachPage = () => {
     enabled: authReady,
   });
 
-  // Redirect non-coaches away from coach page
+  // Redirect non-coaches away from coach page. A team owner or staff coach
+  // counts as a coach even when profiles.user_type was never updated.
+  const [coachChecked, setCoachChecked] = useState(false);
   useEffect(() => {
-    if (!profile) return;
-    const role = (profile as any)?.user_type || (profile as any)?.role;
-    if (role !== "coach" && role !== "head_coach") {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [profile, navigate]);
+    if (!profile || !userId) return;
+    let cancelled = false;
+    isCoachUser(userId, profile).then((ok) => {
+      if (cancelled) return;
+      if (!ok) navigate("/dashboard", { replace: true });
+      else setCoachChecked(true);
+    });
+    return () => { cancelled = true; };
+  }, [profile, userId, navigate]);
 
-  if (!authReady || profileLoading || !profile) {
+  if (!authReady || profileLoading || !profile || !coachChecked) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
