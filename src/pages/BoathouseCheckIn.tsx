@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,9 @@ interface CodeInfo { code: string; expires_at: string; date: string }
 const BoathouseCheckIn = () => {
   const { teamId = "" } = useParams();
   const navigate = useNavigate();
+  // Captains open this from the athlete Today screen
+  const [search] = useSearchParams();
+  const backTo = search.get("from") === "athlete" ? "/dashboard" : "/coach/today";
   const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
@@ -142,10 +145,10 @@ const BoathouseCheckIn = () => {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
         <p className="max-w-sm text-base text-foreground">
           {coachOnly
-            ? "Only a coach of this team can open the boathouse check-in screen."
+            ? "Only a coach or captain of this team can open the boathouse check-in screen."
             : "The check-in screen couldn't load. Check the connection and try again."}
         </p>
-        <Button asChild variant="outline"><Link to="/coach/today">Back to Today</Link></Button>
+        <Button asChild variant="outline"><Link to={backTo}>Back to Today</Link></Button>
       </div>
     );
   }
@@ -157,7 +160,7 @@ const BoathouseCheckIn = () => {
       <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
           <Button asChild variant="ghost" size="icon" aria-label="Back to Today">
-            <Link to="/coach/today"><ArrowLeft className="h-5 w-5" /></Link>
+            <Link to={backTo}><ArrowLeft className="h-5 w-5" /></Link>
           </Button>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-semibold">{team?.name ?? "Team"} check-in</h1>

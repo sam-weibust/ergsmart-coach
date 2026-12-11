@@ -121,6 +121,20 @@ export default function SettingsTab(props: AthleteTabProps) {
     setAthleteProfileFlag.mutate({ key, value: v });
   };
 
+  // ── Team shout-outs: a new 2k or 6k best goes on the team board ─────────
+  const [shoutLocal, setShoutLocal] = useState<boolean | null>(null);
+  const shareShoutouts = shoutLocal ?? ((profile as any)?.share_pr_shoutouts !== false);
+  const toggleShoutouts = async (v: boolean) => {
+    setShoutLocal(v);
+    const { error } = await (supabase as any).from("profiles").update({ share_pr_shoutouts: v }).eq("id", userId);
+    if (error) {
+      setShoutLocal(!v);
+      toast({ title: "That didn't save", description: error.message, variant: "destructive" });
+    } else {
+      void onRefresh();
+    }
+  };
+
   // ── Danger zone: reuse the existing edge functions ───────────────────────
   const exportData = async () => {
     setExportLoading(true);
@@ -306,6 +320,19 @@ export default function SettingsTab(props: AthleteTabProps) {
           <NavRow label="Notifications" description="Practice, lineup and message alerts" onClick={() => setView("notifications")} />
           <NavRow label="Concept2 Logbook" description="Sync erg results to your team" onClick={() => setView("connected")} />
           <NavRow label="Account and security" description="Email, password, devices" onClick={() => setView("account")} />
+        </div>
+      </section>
+
+      {/* ── Team ──────────────────────────────────────────────────────── */}
+      <section className="space-y-2">
+        <h2 className="label-caption px-1">Team</h2>
+        <div className="overflow-hidden rounded-lg bg-surface-2">
+          <ToggleRow
+            label="Shout-outs for new bests"
+            description="When you log a faster 2k or 6k, post the time on your team's message board."
+            checked={shareShoutouts}
+            onChange={toggleShoutouts}
+          />
         </div>
       </section>
 

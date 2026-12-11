@@ -19,6 +19,9 @@ import NoShowPanel from "./NoShowPanel";
 import ConditionsPanel from "./ConditionsPanel";
 import SeatSwapPanel from "./SeatSwapPanel";
 import WeeklySummaryCard from "./WeeklySummaryCard";
+import MakeupPanel from "./MakeupPanel";
+import CaptainsPanel from "./CaptainsPanel";
+import PollsPanel from "./PollsPanel";
 import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
 import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
 import { cn } from "@/lib/utils";
@@ -545,6 +548,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         }}
       />
 
+      {/* ── Make-ups owed for practices missed this week ──────────────────── */}
+      <MakeupPanel teamId={teamId} />
+
       {/* ── Section 3: Attendance (collapsed by default, realtime) ───────────── */}
       <Collapsible open={rosterOpen} onOpenChange={setRosterOpen}>
         <section className="panel">
@@ -601,6 +607,10 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── Weekly coach summary (collapsed by default) ─────────────────────── */}
       <WeeklySummaryCard teamId={teamId} teamMembers={teamMembers} />
+
+      {/* ── Team polls and captains ─────────────────────────────────────────── */}
+      <PollsPanel teamId={teamId} teamMembers={teamMembers} me={profile?.id} canAsk isCoach look="panel" />
+      <CaptainsPanel teamId={teamId} teamMembers={teamMembers} coachId={profile?.id} />
 
       {/* ── Section 4: Messages (collapsed by default) ──────────────────────────── */}
       <Collapsible open={messagesOpen} onOpenChange={setMessagesOpen}>

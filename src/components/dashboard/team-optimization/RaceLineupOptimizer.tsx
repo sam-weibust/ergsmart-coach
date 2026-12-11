@@ -13,6 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Trophy, Loader2, Wand2, Save, Download, AlertTriangle } from "@/lib/icons";
 import { BOAT_CLASSES, displayName, sortSeats } from "./constants";
+import RacePlanEditor from "./RacePlanEditor";
+import { fromTable } from "@/lib/rpc";
+import { seatsWithCox, hasRacePlan, type RacePlan } from "../../../../supabase/functions/_shared/coach/teamTools.ts";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -35,6 +38,7 @@ const RaceLineupOptimizer = ({ teamId, teamName, teamMembers, isCoach, profile }
   const [factorWeights, setFactorWeights] = useState({ erg: 40, onwater: 30, seat_race: 30 });
   const [aiResult, setAiResult] = useState<any | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [planFor, setPlanFor] = useState<any | null>(null);
 
   const allAthletes = teamMembers.map((m: any) => m.profile || m).filter(Boolean);
 
@@ -47,6 +51,17 @@ const RaceLineupOptimizer = ({ teamId, teamName, teamMembers, isCoach, profile }
         .eq("team_id", teamId)
         .order("created_at", { ascending: false });
       return data || [];
+    },
+  });
+
+  const { data: racePlans = [] } = useQuery({
+    queryKey: ["race-plans", "coach", teamId, savedLineups.map((l: any) => l.id).join(",")],
+    enabled: isCoach && savedLineups.length > 0,
+    queryFn: async () => {
+      const { data, error } = await fromTable("race_plans")
+        .select("race_lineup_id, start_plan, base_plan, moves, sprint_plan, notes")
+        .in("race_lineup_id", savedLineups.map((l: any) => l.id));
+      return error ? [] : ((data as (RacePlan & { race_lineup_id: string })[] | null) ?? []);
     },
   });
 
@@ -94,7 +109,8 @@ const RaceLineupOptimizer = ({ teamId, teamName, teamMembers, isCoach, profile }
         race_name: raceName || null,
         race_date: raceDate || null,
         boat_class: boatClass,
-        seats: aiResult.seats || [],
+        // Keep the cox as seat 0, so the cox is in the lineup and can write the race plan.
+        seats: seatsWithCox(aiResult.seats, aiResult.cox ? { ...aiResult.cox, name: displayName(allAthletes.find(a => a.id === aiResult.cox?.user_id)) } : null),
         ai_rationale: aiResult.overall_rationale || null,
         ai_factors: factorWeights,
         created_by: profile.id,
@@ -314,11 +330,20 @@ const RaceLineupOptimizer = ({ teamId, teamName, teamMembers, isCoach, profile }
                     <p className="text-xs text-muted-foreground">{lineup.race_date || "TBD"} — {lineup.boat_class}</p>
                   </div>
                   <Badge variant="outline">{Array.isArray(lineup.seats) ? lineup.seats.length : 0} seats</Badge>
+                  {isCoach && (
+                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setPlanFor(lineup)}>
+                      {hasRacePlan(racePlans.find((p) => p.race_lineup_id === lineup.id)) ? "Race plan" : "Add race plan"}
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
+      )}
+      {planFor && (
+        <RacePlanEditor open={!!planFor} onOpenChange={(o) => !o && setPlanFor(null)} raceLineupId={planFor.id}
+          raceName={planFor.race_name || "Race"} plan={racePlans.find((p) => p.race_lineup_id === planFor.id) ?? null} />
       )}
     </div>
   );
