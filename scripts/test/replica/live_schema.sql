@@ -217,6 +217,36 @@ alter table public.push_subscriptions add constraint push_subscriptions_pkey PRI
 alter table public.push_subscriptions enable row level security;
 
 -- Supabase's standard grants: the API roles can reach every table, and RLS decides.
+-- Added Dec 11 2026 (read from the live database) for the make-up, polls and shout-out migrations.
+create table public.practice_entries (id uuid default gen_random_uuid() not null, team_id uuid not null, lineup_id uuid, practice_date date not null, boat_id uuid, status text default 'pending'::text, coach_notes text, created_at timestamp with time zone default now(), updated_at timestamp with time zone default now(), workout_description text, workout_published_at timestamp with time zone, created_by uuid);
+alter table public.practice_entries add constraint practice_entries_pkey PRIMARY KEY (id);
+alter table public.practice_entries add constraint practice_entries_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'logged'::text])));
+alter table public.practice_entries enable row level security;
+create policy "Members view practice entries" on public.practice_entries as PERMISSIVE for SELECT to public using (((EXISTS ( SELECT 1 FROM team_members WHERE ((team_members.team_id = practice_entries.team_id) AND (team_members.user_id = auth.uid())))) OR (EXISTS ( SELECT 1 FROM teams WHERE ((teams.id = practice_entries.team_id) AND (teams.coach_id = auth.uid()))))));
+create policy "Coaches manage practice entries" on public.practice_entries as PERMISSIVE for ALL to public using ((EXISTS ( SELECT 1 FROM teams WHERE ((teams.id = practice_entries.team_id) AND (teams.coach_id = auth.uid())))));
+create table public.erg_assignments (id uuid default gen_random_uuid() not null, team_id uuid not null, coach_id uuid not null, title text not null, description text, pieces jsonb default '[]'::jsonb, assigned_to jsonb default '[]'::jsonb, scheduled_date date, deadline timestamp with time zone, notes text, video_url text, status text default 'active'::text, created_at timestamp with time zone default now());
+alter table public.erg_assignments add constraint erg_assignments_pkey PRIMARY KEY (id);
+alter table public.erg_assignments enable row level security;
+create policy "Coaches manage their team assignments" on public.erg_assignments as PERMISSIVE for ALL to public using ((team_id IN ( SELECT teams.id FROM teams WHERE (teams.coach_id = auth.uid()))));
+create table public.erg_assignment_results (id uuid default gen_random_uuid() not null, assignment_id uuid not null, athlete_id uuid not null, status text default 'pending'::text, erg_score_id uuid, manual_pieces jsonb, completion_notes text, logged_by_user_id uuid, logged_by_role text, completed_at timestamp with time zone, created_at timestamp with time zone default now());
+alter table public.erg_assignment_results add constraint erg_assignment_results_pkey PRIMARY KEY (id);
+alter table public.erg_assignment_results add constraint erg_assignment_results_assignment_id_athlete_id_key UNIQUE (assignment_id, athlete_id);
+alter table public.erg_assignment_results enable row level security;
+create policy athlete_select_own on public.erg_assignment_results as PERMISSIVE for SELECT to public using ((athlete_id = auth.uid()));
+create table public.erg_scores (id uuid default gen_random_uuid() not null, team_id uuid, user_id uuid, test_type text not null, time_seconds integer, total_meters integer, avg_split_seconds numeric(8,2), watts numeric(8,2), watts_per_kg numeric(6,3), recorded_at date default CURRENT_DATE not null, notes text, created_at timestamp with time zone default now(), created_by uuid, source text default 'manual'::text, is_verified boolean default false not null, to_leaderboard boolean default false not null);
+alter table public.erg_scores add constraint erg_scores_pkey PRIMARY KEY (id);
+alter table public.erg_scores add constraint erg_scores_test_type_check CHECK ((test_type = ANY (ARRAY['2k'::text, '5k'::text, '6k'::text, '10k'::text, '60min'::text, 'custom'::text])));
+alter table public.erg_scores enable row level security;
+create policy erg_scores_insert_own_or_coach on public.erg_scores as PERMISSIVE for INSERT to authenticated with check ((((user_id = auth.uid()) OR is_team_coach(auth.uid(), team_id)) AND (is_verified IS NOT TRUE)));
+create policy erg_scores_select_public_or_team on public.erg_scores as PERMISSIVE for SELECT to public using ((((is_verified = true) AND (to_leaderboard = true)) OR (user_id = auth.uid()) OR is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id)));
+create table public.team_board_posts (id uuid default gen_random_uuid() not null, team_id uuid, author_id uuid, parent_id uuid, category text default 'general'::text, content text not null, is_pinned boolean default false, is_edited boolean default false, created_at timestamp with time zone default now(), updated_at timestamp with time zone default now());
+alter table public.team_board_posts add constraint team_board_posts_pkey PRIMARY KEY (id);
+alter table public.team_board_posts add constraint team_board_posts_category_check CHECK ((category = ANY (ARRAY['announcement'::text, 'lineup'::text, 'general'::text])));
+alter table public.team_board_posts enable row level security;
+create policy team_board_posts_select_team on public.team_board_posts as PERMISSIVE for SELECT to authenticated using ((is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id)));
+create policy team_board_posts_insert_member_as_self on public.team_board_posts as PERMISSIVE for INSERT to authenticated with check (((author_id = auth.uid()) AND (is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id))));
+create policy team_board_posts_update_author on public.team_board_posts as PERMISSIVE for UPDATE to authenticated using ((author_id = auth.uid())) with check ((author_id = auth.uid()));
+create policy team_board_posts_delete_author_or_coach on public.team_board_posts as PERMISSIVE for DELETE to authenticated using (((author_id = auth.uid()) OR is_team_coach(auth.uid(), team_id)));
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;
