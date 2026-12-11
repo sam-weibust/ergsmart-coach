@@ -13,6 +13,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
+import NoShowPanel from "./NoShowPanel";
 import { cn } from "@/lib/utils";
 
 // Seat display order: Cox (0) then 8 down to 1
@@ -38,6 +39,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   const [rosterOpen, setRosterOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
   const [dmOpen, setDmOpen] = useState(false);
+  // Set by the no-show list's Message button: opens that athlete's thread.
+  const [dmThread, setDmThread] = useState<string | null>(null);
   // lineupEdits: { [lineupId]: { [seatNumber]: { user_id, name } | null } }
   const [lineupEdits, setLineupEdits] = useState<Record<string, Record<number, any>>>({});
   const [seatDialog, setSeatDialog] = useState<{ lineupId: string; seatNumber: number } | null>(null);
@@ -509,6 +512,20 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         )}
       </section>
 
+      {/* ── No-show alert: after practice starts, who hasn't checked in ─────── */}
+      <NoShowPanel
+        teamId={teamId}
+        teamMembers={teamMembers}
+        lineups={todayLineups}
+        checkIns={todayAttendance}
+        onMessage={(athleteId) => {
+          setDmThread(`individual:${athleteId}`);
+          setDmOpen(true);
+          requestAnimationFrame(() =>
+            document.getElementById("coach-direct-messages")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}
+      />
+
       {/* ── Section 3: Attendance (collapsed by default, realtime) ───────────── */}
       <Collapsible open={rosterOpen} onOpenChange={setRosterOpen}>
         <section className="panel">
@@ -595,8 +612,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
       </Collapsible>
 
       {/* ── SafeSport direct messages (collapsed by default) ─────────────────── */}
-      <Collapsible open={dmOpen} onOpenChange={setDmOpen}>
-        <section className="panel">
+      <Collapsible open={dmOpen} onOpenChange={(open) => { setDmOpen(open); if (!open) setDmThread(null); }}>
+        <section className="panel" id="coach-direct-messages">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
               <div className="min-w-0 flex-1">
@@ -617,6 +634,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
             <div className="mt-3">
               {dmOpen && (
                 <DirectMessages
+                  key={dmThread ?? "list"}
+                  initialThread={dmThread}
+                  initialDraft="Practice has started and I don't see you checked in. Are you on your way?"
                   teamId={teamId}
                   teamMembers={teamMembers}
                   isCoach={true}

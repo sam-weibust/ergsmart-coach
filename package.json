@@ -10,10 +10,11 @@
     "lint": "eslint .",
     "test:force-curve": "node scripts/test/run.cjs",
     "test:pm5": "node scripts/test/run-pm5.cjs",
-    "test": "node scripts/test/run-pm5.cjs && node scripts/test/run.cjs",
+    "test": "node scripts/test/run-pm5.cjs && node scripts/test/run.cjs && node scripts/test/run-coach.cjs",
     "preview": "vite preview",
     "build:ios": "vite build && npx cap sync ios && npx cap open ios",
-    "build:android": "vite build && npx cap sync android && npx cap open android"
+    "build:android": "vite build && npx cap sync android && npx cap open android",
+    "test:coach": "node scripts/test/run-coach.cjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.1.2",

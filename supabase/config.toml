@@ -151,3 +151,6 @@ verify_jwt = false
 # the stripe-signature header instead.
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.practice-no-show-alert]
+verify_jwt = false

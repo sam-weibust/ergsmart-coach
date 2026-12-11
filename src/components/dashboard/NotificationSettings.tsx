@@ -18,6 +18,13 @@ const PREF_ITEMS = [
   { key: "personal_best", label: "Personal bests", description: "When you set a new erg PR" },
 ];
 
+// Coach alerts. Each row shows only once its column exists in the database
+// (migrations on feature/coach-tools), so turning one off never fails.
+const COACH_PREF_ITEMS = [
+  { key: "practice_no_show", label: "Practice no-shows", description: "One alert after practice starts, listing who hasn't checked in" },
+  { key: "coach_weekly_summary", label: "Weekly team summary", description: "A Sunday recap of attendance, erg gains and missed practices" },
+];
+
 const DEFAULT_PREFS: Record<string, boolean> = {
   training_reminders: true,
   lineup_published: true,
@@ -28,6 +35,8 @@ const DEFAULT_PREFS: Record<string, boolean> = {
   whoop_low_recovery: true,
   weekly_challenge: true,
   friend_request: true,
+  practice_no_show: true,
+  coach_weekly_summary: true,
 };
 
 export const NotificationSettings = () => {
@@ -86,7 +95,7 @@ export const NotificationSettings = () => {
           {isLoading ? (
             <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin" /></div>
           ) : (
-            PREF_ITEMS.map(({ key, label, description }) => {
+            [...PREF_ITEMS, ...COACH_PREF_ITEMS.filter(({ key }) => prefs && key in (prefs as any))].map(({ key, label, description }) => {
               const checked = prefs ? (prefs as any)[key] ?? DEFAULT_PREFS[key] : DEFAULT_PREFS[key];
               return (
                 <div key={key} className="flex items-center justify-between">
