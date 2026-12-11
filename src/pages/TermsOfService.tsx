@@ -129,7 +129,7 @@ const TermsOfService = () => (
         <div>
           <h2 className="text-lg font-semibold mb-2">9. Subscriptions and Payments</h2>
           <p>
-            Paid subscription features will be available beginning Fall 2026. The following
+            CrewSync is free to use for now, and paid team plans are coming soon. The following
             policies will apply when payments are enabled:
           </p>
           <ul className="list-disc pl-6 mt-2 space-y-1">

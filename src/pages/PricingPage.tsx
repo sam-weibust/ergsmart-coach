@@ -29,7 +29,7 @@ const INCLUDED: { name: string; line: string }[] = [
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What does it cost right now?",
-    a: "Nothing. Paid plans are coming soon, and every team uses CrewSync free until then. We will tell coaches well before anything changes.",
+    a: "Nothing. Paid plans are coming soon, and every team uses CrewSync free until then.",
   },
   {
     q: "Do athletes pay?",
