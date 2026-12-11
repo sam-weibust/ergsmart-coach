@@ -237,7 +237,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
                 <span className="text-xs text-muted-foreground mb-0.5">ms</span>
                 <span className="mb-0.5 ml-0.5"><TrendIcon current={hrv} avg={avg7hrv} /></span>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {avg7hrv != null ? `7-day avg ${Math.round(avg7hrv)} ms` : ""}
               </p>
             </div>
@@ -258,7 +258,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
                     : <Minus className="h-3 w-3 text-muted-foreground" />}
                 </span>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {avg7rhr != null ? `7-day avg ${Math.round(avg7rhr)} bpm` : ""}
               </p>
             </div>
@@ -267,7 +267,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
 
         {/* Estimated recovery note */}
         {isEstimatedRecovery && (
-          <p className="text-[11px] text-muted-foreground leading-relaxed -mt-2">
+          <p className="text-xs text-muted-foreground leading-relaxed -mt-2">
             Recovery estimated from strain. Full recovery, HRV, and RHR data requires Whoop API developer access.
           </p>
         )}
@@ -275,7 +275,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
         {/* ── 7-day combo chart ── */}
         {chartData.length >= 2 && (
           <div className="overflow-x-hidden">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">7-Day Trend</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">7-Day Trend</p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData} margin={{ top: 8, right: 44, left: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.28)} vertical={false} />
@@ -326,7 +326,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
 
         {/* ── AI interpretation ── */}
         <div className="rounded-lg bg-muted/40 px-4 py-3">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Training Recommendation</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Training Recommendation</p>
           <p className="text-sm text-foreground leading-relaxed">
             {interpretation(recovScore, strain, hrv)}
           </p>

@@ -20,6 +20,16 @@
    - src/lib/design-system.ts is the TypeScript-side mirror, for inline styles
      and value-driven color logic (e.g. recovery score thresholds, chart fills).
      Keep the two in sync by hand — there is no generator between them.
+
+   House rules (so the app reads as designed, not generated):
+   - One typeface: Space Grotesk, weights 400–700 only (no 800/900; they
+     aren't loaded and the browser fakes them).
+   - Type scale only: text-xs (11px) is the smallest size. No text-[Npx].
+   - Uppercase labels use tracking-wider (0.06em) or .label-caption.
+   - No emoji in the interface; use lucide icons at stroke 1.75.
+   - No gradients, glows or glass panels. Depth comes from surface-1/2/3.
+   - Radius tops out at rounded-xl (12px); shadows at shadow-overlay.
+   - One accent (blue). Status colors only mark state.
    ============================================================================ */
 
 :root {

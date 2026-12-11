@@ -194,7 +194,7 @@ const BoatPerformanceHistory = ({ teamId, isCoach, boats, seasonId }: Props) => 
                   <span className="text-xs text-muted-foreground">Best Split</span>
                 </div>
                 <p className="text-xl font-bold font-mono">{bestSession ? formatSplit(bestSession.avg_split_seconds) : "—"}</p>
-                {bestSession && <p className="text-[10px] text-muted-foreground">{bestSession.result_date}</p>}
+                {bestSession && <p className="text-xs text-muted-foreground">{bestSession.result_date}</p>}
               </CardContent>
             </Card>
             <Card>

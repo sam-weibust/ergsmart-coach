@@ -43,7 +43,7 @@ function renderSessionBlock(session: any, label?: string) {
   if (!hasContent) return null;
   return (
     <div className={cn("space-y-1 text-xs", label ? "mt-2 pt-2 border-t border-dashed border-border/60 opacity-75" : "")}>
-      {label && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{label}</p>}
+      {label && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{label}</p>}
       {SESSION_FIELDS.map(({ key, label: fieldLabel }) => (
         <div key={key} className="flex gap-2">
           <span className="text-muted-foreground font-medium w-16 shrink-0">{fieldLabel}:</span>

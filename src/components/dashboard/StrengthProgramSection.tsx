@@ -157,7 +157,7 @@ export default function StrengthProgramSection({ profile }: Props) {
 
           {/* Intensity guide */}
           <div className="rounded-xl border bg-muted/40 px-4 py-3">
-            <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">
+            <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wider">
               Intensity by Erg Week
             </p>
             <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -206,7 +206,7 @@ export default function StrengthProgramSection({ profile }: Props) {
                     <div className="border-t px-4 py-3 space-y-4">
                       {/* Warmup */}
                       <div className="rounded-lg bg-muted/50 px-3 py-2">
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                           Warmup — {pd?.warmup?.duration}
                         </p>
                         <ul className="text-xs text-muted-foreground space-y-0.5">

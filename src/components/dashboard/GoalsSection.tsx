@@ -110,7 +110,7 @@ const GoalsSection = ({ profile }: GoalsSectionProps) => {
       <div className="space-y-1 mt-2">
         <Progress value={progress.percent} className="h-2" />
         <p className={`text-xs font-medium ${progress.reached ? "text-success" : "text-muted-foreground"}`}>
-          {progress.reached ? "Goal reached! 🎉" : `${progress.delta.toFixed(1)}s to go`}
+          {progress.reached ? "Goal reached" : `${progress.delta.toFixed(1)}s to go`}
         </p>
       </div>
     );

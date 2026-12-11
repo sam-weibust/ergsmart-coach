@@ -125,7 +125,7 @@ const DmFriendList = ({ friendships, profileId, onSelectFriend }: { friendships:
                   {friendship.friend.full_name || friendship.friend.username || "User"}
                 </p>
                 {lastMsg && (
-                  <span className={`text-[10px] shrink-0 ${isUnread ? "text-primary font-semibold" : "text-muted-foreground"}`}>
+                  <span className={`text-xs shrink-0 ${isUnread ? "text-primary font-semibold" : "text-muted-foreground"}`}>
                     {formatTime(lastMsg.created_at)}
                   </span>
                 )}
@@ -497,7 +497,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <Mail className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Requests</span>
             {(requests.length + sentRequests.length) > 0 && (
-              <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px]">
+              <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
                 {requests.length + sentRequests.length}
               </Badge>
             )}
@@ -713,7 +713,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               <p className="font-semibold text-sm truncate">{friendName}</p>
-                              <span className="text-[10px] text-muted-foreground shrink-0">{timeAgo(item.created_at)}</span>
+                              <span className="text-xs text-muted-foreground shrink-0">{timeAgo(item.created_at)}</span>
                             </div>
                             {isErg ? (
                               <div className="flex items-center gap-2 flex-wrap">

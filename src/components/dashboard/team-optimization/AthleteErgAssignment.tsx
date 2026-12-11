@@ -470,7 +470,7 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
           it never recorded against the assignment. Manual entry is the supported path. */}
       {!completed && !excused && (
         <div className="space-y-3 pt-2">
-          <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wide">Log This Workout</p>
+          <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wider">Log This Workout</p>
           <Button
             className="w-full min-h-[52px] text-sm font-semibold gap-2"
             onClick={() => setView("log_manual")}

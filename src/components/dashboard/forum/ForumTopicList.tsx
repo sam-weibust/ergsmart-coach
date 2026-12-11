@@ -310,7 +310,7 @@ const ForumTopicList = ({ categoryId, categoryName, onBack, onSelectTopic }: Pro
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                     <span>by {(topic.author as any)?.username || (topic.author as any)?.full_name || "Unknown"}</span>
                     {(topic.author as any)?.user_type === "coach" && (
-                      <Badge variant="outline" className="text-[10px] h-4 py-0 gap-0.5 border-primary text-primary">
+                      <Badge variant="outline" className="text-xs h-4 py-0 gap-0.5 border-primary text-primary">
                         <ShieldCheck className="h-2.5 w-2.5" />Coach
                       </Badge>
                     )}

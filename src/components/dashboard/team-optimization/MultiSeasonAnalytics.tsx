@@ -12,7 +12,7 @@ import { chart, colors } from "@/lib/design-system";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
       Free During Beta · Elite Team Fall 2026
     </span>
@@ -205,12 +205,12 @@ export default function MultiSeasonAnalytics({ teamId, teamMembers, isCoach }: P
                     <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{s.name}</p>
                     <div className="grid grid-cols-2 gap-2 text-center">
                       <div>
-                        <p className="text-lg font-black text-foreground">{(s.totalMeters / 1000).toFixed(0)}k</p>
-                        <p className="text-[10px] text-muted-foreground">Total Meters</p>
+                        <p className="text-lg font-bold text-foreground">{(s.totalMeters / 1000).toFixed(0)}k</p>
+                        <p className="text-xs text-muted-foreground">Total Meters</p>
                       </div>
                       <div>
-                        <p className="text-lg font-black text-foreground">{s.attendanceRate}%</p>
-                        <p className="text-[10px] text-muted-foreground">Attendance</p>
+                        <p className="text-lg font-bold text-foreground">{s.attendanceRate}%</p>
+                        <p className="text-xs text-muted-foreground">Attendance</p>
                       </div>
                     </div>
                   </div>

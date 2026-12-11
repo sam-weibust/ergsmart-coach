@@ -293,7 +293,7 @@ function StatCard({
 }) {
   return (
     <div className="rounded-lg border border-border bg-card p-4 shadow-[var(--shadow-floating)]">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {label}
       </p>
       <p
@@ -319,7 +319,7 @@ function Section({
   return (
     <section className="rounded-lg border border-border bg-card p-4 shadow-[var(--shadow-floating)]">
       <header className="mb-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-foreground">{title}</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">{title}</h3>
         {subtitle ? <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p> : null}
       </header>
       {children}
@@ -351,13 +351,13 @@ function MetricCell({
     tone === "good" ? "rgb(var(--success))" : tone === "warn" ? "rgb(var(--warning))" : INK;
   return (
     <div className="rounded-md border border-border p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {label}
       </p>
       <p className="mt-1 font-mono text-xl font-bold tabular-nums" style={{ color }}>
         {value}
       </p>
-      {hint ? <p className="mt-1 text-[10px] leading-tight text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs leading-tight text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -663,7 +663,7 @@ export default function PostWorkoutScreen({
             className="shrink-0 border-b border-border bg-card px-4 pb-4"
             style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
           >
-            <Badge className="gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
+            <Badge className="gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Workout Complete
             </Badge>
@@ -1009,7 +1009,7 @@ export default function PostWorkoutScreen({
 
                   {!!feedback?.strengths?.length && (
                     <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         What worked
                       </p>
                       <ul className="space-y-1">
@@ -1025,7 +1025,7 @@ export default function PostWorkoutScreen({
 
                   {!!feedback?.improvements?.length && (
                     <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Work on
                       </p>
                       <ul className="space-y-1">
@@ -1041,7 +1041,7 @@ export default function PostWorkoutScreen({
 
                   {feedback?.recommendation && (
                     <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                         Next session
                       </p>
                       <p className="whitespace-pre-wrap">{feedback.recommendation}</p>

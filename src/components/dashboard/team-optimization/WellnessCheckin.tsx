@@ -36,7 +36,7 @@ function ScaleInput({ label, icon: Icon, value, onChange, min = 1, max = 10 }: {
         onChange={e => onChange(parseInt(e.target.value))}
         className="w-full accent-primary"
       />
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between text-xs text-muted-foreground">
         <span>{min}</span>
         <span>{max}</span>
       </div>
@@ -105,7 +105,7 @@ const WellnessCheckin = ({ teamId, userId }: Props) => {
                 <Moon className="h-3 w-3" />{(todayCheckin as any).sleep_hours ?? "—"}h
               </span>
             </div>
-            <button onClick={() => setOpen(true)} className="text-[10px] text-muted-foreground hover:text-primary">Edit</button>
+            <button onClick={() => setOpen(true)} className="text-xs text-muted-foreground hover:text-primary">Edit</button>
           </div>
         </CardContent>
       </Card>

@@ -121,7 +121,7 @@ function RecoveryScoreCard({
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-subtle text-xs font-medium uppercase tracking-wide">Recovery Score</p>
+            <p className="text-subtle text-xs font-medium uppercase tracking-wider">Recovery Score</p>
             <div className="flex items-end gap-2 mt-1">
               <span className="text-4xl font-bold" style={{ color }}>{Math.round(s)}</span>
               <span className="text-subtle text-lg mb-1">/100</span>
@@ -156,7 +156,7 @@ function RecoveryScoreCard({
                   background: value >= 75 ? CHART_COLORS.green : value >= 50 ? CHART_COLORS.amber : CHART_COLORS.red
                 }} />
               </div>
-              <p className="text-[10px] text-subtle mt-1">{label}</p>
+              <p className="text-xs text-subtle mt-1">{label}</p>
             </div>
           ))}
         </div>
@@ -178,7 +178,7 @@ function QuickLogRow({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Today's Tracking</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Today's Tracking</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
             { label: "Weight", logged: weightLogged, icon: Scale, action: prefs.track_weight ? onLogWeight : null, color: "text-foreground", enabled: prefs.track_weight },
@@ -790,7 +790,7 @@ function InsightsTab({ profile }: { profile: any }) {
           {cachedInsight?.content ? (
             <>
               <p className="text-foreground text-sm leading-relaxed">{cachedInsight.content}</p>
-              {lastUpdated && <p className="text-subtle text-[10px] mt-3">Generated {lastUpdated} · {dateLabel(localToday)}</p>}
+              {lastUpdated && <p className="text-subtle text-xs mt-3">Generated {lastUpdated} · {dateLabel(localToday)}</p>}
             </>
           ) : (
             <div className="text-center py-4">
@@ -820,7 +820,7 @@ function InsightsTab({ profile }: { profile: any }) {
           {weeklyInsight?.content ? (
             <>
               <p className="text-foreground text-sm leading-relaxed">{weeklyInsight.content}</p>
-              <p className="text-subtle text-[10px] mt-3">Week of {format(parseISO(weekMonday), "MMM d")}</p>
+              <p className="text-subtle text-xs mt-3">Week of {format(parseISO(weekMonday), "MMM d")}</p>
             </>
           ) : (
             <div className="text-center py-4">

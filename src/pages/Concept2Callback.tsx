@@ -116,7 +116,7 @@ export default function Concept2Callback() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
-      <div className="bg-surface-2 rounded-2xl shadow-lg p-8 max-w-sm w-full text-center space-y-4">
+      <div className="bg-surface-2 rounded-xl shadow-lg p-8 max-w-sm w-full text-center space-y-4">
         <img src={crewsyncLogo} alt="CrewSync" className="h-12 w-12 rounded-xl mx-auto" />
 
         {status === "loading" && (

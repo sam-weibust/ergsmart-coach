@@ -92,6 +92,10 @@ export default {
           foreground: "rgb(var(--primary-foreground) / <alpha-value>)",
         },
       },
+      // One tracking value for uppercase labels, matching .label-caption.
+      letterSpacing: {
+        wider: "0.06em",
+      },
       fontFamily: {
         sans: ["Space Grotesk", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
@@ -100,7 +104,7 @@ export default {
       // available for src/pages/LandingPage.tsx's own hero type, which this
       // redesign does not touch.
       fontSize: {
-        xs: ["11px", { lineHeight: "1.4", letterSpacing: "0.06em", fontWeight: "500" }],
+        xs: ["11px", { lineHeight: "1.4", fontWeight: "400" }],
         sm: ["13px", { lineHeight: "1.5", fontWeight: "400" }],
         base: ["15px", { lineHeight: "1.6", fontWeight: "400" }],
         lg: ["17px", { lineHeight: "1.5", fontWeight: "500" }],

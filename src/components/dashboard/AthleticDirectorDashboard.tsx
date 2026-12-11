@@ -376,8 +376,8 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
             ].map(({ label, value, icon: Icon }) => (
               <div key={label} className="rounded-xl border border-border bg-card p-3 text-center">
                 <Icon className="h-4 w-4 mx-auto mb-1.5 text-muted-foreground" />
-                <p className="text-xl font-black text-foreground">{String(value)}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{label}</p>
+                <p className="text-xl font-bold text-foreground">{String(value)}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{label}</p>
               </div>
             ))}
           </div>
@@ -403,7 +403,7 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                   <button
                     key={team.id}
                     onClick={() => { setSelectedTeamId(team.id); setProgramTab("roster"); }}
-                    className={`text-left rounded-2xl border p-4 hover:shadow-md transition-all ${lightBg(light)}`}
+                    className={`text-left rounded-xl border p-4 hover:shadow-md transition-all ${lightBg(light)}`}
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2.5">
@@ -415,16 +415,16 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
                     <p className="text-xs text-muted-foreground mb-2">Head Coach: {coachName}</p>
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <p className="text-base font-black text-foreground">{athleteCount}</p>
-                        <p className="text-[10px] text-muted-foreground">Athletes</p>
+                        <p className="text-base font-bold text-foreground">{athleteCount}</p>
+                        <p className="text-xs text-muted-foreground">Athletes</p>
                       </div>
                       <div>
-                        <p className="text-base font-black text-foreground">{formatSplit(avg2k)}</p>
-                        <p className="text-[10px] text-muted-foreground">Avg 2K</p>
+                        <p className="text-base font-bold text-foreground">{formatSplit(avg2k)}</p>
+                        <p className="text-xs text-muted-foreground">Avg 2K</p>
                       </div>
                       <div>
-                        <p className="text-base font-black text-foreground">{att}%</p>
-                        <p className="text-[10px] text-muted-foreground">Attendance</p>
+                        <p className="text-base font-bold text-foreground">{att}%</p>
+                        <p className="text-xs text-muted-foreground">Attendance</p>
                       </div>
                     </div>
                     <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
@@ -545,7 +545,7 @@ export default function AthleticDirectorDashboard({ profile }: Props) {
             {announcements.map((ann: any) => (
               <div key={ann.id} className="border border-border rounded-xl p-3.5">
                 <div className="flex items-center gap-2 mb-1">
-                  {ann.is_urgent && <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Urgent</Badge>}
+                  {ann.is_urgent && <Badge variant="destructive" className="text-xs px-1.5 py-0">Urgent</Badge>}
                   <p className="font-semibold text-sm">{ann.title}</p>
                 </div>
                 <p className="text-sm text-muted-foreground">{ann.body}</p>

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
       Free During Beta · Elite Team Fall 2026
     </span>
@@ -228,7 +228,7 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
             )}
             <div
               className={cn(
-                "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+                "max-w-[80%] rounded-xl px-4 py-2.5 text-sm leading-relaxed",
                 msg.role === "user"
                   ? "bg-primary text-primary-foreground rounded-br-sm"
                   : "bg-muted text-foreground rounded-bl-sm"

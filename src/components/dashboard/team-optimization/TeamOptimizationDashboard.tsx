@@ -237,7 +237,7 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
                 {Icon && <Icon className="h-4 w-4 shrink-0" />}
                 <span className="truncate flex-1">{item.label}</span>
                 {showBadge && (
-                  <Badge className="h-4 px-1 text-[10px] rounded-full ml-auto">{unreadMessageCount}</Badge>
+                  <Badge className="h-4 px-1 text-xs rounded-full ml-auto">{unreadMessageCount}</Badge>
                 )}
               </button>
             );
@@ -295,7 +295,7 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
                   {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
                   {item.label}
                   {showBadge && (
-                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-[9px] text-background flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-xs text-background flex items-center justify-center">
                       {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                     </span>
                   )}

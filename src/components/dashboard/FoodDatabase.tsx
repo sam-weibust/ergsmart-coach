@@ -1270,7 +1270,7 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                         {hitGoal(actual, goal)
                           ? <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                           : <XCircle className="h-3.5 w-3.5 text-destructive" />}
-                        <span className="text-[10px] text-muted-foreground">{label}</span>
+                        <span className="text-xs text-muted-foreground">{label}</span>
                       </div>
                     ))}
                   </div>

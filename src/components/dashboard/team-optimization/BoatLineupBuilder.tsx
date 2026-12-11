@@ -509,7 +509,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
           <TabsTrigger value="templates">
             Templates
             {templates.length > 0 && (
-              <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-[10px]">{templates.length}</Badge>
+              <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-xs">{templates.length}</Badge>
             )}
           </TabsTrigger>
         </TabsList>
@@ -650,19 +650,19 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
                           return (
                             <div key={s.seat_number} className="flex items-center gap-1">
                               <AttendanceDot status={status} />
-                              <span className="text-[11px]">{s.name || "?"}</span>
+                              <span className="text-xs">{s.name || "?"}</span>
                               {isCoach && hasFlag && (
                                 <span
                                   title={[
-                                    lowEnergy ? `⚡ Energy: ${wellness.energy}/10` : null,
-                                    highSoreness ? `💪 Soreness: ${wellness.soreness}/10` : null,
+                                    lowEnergy ? `Energy: ${wellness.energy}/10` : null,
+                                    highSoreness ? `Soreness: ${wellness.soreness}/10` : null,
                                     poorSleep ? `😴 Sleep: ${wellness.sleep_hours}h` : null,
                                   ].filter(Boolean).join(" | ")}
-                                  className="text-warning text-[10px]">⚠</span>
+                                  className="text-warning text-xs">⚠</span>
                               )}
                               {isCoach && (
                                 <select
-                                  className="text-[10px] border rounded px-0.5 py-0 bg-background"
+                                  className="text-xs border rounded px-0.5 py-0 bg-background"
                                   value={status}
                                   onChange={e => overrideAttendance.mutate({ lineupId: lineup.id, userId: s.user_id!, status: e.target.value })}
                                 >

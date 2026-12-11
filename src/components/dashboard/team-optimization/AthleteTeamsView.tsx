@@ -72,10 +72,10 @@ const AthleteRosterTab = ({ teamMembers, profile }: { teamMembers: any[]; profil
                     <span className="text-sm font-medium text-foreground truncate">
                       {p?.full_name || p?.username || "Athlete"}
                     </span>
-                    {isMe && <Badge className="text-[10px] px-1 py-0 h-4 bg-primary text-primary-foreground">You</Badge>}
-                    {isCox && <Badge className="text-[10px] px-1 py-0 h-4 bg-warning text-background">COX</Badge>}
-                    {isCoach && <Badge className="text-[10px] px-1 py-0 h-4 bg-primary text-primary-foreground">COACH</Badge>}
-                    {!isCox && !isCoach && <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">ATHLETE</Badge>}
+                    {isMe && <Badge className="text-xs px-1 py-0 h-4 bg-primary text-primary-foreground">You</Badge>}
+                    {isCox && <Badge className="text-xs px-1 py-0 h-4 bg-warning text-background">COX</Badge>}
+                    {isCoach && <Badge className="text-xs px-1 py-0 h-4 bg-primary text-primary-foreground">COACH</Badge>}
+                    {!isCox && !isCoach && <Badge variant="outline" className="text-xs px-1 py-0 h-4">ATHLETE</Badge>}
                   </div>
                   {p?.grad_year && (
                     <p className="text-xs text-muted-foreground">Class of {p.grad_year}</p>
@@ -148,7 +148,7 @@ const AthleteRegattasTab = ({ teamId }: { teamId: string }) => {
                       {Array.isArray(r.events) && r.events.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {r.events.map((ev: string, i: number) => (
-                            <Badge key={i} variant="outline" className="text-[10px] px-1.5 py-0">{ev}</Badge>
+                            <Badge key={i} variant="outline" className="text-xs px-1.5 py-0">{ev}</Badge>
                           ))}
                         </div>
                       )}
@@ -324,7 +324,7 @@ const AthleteTeamsView = ({
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   {label}
                   {showBadge && (
-                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-[9px] text-background flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-xs text-background flex items-center justify-center">
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}

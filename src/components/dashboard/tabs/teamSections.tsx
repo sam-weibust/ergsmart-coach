@@ -94,7 +94,7 @@ export function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh:
               if (error) setError(null);
             }}
             onKeyDown={(e) => e.key === "Enter" && join.mutate()}
-            className="text-center text-lg font-mono tracking-widest uppercase"
+            className="text-center text-lg font-mono tracking-wider uppercase"
             autoCapitalize="characters"
           />
           {error && <p className="text-sm text-destructive text-center">{error}</p>}

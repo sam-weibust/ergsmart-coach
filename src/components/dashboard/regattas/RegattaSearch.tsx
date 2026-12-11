@@ -61,7 +61,7 @@ function placementBadge(p: number | null) {
 
 function MatchBadge({ label }: { label: string }) {
   return (
-    <Badge variant="outline" className="text-[10px] h-4 font-normal text-muted-foreground">
+    <Badge variant="outline" className="text-xs h-4 font-normal text-muted-foreground">
       {label}
     </Badge>
   );

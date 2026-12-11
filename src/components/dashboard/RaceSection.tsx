@@ -536,8 +536,8 @@ export default function RaceSection() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground text-lg mb-4 uppercase tracking-widest">Race starts in</p>
-          <div className="text-[12rem] font-black tabular-nums leading-none text-foreground drop-shadow-2xl">
+          <p className="text-muted-foreground text-lg mb-4 uppercase tracking-wider">Race starts in</p>
+          <div className="text-[12rem] font-bold tabular-nums leading-none text-foreground drop-shadow-overlay">
             {countdown > 0 ? countdown : <span className="text-[rgb(var(--success))]">GO!</span>}
           </div>
           <p className="text-muted-foreground mt-6">{room?.distance}m — {participants.length} athletes</p>
@@ -654,7 +654,7 @@ export default function RaceSection() {
               { label: "Time",  value: fmtTime(bleDataRef.current.elapsedTime) },
             ].map(s => (
               <div key={s.label}>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{s.label}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wider">{s.label}</div>
                 <div className="font-mono font-bold text-[rgb(var(--success))] text-lg leading-tight">{s.value}</div>
               </div>
             ))}
@@ -802,9 +802,9 @@ export default function RaceSection() {
         <div className="flex-1 p-4 space-y-4">
           {/* Room code */}
           <div className="bg-muted border border-border rounded-lg p-5 text-center">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Room Code</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Room Code</p>
             <div className="flex items-center justify-center gap-3">
-              <span className="text-4xl font-black tracking-[0.2em] font-mono text-foreground">{room.room_code}</span>
+              <span className="text-4xl font-bold tracking-wider font-mono text-foreground">{room.room_code}</span>
               <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground h-8 w-8 p-0" onClick={() => {
                 navigator.clipboard.writeText(room.room_code);
                 toast({ title: "Copied!", description: room.room_code });
@@ -829,7 +829,7 @@ export default function RaceSection() {
                   </div>
                   <span className={`flex-1 text-sm font-medium ${p.user_id === myUserId ? "text-success" : "text-foreground"}`}>
                     {p.display_name}
-                    {p.user_id === room.creator_id && <span className="ml-1.5 text-[10px] text-[rgb(var(--warning))] bg-[rgb(var(--warning))]/10 px-1.5 py-0.5 rounded">HOST</span>}
+                    {p.user_id === room.creator_id && <span className="ml-1.5 text-xs text-[rgb(var(--warning))] bg-[rgb(var(--warning))]/10 px-1.5 py-0.5 rounded">HOST</span>}
                     {p.user_id === myUserId && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
                   </span>
                   {p.erg_score_2k && <span className="text-xs text-muted-foreground font-mono">{fmtPace(p.erg_score_2k)}</span>}
@@ -990,7 +990,7 @@ export default function RaceSection() {
               value={joinCode}
               onChange={e => setJoinCode(e.target.value.toUpperCase())}
               onKeyDown={e => e.key === "Enter" && joinCode.length >= 4 && joinRoom(joinCode)}
-              className="font-mono tracking-widest uppercase text-center text-base h-11"
+              className="font-mono tracking-wider uppercase text-center text-base h-11"
               maxLength={6}
             />
             <Button
@@ -1022,7 +1022,7 @@ export default function RaceSection() {
               <div key={label} className="space-y-1">
                 <Icon className="h-5 w-5 text-primary mx-auto" />
                 <p className="text-xs font-semibold text-foreground">{label}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             ))}
           </div>

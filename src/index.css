@@ -18,39 +18,13 @@
    design-tokens.css variable — see the `colors` block there for the map.
 
    Previously this file held a deliberate light theme (white background, navy
-   accent, Proxima Nova/Arial Black) with dark mode disabled outright.
+   accent, a different typeface) with dark mode disabled outright.
    That decision is reversed here at the user's explicit direction: this is a
    full dark redesign of the coach/athlete app experience, not a toggle.
    src/pages/LandingPage.tsx has its own separate, already-shipped design
    system and does not consume these variables, so it is unaffected.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Kept for src/pages/LandingPage.tsx, which still sets these font-families
-   directly and does not go through --font-body/--font-display below. */
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova-500.ttf') format('truetype');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova-600.ttf') format('truetype');
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Proxima Nova';
-  src: url('/fonts/proxima-nova-700.ttf') format('truetype');
-  font-weight: 700;
-  font-display: swap;
-}
 
 @layer base {
   :root {
@@ -132,7 +106,7 @@
     --shadow-overlay: 0 16px 48px 0 rgb(var(--canvas) / 0.8);
 
     /* Legacy aliases mapped onto the tokens above */
-    --shadow-glow: 0 0 24px 0 rgb(var(--accent) / 0.25);
+    --shadow-glow: var(--shadow-raised); /* glows removed: depth comes from surfaces, not light */
     --shadow-glow-secondary: var(--shadow-floating-strong);
     --shadow-soft: var(--shadow-floating);
     --shadow-medium: var(--shadow-floating-strong);

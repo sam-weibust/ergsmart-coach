@@ -128,7 +128,7 @@ const AttendancePrompt = ({ teamId, userId }: Props) => {
               </p>
               {lineup.workout_plan && (
                 <div className="mb-3 p-2 rounded bg-foreground/50 border-l-2 border-primary/40">
-                  <p className="text-[10px] font-semibold text-muted-foreground mb-0.5">PLANNED WORKOUT</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-0.5">PLANNED WORKOUT</p>
                   <p className="text-xs whitespace-pre-wrap">{lineup.workout_plan}</p>
                 </div>
               )}

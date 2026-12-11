@@ -28,10 +28,10 @@ const getRatingColor = (rating: string) => {
 
 const getRatingLabel = (rating: string) => {
   switch (rating) {
-    case "excellent": return "Excellent! 🏆";
-    case "good": return "Good Work! 💪";
-    case "average": return "Solid Effort 👍";
-    case "needs_improvement": return "Keep Going 🚀";
+    case "excellent": return "Excellent";
+    case "good": return "Good work";
+    case "average": return "Solid effort";
+    case "needs_improvement": return "Keep going";
     default: return rating;
   }
 };
@@ -105,7 +105,7 @@ export const WorkoutFeedback = ({ feedback, onDismiss }: WorkoutFeedbackProps) =
 
         {feedback.progressNote && (
           <p className="text-xs text-muted-foreground italic border-t pt-3">
-            📈 {feedback.progressNote}
+            {feedback.progressNote}
           </p>
         )}
 

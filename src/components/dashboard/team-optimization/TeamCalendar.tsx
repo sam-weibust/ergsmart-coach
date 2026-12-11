@@ -330,14 +330,14 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                   {dayEvents.slice(0, 2).map((ev: any) => (
                     <span
                       key={ev.id}
-                      className="block w-full text-[9px] leading-tight px-1 py-0.5 rounded text-foreground truncate mb-0.5"
+                      className="block w-full text-xs leading-tight px-1 py-0.5 rounded text-foreground truncate mb-0.5"
                       style={{ background: getEventColor(ev.event_type) + "33" }}
                     >
                       {ev.title}
                     </span>
                   ))}
                   {dayEvents.length > 2 && (
-                    <span className="text-[9px] text-muted-foreground">+{dayEvents.length - 2} more</span>
+                    <span className="text-xs text-muted-foreground">+{dayEvents.length - 2} more</span>
                   )}
                   {/* Add event button (coaches only) */}
                   {isCoach && (
@@ -390,13 +390,13 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-sm">{ev.title}</span>
                       <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full text-foreground font-medium"
+                        className="text-xs px-1.5 py-0.5 rounded-full text-foreground font-medium"
                         style={{ background: getEventColor(ev.event_type) + "33" }}
                       >
                         {EVENT_TYPES.find(t => t.value === ev.event_type)?.label ?? ev.event_type}
                       </span>
                       {ev.visible_to?.type === "coaches_only" && (
-                        <span className="text-[10px] text-muted-foreground border border-border rounded-full px-1.5 py-0.5">Coaches Only</span>
+                        <span className="text-xs text-muted-foreground border border-border rounded-full px-1.5 py-0.5">Coaches Only</span>
                       )}
                     </div>
                     {(ev.start_time || ev.location) && (

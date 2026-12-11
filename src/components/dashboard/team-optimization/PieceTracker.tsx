@@ -144,12 +144,12 @@ const PieceTracker = ({ sessionId, teamId, userId, readOnly = false }: Props) =>
           const typeLabel = PIECE_TYPES.find(t => t.value === p.piece_type)?.label || p.piece_type;
           return (
             <div key={p.id} className="flex items-start gap-2 p-2 rounded-lg border text-xs">
-              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 font-bold text-primary text-[10px]">
+              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 font-bold text-primary text-xs">
                 {p.piece_number}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                  <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">{typeLabel}</Badge>
+                  <Badge variant="outline" className="text-xs px-1 py-0 h-4">{typeLabel}</Badge>
                   {p.distance && <span>{p.distance}m</span>}
                   {p.time_seconds && <span className="font-mono">{formatTime(p.time_seconds)}</span>}
                   {p.average_split_seconds && (
@@ -169,7 +169,7 @@ const PieceTracker = ({ sessionId, teamId, userId, readOnly = false }: Props) =>
                 {Array.isArray(p.splits) && p.splits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {p.splits.map((sp: any, i: number) => sp != null && sp.split_seconds != null ? (
-                      <span key={i} className="font-mono px-1 py-0.5 rounded bg-muted text-[10px]">
+                      <span key={i} className="font-mono px-1 py-0.5 rounded bg-muted text-xs">
                         {formatSplit(sp.split_seconds)}
                       </span>
                     ) : null)}

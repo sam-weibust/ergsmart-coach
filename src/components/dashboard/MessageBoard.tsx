@@ -124,7 +124,7 @@ export const MessageBoard = ({ teamId, friendId, currentUserId, title }: Message
                   className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
+                    className={`max-w-[85%] rounded-xl px-4 py-2.5 ${
                       isOwn
                         ? "bg-primary text-primary-foreground rounded-br-sm"
                         : "bg-muted rounded-bl-sm"
@@ -135,7 +135,7 @@ export const MessageBoard = ({ teamId, friendId, currentUserId, title }: Message
                     )}
                     <p className="text-sm break-words">{msg.content}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground mt-1 px-1">
+                  <span className="text-xs text-muted-foreground mt-1 px-1">
                     {formatTime(msg.created_at)}
                   </span>
                 </div>

@@ -1,22 +1,23 @@
 import { useNavigate } from "react-router-dom";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
+import { CalendarDays, CalendarRange, ClipboardList, FileText, Flag, Gauge, MessageSquare, Monitor, Ship } from "lucide-react";
 
 const Coaches = () => {
   const navigate = useNavigate();
 
   const problemCards = [
     {
-      icon: "📋",
+      icon: ClipboardList,
       title: "Lineups in Group Texts",
       desc: "Boat lineups built in Excel and sent by text mean version conflicts, no history, and athletes who never saw the change.",
     },
     {
-      icon: "🖥️",
+      icon: Monitor,
       title: "Erg Results Everywhere",
       desc: "Scores scattered across Concept2 logbooks, screenshots and clipboards, never collected against the piece you assigned.",
     },
     {
-      icon: "📄",
+      icon: FileText,
       title: "One Plan, Thirty Paces",
       desc: "A season plan in a spreadsheet can't give every athlete their own targets, and nobody can see who actually did the work.",
     },
@@ -24,32 +25,32 @@ const Coaches = () => {
 
   const featureCards = [
     {
-      icon: "📅",
+      icon: CalendarDays,
       title: "Coach Today",
       desc: "Draft today's workout and publish it when you're ready; drafts stay hidden from athletes. Take attendance with live check-ins and see who is at practice before launch.",
     },
     {
-      icon: "🚣",
+      icon: Ship,
       title: "Lineups + Optimizer",
       desc: "Assign athletes seat by seat, coxswain to bow, and publish so everyone sees their boat. The AI lineup optimizer weighs erg, on-water and seat race data.",
     },
     {
-      icon: "⚡",
+      icon: Gauge,
       title: "Erg Piece Assignments",
       desc: "Assign pieces with targets relative to each athlete's 2K and collect results as they come in. Concept2 sync brings team results onto the team leaderboard.",
     },
     {
-      icon: "🗓️",
+      icon: CalendarRange,
       title: "Team Training Plans",
       desc: "Generate one AI plan for the whole team, personalized to each athlete's 2K, or import the plan you already use from a spreadsheet. Athletes see it on their calendar.",
     },
     {
-      icon: "🏁",
+      icon: Flag,
       title: "Seat Racing",
       desc: "Log piece times and swaps as you race. The system calculates cumulative differentials and ranks automatically.",
     },
     {
-      icon: "💬",
+      icon: MessageSquare,
       title: "Team Communication",
       desc: "A moderated message board, SafeSport-compliant coach messaging, push notifications and weekly progress emails to parents. Coxswains log practice from the launch.",
     },
@@ -62,7 +63,7 @@ const Coaches = () => {
   ];
 
   return (
-    <div className="bg-background text-foreground" style={{ fontFamily: "'Proxima Nova', -apple-system, BlinkMacSystemFont, sans-serif", margin: 0, padding: 0 }}>
+    <div className="bg-background text-foreground" style={{ margin: 0, padding: 0 }}>
       <style>{`
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
         /* Colors come only from the design tokens (src/styles/design-tokens.css). */
@@ -103,7 +104,7 @@ const Coaches = () => {
           onClick={() => navigate("/")}
         >
           <img src={logoIcon} alt="CrewSync" style={{ height: "36px", width: "36px", objectFit: "contain", borderRadius: "8px" }} />
-          <span className="text-foreground" style={{ fontFamily: "'Arial Black', 'Arial Bold', Gadget, Arial, sans-serif", fontWeight: 900, fontSize: "20px", letterSpacing: "-0.02em" }}>CrewSync</span>
+          <span className="text-foreground" style={{ fontWeight: 700, fontSize: "20px", letterSpacing: "-0.02em" }}>CrewSync</span>
         </div>
         <div className="nav-links-row" style={{ display: "flex", alignItems: "center", gap: "28px" }}>
           <a href="/" className="nav-link" onClick={(e) => { e.preventDefault(); navigate("/"); }}>Home</a>
@@ -127,7 +128,7 @@ const Coaches = () => {
           <span className="bg-surface-2 border border-border-strong text-foreground" style={{ display: "inline-block", fontSize: "12px", fontWeight: 700, padding: "6px 16px", borderRadius: "100px", marginBottom: "28px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
             FOR COACHES
           </span>
-          <h1 className="text-foreground" style={{ fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 900, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
+          <h1 className="text-foreground" style={{ fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 700, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
             Run Your Whole Team<br />From One Place.
           </h1>
           <p className="text-muted-foreground" style={{ fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 0 44px", maxWidth: "600px" }}>
@@ -160,7 +161,7 @@ const Coaches = () => {
       {/* ── PROBLEM SECTION ────────────────────────────────────── */}
       <section className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Coaching is harder than it should be.
           </h2>
           <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", marginBottom: "48px", maxWidth: "560px", margin: "0 auto 48px" }}>
@@ -170,7 +171,7 @@ const Coaches = () => {
             {problemCards.map((card) => (
               <div key={card.title} className="bg-surface-2 border border-border" style={{ borderRadius: "6px", padding: "28px 24px" }}>
                 <span className="inline-flex items-center gap-1.5 bg-destructive/10 border border-destructive/30 text-foreground" style={{ fontSize: "11px", fontWeight: 700, padding: "4px 10px", borderRadius: "100px", marginBottom: "16px", letterSpacing: "0.08em" }}><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-destructive" />PROBLEM</span>
-                <div style={{ fontSize: "28px", marginBottom: "12px" }}>{card.icon}</div>
+                <card.icon className="text-primary" style={{ width: 24, height: 24, marginBottom: "12px" }} strokeWidth={1.75} aria-hidden />
                 <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "16px", margin: "0 0 10px" }}>{card.title}</h3>
                 <p className="text-muted-foreground" style={{ fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
               </div>
@@ -182,7 +183,7 @@ const Coaches = () => {
       {/* ── FEATURES SECTION ───────────────────────────────────── */}
       <section className="bg-background" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Built for how coaches actually work.
           </h2>
           <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", maxWidth: "560px", margin: "0 auto 48px" }}>
@@ -191,7 +192,7 @@ const Coaches = () => {
           <div className="coaches-features-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
             {featureCards.map((card) => (
               <div key={card.title} className="feature-card">
-                <div style={{ fontSize: "28px", marginBottom: "12px" }}>{card.icon}</div>
+                <card.icon className="text-primary" style={{ width: 24, height: 24, marginBottom: "12px" }} strokeWidth={1.75} aria-hidden />
                 <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "15px", margin: "0 0 8px" }}>{card.title}</h3>
                 <p className="text-muted-foreground" style={{ fontSize: "14px", lineHeight: 1.6, margin: 0 }}>{card.desc}</p>
               </div>
@@ -203,37 +204,22 @@ const Coaches = () => {
       {/* ── SOCIAL PROOF ───────────────────────────────────────── */}
       <section className="bg-background" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-          <div className="coaches-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "32px", textAlign: "center", marginBottom: "56px" }}>
+          <div className="coaches-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "32px", textAlign: "center" }}>
             {stats.map(({ value, label }) => (
               <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                <span className="text-foreground" style={{ fontSize: "2.5rem", fontWeight: 800, lineHeight: 1 }}>{value}</span>
+                <span className="text-foreground" style={{ fontSize: "2.5rem", fontWeight: 700, lineHeight: 1 }}>{value}</span>
                 <span className="text-subtle" style={{ fontSize: "13px", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 500 }}>{label}</span>
               </div>
             ))}
           </div>
 
-          {/* Coach quote placeholder */}
-          <div className="bg-surface-1 border border-border-strong" style={{ maxWidth: "640px", margin: "0 auto", borderRadius: "6px", padding: "32px 36px" }}>
-            <p className="text-foreground" style={{ fontSize: "17px", lineHeight: 1.7, margin: "0 0 24px", fontStyle: "italic" }}>
-              "CrewSync gave us one place for everything. Lineup changes take seconds instead of 20 minutes of group texts."
-            </p>
-            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <div className="bg-surface-3" style={{ width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <span className="text-foreground" style={{ fontWeight: 700, fontSize: "16px" }}>C</span>
-              </div>
-              <div>
-                <p className="text-foreground" style={{ fontWeight: 700, fontSize: "14px", margin: "0 0 2px" }}>Coach Placeholder</p>
-                <p className="text-muted-foreground" style={{ fontSize: "13px", margin: 0 }}>Head Coach, University Rowing Program</p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* ── PRICING ────────────────────────────────────────────── */}
       <section className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
         <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 800, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
             Simple pricing for your program.
           </h2>
           <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", marginBottom: "48px" }}>
@@ -246,9 +232,9 @@ const Coaches = () => {
               <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                 FREE DURING BETA
               </div>
-              <h3 className="text-foreground" style={{ fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Team Pro</h3>
+              <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "20px", margin: "16px 0 6px" }}>Team Pro</h3>
               <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Up to 30 athletes</p>
-              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
+              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 700, margin: "12px 0 20px", lineHeight: 1 }}>
                 $49<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -269,9 +255,9 @@ const Coaches = () => {
               <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                 MOST POPULAR
               </div>
-              <h3 className="text-foreground" style={{ fontWeight: 800, fontSize: "20px", margin: "16px 0 6px" }}>Elite Team</h3>
+              <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "20px", margin: "16px 0 6px" }}>Elite Team</h3>
               <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Unlimited athletes</p>
-              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 800, margin: "12px 0 20px", lineHeight: 1 }}>
+              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 700, margin: "12px 0 20px", lineHeight: 1 }}>
                 $99<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
               </p>
               <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -303,7 +289,7 @@ const Coaches = () => {
       {/* ── CTA SECTION ────────────────────────────────────────── */}
       <section className="bg-surface-1 border-t border-border" style={{ padding: "96px 24px", textAlign: "center" }}>
         <div style={{ maxWidth: "640px", margin: "0 auto" }}>
-          <h2 className="text-foreground" style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 900, margin: "0 0 16px", letterSpacing: "-0.03em" }}>
+          <h2 className="text-foreground" style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontWeight: 700, margin: "0 0 16px", letterSpacing: "-0.03em" }}>
             Ready to run practice in CrewSync?
           </h2>
           <p className="text-muted-foreground" style={{ fontSize: "17px", margin: "0 0 40px", lineHeight: 1.6 }}>
@@ -333,7 +319,7 @@ const Coaches = () => {
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
                 <img src={logoIcon} alt="CrewSync" style={{ height: "32px", width: "32px", objectFit: "contain", borderRadius: "6px" }} />
-                <span className="text-foreground" style={{ fontWeight: 800, fontSize: "18px" }}>CrewSync</span>
+                <span className="text-foreground" style={{ fontWeight: 700, fontSize: "18px" }}>CrewSync</span>
               </div>
               <p className="text-muted-foreground" style={{ fontSize: "14px", margin: 0 }}>Built for rowing programs and the coaches who run them.</p>
             </div>

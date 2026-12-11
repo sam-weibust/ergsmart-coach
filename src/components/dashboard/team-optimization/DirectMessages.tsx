@@ -372,19 +372,19 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
             const senderName = senderProfile ? displayName(senderProfile.profile || senderProfile) : "Unknown";
             return (
               <div key={msg.id || i} className={`flex ${isMine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
+                <div className={`max-w-[75%] rounded-xl px-3 py-2 text-sm ${
                   isMine
                     ? "bg-primary text-primary-foreground rounded-br-sm"
                     : "bg-muted rounded-bl-sm"
                 }`}>
-                  {!isMine && <p className="text-[10px] font-semibold mb-0.5 opacity-70">{senderName}</p>}
+                  {!isMine && <p className="text-xs font-semibold mb-0.5 opacity-70">{senderName}</p>}
                   <p>{msg.content}</p>
                   <div className={`flex items-center gap-1 mt-1 ${isMine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                    <span className="text-[10px]">
+                    <span className="text-xs">
                       {new Date(msg.created_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                     </span>
                     {msg.parent_visible && (
-                      <span className="text-[10px] flex items-center gap-0.5">
+                      <span className="text-xs flex items-center gap-0.5">
                         <Eye className="h-2.5 w-2.5" /> Parent
                       </span>
                     )}
@@ -445,7 +445,7 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
       {isCoach && (
         <Card>
           <CardContent className="py-3 space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Send Group Message</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Send Group Message</p>
             <div className="flex gap-2">
               <Select value={groupType} onValueChange={(v) => setGroupType(v as any)}>
                 <SelectTrigger className="flex-1 h-8 text-xs">
@@ -486,7 +486,7 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
         {/* Individual athlete threads for coaches */}
         {isCoach && athletes.length > 0 && (
           <>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-1">Individual Athletes</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Individual Athletes</p>
             {athletes.map((athlete: any) => {
               const key = `individual:${athlete.id}`;
               const thread = threads.find((t) => t.key === key);
@@ -502,7 +502,7 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
                           <div className="flex items-center justify-between">
                             <p className="text-sm font-medium truncate">{displayName(athlete)}</p>
                             {thread?.lastMessage && (
-                              <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
+                              <span className="text-xs text-muted-foreground shrink-0 ml-2">
                                 {new Date(thread.lastMessage.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                               </span>
                             )}
@@ -535,11 +535,11 @@ const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode =
                     <div className="flex items-center gap-2 justify-between">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <p className="text-sm font-medium truncate">{thread.label}</p>
-                        {thread.isGroup && <Badge variant="outline" className="text-[10px] px-1 h-4 shrink-0">Group</Badge>}
-                        {thread.key === "coach-thread" && <Badge variant="outline" className="text-[10px] px-1 h-4 shrink-0 text-foreground border-primary/30">SafeSport</Badge>}
+                        {thread.isGroup && <Badge variant="outline" className="text-xs px-1 h-4 shrink-0">Group</Badge>}
+                        {thread.key === "coach-thread" && <Badge variant="outline" className="text-xs px-1 h-4 shrink-0 text-foreground border-primary/30">SafeSport</Badge>}
                       </div>
                       {thread.lastMessage && (
-                        <span className="text-[10px] text-muted-foreground shrink-0">
+                        <span className="text-xs text-muted-foreground shrink-0">
                           {new Date(thread.lastMessage.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                         </span>
                       )}

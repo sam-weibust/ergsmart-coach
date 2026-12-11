@@ -30,7 +30,7 @@ const tierColors: Record<TierLevel, string> = {
   silver: "bg-subtle text-foreground",
   gold: "bg-warning text-background",
   platinum: "bg-primary text-background",
-  diamond: "bg-gradient-to-r from-primary via-primary to-primary text-foreground",
+  diamond: "bg-primary text-primary-foreground",
 };
 
 const tierBorderColors: Record<TierLevel, string> = {
@@ -363,7 +363,7 @@ export const AwardsSection = ({ profile }: AwardsSectionProps) => {
                 <Badge className={tierColors.diamond}>{tierCounts.diamond} 💎</Badge>
               )}
               {tierCounts.platinum && (
-                <Badge className={tierColors.platinum}>{tierCounts.platinum} ⭐</Badge>
+                <Badge className={tierColors.platinum}>{tierCounts.platinum}</Badge>
               )}
               {tierCounts.gold && (
                 <Badge className={tierColors.gold}>{tierCounts.gold} 🥇</Badge>

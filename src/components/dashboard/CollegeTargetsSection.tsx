@@ -162,7 +162,7 @@ export const CollegeTargetsSection = () => {
         Object.entries(grouped).map(([div, divTargets]) =>
           divTargets.length === 0 ? null : (
             <div key={div}>
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">{div} Schools</h3>
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">{div} Schools</h3>
               <div className="space-y-3">
                 {divTargets.map((t: any) => (
                   <Card key={t.id} className="overflow-hidden">

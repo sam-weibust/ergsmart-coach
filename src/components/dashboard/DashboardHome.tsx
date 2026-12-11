@@ -366,8 +366,8 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                   </Avatar>
                   <div>
                     <p className="font-bold text-foreground text-sm leading-tight">{name}</p>
-                    {gradYear && <Badge variant="secondary" className="text-[10px] mt-0.5 bg-foreground/10 text-muted-foreground border-0">{gradYear}</Badge>}
-                    {school && <p className="text-[10px] text-subtle mt-0.5 leading-tight">{school}</p>}
+                    {gradYear && <Badge variant="secondary" className="text-xs mt-0.5 bg-foreground/10 text-muted-foreground border-0">{gradYear}</Badge>}
+                    {school && <p className="text-xs text-subtle mt-0.5 leading-tight">{school}</p>}
                   </div>
                 </div>
                 <Button
@@ -383,18 +383,18 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
               <div className="grid grid-cols-3 gap-2 mt-3">
                 <div className="text-center">
                   <p className="text-lg font-bold text-foreground">{current2kDisplay}</p>
-                  <p className="text-[10px] text-subtle">Best 2K</p>
+                  <p className="text-xs text-subtle">Best 2K</p>
                 </div>
                 <div className="text-center">
                   <p className="text-lg font-bold text-foreground">{wkg ? `${wkg}` : "--"}</p>
-                  <p className="text-[10px] text-subtle">W/kg</p>
+                  <p className="text-xs text-subtle">W/kg</p>
                 </div>
                 <div className="text-center">
                   <div className="flex items-center justify-center gap-1">
                     <Flame className="h-4 w-4 text-warning" />
                     <p className="text-lg font-bold text-foreground">{streak}</p>
                   </div>
-                  <p className="text-[10px] text-subtle">Streak</p>
+                  <p className="text-xs text-subtle">Streak</p>
                 </div>
               </div>
             </CardContent>
@@ -407,7 +407,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
               <CardContent className="p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Calendar className="h-3.5 w-3.5 text-primary" />
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Today</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Today</span>
                 </div>
                 {todaySessionSummary ? (
                   <p className="text-xs font-medium text-foreground line-clamp-2">{todaySessionSummary}</p>
@@ -422,12 +422,12 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
               <CardContent className="p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Activity className="h-3.5 w-3.5 text-success" />
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Fatigue</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fatigue</span>
                 </div>
                 <p className="text-xs font-medium text-foreground">
                   {streak > 5 ? "Moderate" : streak > 2 ? "Low" : "Fresh"}
                 </p>
-                <p className="text-[10px] text-muted-foreground">{streak} day run</p>
+                <p className="text-xs text-muted-foreground">{streak} day run</p>
               </CardContent>
             </Card>
 
@@ -439,10 +439,10 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
               <CardContent className="p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Zap className="h-3.5 w-3.5 text-warning" />
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">AI Coach</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">AI Coach</span>
                 </div>
                 <p className="text-xs font-medium text-foreground">Active</p>
-                <p className="text-[10px] text-primary">Ask now →</p>
+                <p className="text-xs text-primary">Ask now →</p>
               </CardContent>
             </Card>
 
@@ -451,12 +451,12 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
               <CardContent className="p-3">
                 <div className="flex items-center gap-2 mb-1">
                   <Trophy className="h-3.5 w-3.5 text-warning" />
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Regatta</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Regatta</span>
                 </div>
                 {nextRegatta ? (
                   <>
                     <p className="text-xs font-medium text-foreground line-clamp-1">{nextRegatta.name}</p>
-                    <p className="text-[10px] text-primary font-semibold">
+                    <p className="text-xs text-primary font-semibold">
                       {daysToRegatta === null ? "" : daysToRegatta === 0 ? "Today!" : daysToRegatta === 1 ? "Tomorrow" : `${daysToRegatta}d away`}
                     </p>
                   </>
@@ -490,7 +490,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                     <Moon className="h-4.5 w-4.5 text-primary" style={{ width: 18, height: 18 }} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Recovery</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Recovery</p>
                     <div className="flex items-center gap-2 mt-0.5">
                       {recoveryScore !== null && recoveryScore !== undefined ? (
                         <>
@@ -505,7 +505,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                             {(recoveryScore?.score ?? 0) >= 75 ? "Good" : (recoveryScore?.score ?? 0) >= 50 ? "Moderate" : "Low"}
                           </span>
                           {recoveryScore?.fromWhoop && (
-                            <span className="text-[10px] font-medium px-1 py-0.5 rounded bg-destructive/10 text-foreground">Whoop</span>
+                            <span className="text-xs font-medium px-1 py-0.5 rounded bg-destructive/10 text-foreground">Whoop</span>
                           )}
                         </>
                       ) : (
@@ -585,7 +585,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                           <p className="text-xs font-medium text-foreground">
                             {w.distance ? `${(w.distance / 1000).toFixed(1)}k erg` : "Erg workout"}
                           </p>
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {w.workout_date ? new Date(w.workout_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""}
                           </p>
                         </div>
@@ -595,7 +595,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                           <p className="text-xs font-mono font-semibold text-foreground">{formatInterval(w.avg_split)}</p>
                         )}
                         {w.duration && (
-                          <p className="text-[10px] text-muted-foreground">{formatInterval(w.duration)}</p>
+                          <p className="text-xs text-muted-foreground">{formatInterval(w.duration)}</p>
                         )}
                       </div>
                     </div>
@@ -685,8 +685,8 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-[11px] font-semibold text-foreground truncate">{authorName}</p>
-                            <span className="text-[10px] text-muted-foreground shrink-0">{timeAgo(msg.created_at)}</span>
+                            <p className="text-xs font-semibold text-foreground truncate">{authorName}</p>
+                            <span className="text-xs text-muted-foreground shrink-0">{timeAgo(msg.created_at)}</span>
                           </div>
                           <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{msg.content}</p>
                         </div>
@@ -727,7 +727,7 @@ export function DashboardHome({ profile, navTo }: DashboardHomeProps) {
                   {weeklyChallenge.goal_value && (
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">Goal: {weeklyChallenge.goal_value} {weeklyChallenge.unit}</span>
-                      <Badge variant="secondary" className="text-[10px]">{weeklyChallenge.points} pts</Badge>
+                      <Badge variant="secondary" className="text-xs">{weeklyChallenge.points} pts</Badge>
                     </div>
                   )}
                   <Button size="sm" variant="outline" className="w-full h-8 text-xs" onClick={() => navTo("competition", "challenges")}>

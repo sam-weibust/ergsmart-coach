@@ -285,7 +285,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                 return (
                   <div key={en.id} className="border border-border rounded p-2 text-center">
                     <div className="text-xl font-bold text-primary">{en.erg_number}</div>
-                    <div className="text-[10px] text-muted-foreground truncate">{displayName(member?.profile)}</div>
+                    <div className="text-xs text-muted-foreground truncate">{displayName(member?.profile)}</div>
                   </div>
                 );
               })}
@@ -315,19 +315,19 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium">{displayName(member?.profile)}</span>
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${STATUS_COLORS[result.status] || ""}`}>
+                        <Badge variant="outline" className={`text-xs px-1.5 py-0 ${STATUS_COLORS[result.status] || ""}`}>
                           {result.status === "excused" && attendance?.status === "absent" ? "Excused — Absent" : result.status}
                         </Badge>
                         {loggedBy && result.logged_by_role === "coxswain" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
                             Logged by {displayName(loggedBy)}
                           </Badge>
                         )}
                         {result.logged_by_role === "athlete" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-success/10 text-success border-success/20">Self</Badge>
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-success/10 text-success border-success/20">Self</Badge>
                         )}
                         {result.erg_score_id && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">C2 Sync</Badge>
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">C2 Sync</Badge>
                         )}
                       </div>
                     </div>
@@ -430,7 +430,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                     else next.add(m.user_id);
                     return next;
                   })}
-                  className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                  className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
                     hiddenAthletes.has(m.user_id)
                       ? "border-border text-muted-foreground"
                       : "border-transparent text-foreground"

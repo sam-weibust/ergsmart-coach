@@ -154,7 +154,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
   return (
     <div className="flex flex-col h-full bg-card border border-border rounded-xl overflow-hidden" style={{ touchAction: "manipulation" }}>
       {/* AI Disclaimer */}
-      <div className="px-3 py-1.5 bg-primary/10 border-b border-primary/30 text-[10px] text-foreground text-center">
+      <div className="px-3 py-1.5 bg-primary/10 border-b border-primary/30 text-xs text-foreground text-center">
         AI-generated advice only. Consult a qualified coach. Not responsible for injuries.
       </div>
       {/* Header */}
@@ -165,7 +165,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">AI Coach</p>
-            <p className="text-[10px] text-subtle">Powered by Claude</p>
+            <p className="text-xs text-subtle">Powered by Claude</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -209,7 +209,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
                         <Bot className="h-3 w-3 text-primary" />
                       </div>
                     )}
-                    <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                    <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                       {msg.role === "assistant" ? (
                         <div className="prose prose-sm prose-invert max-w-none text-xs leading-relaxed">
                           <ReactMarkdown>{msg.content}</ReactMarkdown>
@@ -230,7 +230,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
                     <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <Bot className="h-3 w-3 text-primary" />
                     </div>
-                    <div className="bg-muted rounded-2xl px-3 py-2">
+                    <div className="bg-muted rounded-xl px-3 py-2">
                       <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                     </div>
                   </div>

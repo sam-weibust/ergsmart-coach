@@ -104,7 +104,7 @@ export default function RecruitingPortalPage() {
           )}
           <div className="flex-1">
             <p className="text-muted-foreground text-xs font-semibold uppercase tracking-wider mb-1">Recruiting Portal</p>
-            <h1 className="text-2xl font-black">{team.name}</h1>
+            <h1 className="text-2xl font-bold">{team.name}</h1>
             {coachName && <p className="text-muted-foreground text-sm mt-0.5">Head Coach: {coachName}</p>}
           </div>
           {coachName && (
@@ -159,12 +159,12 @@ export default function RecruitingPortalPage() {
 
                 <div className="grid grid-cols-2 gap-2 text-center">
                   <div className="bg-muted/50 rounded-lg py-2">
-                    <p className="text-sm font-black text-foreground">{formatSplit(a.best_2k_seconds)}</p>
-                    <p className="text-[10px] text-muted-foreground">Best 2K</p>
+                    <p className="text-sm font-bold text-foreground">{formatSplit(a.best_2k_seconds)}</p>
+                    <p className="text-xs text-muted-foreground">Best 2K</p>
                   </div>
                   <div className="bg-muted/50 rounded-lg py-2">
-                    <p className="text-sm font-black text-foreground">{formatSplit(a.best_6k_seconds)}</p>
-                    <p className="text-[10px] text-muted-foreground">Best 6K</p>
+                    <p className="text-sm font-bold text-foreground">{formatSplit(a.best_6k_seconds)}</p>
+                    <p className="text-xs text-muted-foreground">Best 6K</p>
                   </div>
                 </div>
 

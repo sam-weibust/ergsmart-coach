@@ -294,7 +294,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
     ? `${Math.floor(displayHeightIn / 12)}'${displayHeightIn % 12}"`
     : null;
 
-  // ⭐ STANDARDIZED: predict-recruitment via fetch() with Authorization + user_id
+  // STANDARDIZED: predict-recruitment via fetch() with Authorization + user_id
   const generatePrediction = async () => {
     if (!activeProfile) return;
 
@@ -429,7 +429,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
           {activeProfile && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">
                   Weight
                 </p>
                 <p className="font-bold text-sm">
@@ -437,19 +437,19 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
                 </p>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">
                   Height
                 </p>
                 <p className="font-bold text-sm">{displayHeight || "—"}</p>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">
                   Age
                 </p>
                 <p className="font-bold text-sm">{activeProfile.age || "—"}</p>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/50 border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">
                   Gender
                 </p>
                 <p className="font-bold text-sm capitalize">{gender}</p>
@@ -478,7 +478,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
               <div className="space-y-1">
                 <Label
                   htmlFor="recruit-2k"
-                  className="text-[10px] text-muted-foreground uppercase"
+                  className="text-xs text-muted-foreground uppercase"
                 >
                   2K Time
                 </Label>
@@ -493,7 +493,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
               <div className="space-y-1">
                 <Label
                   htmlFor="recruit-5k"
-                  className="text-[10px] text-muted-foreground uppercase"
+                  className="text-xs text-muted-foreground uppercase"
                 >
                   5K Time
                 </Label>
@@ -508,7 +508,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
               <div className="space-y-1">
                 <Label
                   htmlFor="recruit-6k"
-                  className="text-[10px] text-muted-foreground uppercase"
+                  className="text-xs text-muted-foreground uppercase"
                 >
                   6K Time
                 </Label>
@@ -542,7 +542,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
                 value={gpa}
                 onChange={(e) => setGpa(e.target.value)}
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Academic eligibility matters — especially for D1/D3
               </p>
             </div>
@@ -635,7 +635,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
           </div>
 
           {latestPrediction && (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Last prediction:{" "}
               {new Date(latestPrediction.created_at).toLocaleString()}
             </p>
@@ -681,20 +681,20 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
                         {i === 0 && (
                           <Badge
                             variant="secondary"
-                            className="text-[10px]"
+                            className="text-xs"
                           >
                             Latest
                           </Badge>
                         )}
                       </div>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {new Date(p.created_at).toLocaleDateString()}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                       {pred.overall_assessment}
                     </p>
-                    <div className="flex gap-3 mt-2 text-[10px] text-muted-foreground">
+                    <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
                       {snapWeight && <span>Weight: {snapWeight} lbs</span>}
                       {gSnap?.current_2k_time && (
                         <span>2K: {gSnap.current_2k_time}</span>
@@ -852,12 +852,12 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
                                   {school.school}
                                 </p>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                                  <span className="text-xs text-muted-foreground uppercase tracking-wider">
                                     {school.division}
                                   </span>
                                   <Badge
                                     variant="outline"
-                                    className="text-[10px] px-1.5 py-0"
+                                    className="text-xs px-1.5 py-0"
                                   >
                                     {school.type}
                                   </Badge>
@@ -925,7 +925,7 @@ const RecruitmentSection = ({ profile }: RecruitmentSectionProps) => {
               </Card>
             )}
 
-          <p className="text-[10px] text-muted-foreground text-center px-4">
+          <p className="text-xs text-muted-foreground text-center px-4">
             These predictions are AI-generated estimates based on publicly
             available recruiting data. Actual recruitment depends on many
             factors including academics, team needs, coaching relationships, and

@@ -43,9 +43,8 @@ function CompletionScreen({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-background/60 backdrop-blur-sm">
-      <div className="bg-surface-2 rounded-2xl shadow-2xl p-8 max-w-sm mx-4 text-center animate-in zoom-in-95">
-        <div className="text-5xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold mb-2">You're all set!</h2>
+      <div className="bg-surface-2 rounded-xl shadow-overlay p-8 max-w-sm mx-4 text-center animate-in zoom-in-95">
+                <h2 className="text-2xl font-bold mb-2">You're all set!</h2>
         <p className="text-muted-foreground">Welcome to the team. See you at practice.</p>
       </div>
     </div>
@@ -138,7 +137,7 @@ export function TourOverlay() {
 
       {/* Tooltip card */}
       <div
-        className="z-[9999] shadow-2xl rounded-2xl overflow-hidden"
+        className="z-[9999] shadow-overlay rounded-xl overflow-hidden"
         style={tooltipStyle}
       >
         {/* Accent bar */}
@@ -189,7 +188,7 @@ export function TourOverlay() {
                 onClick={handleNext}
                 className="gap-1"
               >
-                {isLast ? "Done 🎉" : <>Next <ChevronRight size={14} /></>}
+                {isLast ? "Done" : <>Next <ChevronRight size={14} /></>}
               </Button>
             </div>
           </div>

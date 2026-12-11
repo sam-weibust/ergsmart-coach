@@ -255,7 +255,7 @@ function PhilCard({ title, value }: { title: string; value: any }) {
 
   return (
     <div className="rounded-lg border bg-background px-3 py-2.5">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{title}</p>
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{title}</p>
       <p className="text-sm text-foreground line-clamp-3">{text}</p>
     </div>
   );

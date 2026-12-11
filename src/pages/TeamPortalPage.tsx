@@ -94,7 +94,7 @@ export default function TeamPortalPage() {
             <img src={crewsyncLogo} alt="CrewSync" className="h-20 w-20 rounded-lg object-cover shadow-lg" />
           )}
           <div>
-            <h1 className="text-3xl font-black">{team.name}</h1>
+            <h1 className="text-3xl font-bold">{team.name}</h1>
             {coachName && <p className="text-muted-foreground mt-1">Coach: {coachName}</p>}
             {team.portal_description && <p className="text-muted-foreground text-sm mt-1 max-w-md">{team.portal_description}</p>}
           </div>
@@ -106,17 +106,17 @@ export default function TeamPortalPage() {
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-lg border border-border p-4 text-center">
             <Users className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-2xl font-black text-foreground">{team.team_members?.length ?? 0}</p>
+            <p className="text-2xl font-bold text-foreground">{team.team_members?.length ?? 0}</p>
             <p className="text-xs text-muted-foreground mt-1">Athletes</p>
           </div>
           <div className="rounded-lg border border-border p-4 text-center">
             <Trophy className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-2xl font-black text-foreground">{ergStats?.avg2k ? formatSplit(ergStats.avg2k) : "—"}</p>
+            <p className="text-2xl font-bold text-foreground">{ergStats?.avg2k ? formatSplit(ergStats.avg2k) : "—"}</p>
             <p className="text-xs text-muted-foreground mt-1">Avg 2K</p>
           </div>
           <div className="rounded-lg border border-border p-4 text-center">
             <Waves className="h-5 w-5 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-2xl font-black text-foreground">
+            <p className="text-2xl font-bold text-foreground">
               {ergStats?.totalMeters ? `${(ergStats.totalMeters / 1_000_000).toFixed(1)}M` : "—"}
             </p>
             <p className="text-xs text-muted-foreground mt-1">Meters Logged</p>
@@ -136,7 +136,7 @@ export default function TeamPortalPage() {
                   key={m.user_id}
                   className="flex items-center gap-4 px-4 py-3 border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
                 >
-                  <span className="text-sm font-black text-muted-foreground w-5">{i + 1}</span>
+                  <span className="text-sm font-bold text-muted-foreground w-5">{i + 1}</span>
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{m.profile?.full_name || m.profile?.username}</p>
                   </div>

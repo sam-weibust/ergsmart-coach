@@ -106,7 +106,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
             const label = monthLabels.find(m => m.weekIndex === wi);
             return (
               <div key={wi} className="flex flex-col gap-px" style={{ minWidth: 12 }}>
-                <span className="text-[9px] text-subtle whitespace-nowrap">
+                <span className="text-xs text-subtle whitespace-nowrap">
                   {label?.label || ""}
                 </span>
               </div>
@@ -139,7 +139,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
       <div className="flex gap-px mt-1">
         <div className="flex flex-col gap-px mr-1" style={{ minWidth: 16 }}>
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-            <span key={i} className="text-[9px] text-subtle h-3 flex items-center">{i % 2 === 1 ? d : ""}</span>
+            <span key={i} className="text-xs text-subtle h-3 flex items-center">{i % 2 === 1 ? d : ""}</span>
           ))}
         </div>
       </div>

@@ -221,7 +221,7 @@ function BoardCard({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold truncate">{name}</p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ap?.grad_year ? `'${String(ap.grad_year).slice(2)}` : ""}{" "}
             {ap?.best_2k ? fmtSeconds(ap.best_2k.time_seconds) : ""}
           </p>
@@ -229,7 +229,7 @@ function BoardCard({
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); setNotesOpen(!notesOpen); }}
-        className="mt-1.5 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+        className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronDown className={`h-3 w-3 transition-transform ${notesOpen ? "rotate-180" : ""}`} />
         {entry.notes ? "Notes" : "Add notes"}

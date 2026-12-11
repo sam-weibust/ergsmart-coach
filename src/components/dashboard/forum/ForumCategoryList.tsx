@@ -87,7 +87,7 @@ const ForumCategoryList = ({ onSelectCategory }: Props) => {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{(topic.author as any)?.username || "Unknown"}</span>
                       {(topic.author as any)?.user_type === "coach" && (
-                        <Badge variant="outline" className="text-[10px] h-4 py-0 gap-0.5 border-primary text-primary">
+                        <Badge variant="outline" className="text-xs h-4 py-0 gap-0.5 border-primary text-primary">
                           <ShieldCheck className="h-2.5 w-2.5" />Coach
                         </Badge>
                       )}

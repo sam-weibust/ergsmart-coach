@@ -280,7 +280,7 @@ const HistorySection = ({ profile }: HistorySectionProps) => {
   // A single stat box used in the detail grid
   const StatBox = ({ label, value, mono = false }: { label: string; value: string | number; mono?: boolean }) => (
     <div className="bg-muted/50 rounded-lg p-3">
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
       <p className={`text-base font-bold mt-0.5 ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   );
@@ -377,7 +377,7 @@ const HistorySection = ({ profile }: HistorySectionProps) => {
         {/* Intervals table */}
         {intervals.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {intervals.length} {intervals.length === 1 ? "Split" : "Splits / Intervals"}
             </p>
             <div className="overflow-x-auto rounded-lg border border-border">
@@ -743,7 +743,7 @@ const HistorySection = ({ profile }: HistorySectionProps) => {
                         </p>
                       )}
                       {w.heart_rate_average != null && Number(w.heart_rate_average) > 0 && (
-                        <p className="text-[10px] text-muted-foreground">{w.heart_rate_average} bpm</p>
+                        <p className="text-xs text-muted-foreground">{w.heart_rate_average} bpm</p>
                       )}
                     </div>
                   </div>

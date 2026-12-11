@@ -115,7 +115,7 @@ export function FollowedAthletes({ coachId, coachProfile }: Props) {
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold truncate">{name}</p>
                   {athlete.hasNewActivity && (
-                    <Badge className="text-[10px] h-4 bg-primary px-1.5">New Activity</Badge>
+                    <Badge className="text-xs h-4 bg-primary px-1.5">New Activity</Badge>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -126,7 +126,7 @@ export function FollowedAthletes({ coachId, coachProfile }: Props) {
                 <p className="text-xs font-semibold text-foreground">
                   {athlete.best_2k ? fmtSeconds(athlete.best_2k.time_seconds) : "—"}
                 </p>
-                <p className="text-[10px] text-muted-foreground">Best 2k</p>
+                <p className="text-xs text-muted-foreground">Best 2k</p>
               </div>
               {athlete.hasNewActivity && (
                 <Activity className="h-4 w-4 text-primary shrink-0" />

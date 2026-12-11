@@ -740,7 +740,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {diff.changes.map((change) => (
                       <div key={change.seat} className="flex items-center gap-2 bg-card rounded px-2 py-1.5 text-xs">
-                        <Badge variant="outline" className="border-border text-muted-foreground text-[10px] shrink-0">
+                        <Badge variant="outline" className="border-border text-muted-foreground text-xs shrink-0">
                           {change.seat}
                         </Badge>
                         <span className="text-muted-foreground truncate">{change.from}</span>

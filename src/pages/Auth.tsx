@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { stashAuthNext, consumeAuthNext } from "@/lib/authNext";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, Mail, Lock, User, Sparkles, Heart } from "lucide-react";
+import { Loader2, ArrowLeft, Mail, Lock, User } from "lucide-react";
 
 function pwScore(p: string) {
   let s = 0;
@@ -106,7 +106,7 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
               referrer_code: referralCode,
               rewarded_at: new Date().toISOString(),
             });
-            toast.success("🎉 Welcome! You and your referrer both earned a reward!");
+            toast.success("Welcome! You and your referrer both earned a reward.");
           }
         } catch {
           // Referral tracking failure shouldn't block signup
@@ -165,28 +165,16 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left side - Branding panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-surface-1 border-r border-border relative overflow-hidden items-center justify-center p-12">
-        {/* Background decorations */}
-      
         <div className="relative text-center text-foreground max-w-md animate-fade-in">
           <img 
             src={crewsyncLogo} 
             alt="CrewSync" 
-            className="h-20 mx-auto mb-8 rounded-2xl shadow-lg border-2 border-border-strong animate-float" 
+            className="h-16 mx-auto mb-8 rounded-lg border border-border" 
           />
-          <h1 className="text-4xl font-bold mb-4">Welcome to CrewSync</h1>
-          <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-            Your AI-powered rowing coach. Train smarter, get stronger, and reach your peak performance.
+          <h1 className="text-3xl font-bold mb-4">Welcome to CrewSync</h1>
+          <p className="text-muted-foreground text-lg leading-relaxed">
+            Practice, lineups, erg results and training plans for your whole team, in one place.
           </p>
-          <div className="flex items-center justify-center gap-6 text-muted-foreground text-sm [&_svg]:text-primary">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
-              AI Powered
-            </div>
-            <div className="flex items-center gap-2">
-              <Heart className="h-4 w-4" />
-              Made for Rowers
-            </div>
-          </div>
         </div>
       </div>
 

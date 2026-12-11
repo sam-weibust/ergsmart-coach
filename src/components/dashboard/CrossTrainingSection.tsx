@@ -362,7 +362,7 @@ export default function CrossTrainingSection({ profile }: { profile: any }) {
                   <span className="font-medium text-sm">{e.activity_type}</span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] h-4 px-1"
+                    className="text-xs h-4 px-1"
                     style={{ color: ACTIVITY_COLORS[e.activity_type as ActivityType], borderColor: ACTIVITY_COLORS[e.activity_type as ActivityType] + "44" }}
                   >
                     {e.distance ? `${Number(e.distance).toFixed(1)} ${e.distance_unit}` : "—"}

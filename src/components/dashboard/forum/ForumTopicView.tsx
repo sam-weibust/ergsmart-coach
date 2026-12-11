@@ -325,7 +325,7 @@ const ForumTopicView = ({ topicId, topicTitle, onBack }: Props) => {
                         {getDisplayName(post.author)}
                       </span>
                       {(post.author as any)?.user_type === "coach" && (
-                        <Badge variant="outline" className="text-[10px] h-4 py-0 gap-0.5 border-primary text-primary">
+                        <Badge variant="outline" className="text-xs h-4 py-0 gap-0.5 border-primary text-primary">
                           <ShieldCheck className="h-2.5 w-2.5" />Coach
                         </Badge>
                       )}

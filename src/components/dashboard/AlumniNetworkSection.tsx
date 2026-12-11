@@ -193,7 +193,7 @@ const AlumniNetworkSection = () => {
                       >
                         {state}
                         {hasAlumni && count > 1 && (
-                          <span className="absolute -top-1 -right-1 h-4 w-4 bg-secondary text-secondary-foreground rounded-full text-[10px] flex items-center justify-center">{count}</span>
+                          <span className="absolute -top-1 -right-1 h-4 w-4 bg-secondary text-secondary-foreground rounded-full text-xs flex items-center justify-center">{count}</span>
                         )}
                       </div>
                     );

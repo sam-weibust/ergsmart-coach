@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { LogOut, Sparkles, Users, Settings, X, Sun, CalendarRange } from "lucide-react";
+import { LogOut, Users, Settings, X, Sun, CalendarRange, Ship, Megaphone, ClipboardList, Trophy } from "lucide-react";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefresh";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -63,10 +63,10 @@ const SECTION_TO_TAB: Record<string, AthleteTabId> = {
 // ─── ROLE CONSTANTS & VISIBILITY ─────────────────────────────────────────────
 
 const ROLES = [
-  { value: "rower",     label: "Athlete",   description: "I train and compete",           icon: "🚣" },
-  { value: "coxswain",  label: "Coxswain",  description: "I steer and call",              icon: "🎙️" },
-  { value: "coach",     label: "Coach",     description: "I coach a team",                icon: "📋" },
-  { value: "organizer", label: "Organizer", description: "I manage regattas and clubs",   icon: "🏆" },
+  { value: "rower",     label: "Athlete",   description: "I train and compete",           icon: Ship },
+  { value: "coxswain",  label: "Coxswain",  description: "I steer and call",              icon: Megaphone },
+  { value: "coach",     label: "Coach",     description: "I coach a team",                icon: ClipboardList },
+  { value: "organizer", label: "Organizer", description: "I manage regattas and clubs",   icon: Trophy },
 ] as const;
 
 // ─── MAIN DASHBOARD ───────────────────────────────────────────────────────────
@@ -347,11 +347,8 @@ const Dashboard = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-            <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-6 animate-pulse-soft text-primary" />
-          </div>
-          <p className="text-muted-foreground font-medium">Loading your training...</p>
+          <div className="w-8 h-8 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+          <p className="text-sm text-muted-foreground">Loading…</p>
         </div>
       </div>
     );
@@ -456,7 +453,7 @@ const Dashboard = () => {
           onInteractOutside={(e) => e.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Welcome to CrewSync 🚣</DialogTitle>
+            <DialogTitle>Welcome to CrewSync</DialogTitle>
             <DialogDescription>
               Complete your profile so your coach's team plan can be personalized to you.
             </DialogDescription>
@@ -478,7 +475,7 @@ const Dashboard = () => {
                       : "border-border hover:border-primary/50"
                   )}
                 >
-                  <div className="text-2xl mb-1">{role.icon}</div>
+                  <role.icon className="mx-auto mb-2 h-6 w-6 text-primary" strokeWidth={1.75} aria-hidden />
                   <p className="text-sm font-semibold">{role.label}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">{role.description}</p>
                 </button>

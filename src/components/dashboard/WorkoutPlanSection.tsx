@@ -1121,7 +1121,7 @@ const PlanCalendarView = ({ plan }: { plan: WorkoutPlan }) => {
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" /> Erg / Cardio</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-warning inline-block" /> Strength</span>
         <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" /> Rest / Recovery</span>
-        <span className="flex items-center gap-1.5"><span className="text-[13px] leading-none">＋</span> Optional 2nd session</span>
+        <span className="flex items-center gap-1.5"><span className="text-sm leading-none">＋</span> Optional 2nd session</span>
       </div>
       <p className="text-xs text-muted-foreground">
         Week 1 starts {startDate.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
@@ -1189,13 +1189,13 @@ const PlanCalendarView = ({ plan }: { plan: WorkoutPlan }) => {
 
           {selectedWorkout.optionalLabel && (
             <div className="flex items-start gap-2 rounded-md border border-dashed p-2">
-              <Badge variant="secondary" className="text-[10px] shrink-0">Optional</Badge>
+              <Badge variant="secondary" className="text-xs shrink-0">Optional</Badge>
               <span className="text-xs text-muted-foreground">{selectedWorkout.optionalLabel}</span>
             </div>
           )}
 
           {labelMismatch && selectedWorkout.dayLabel && (
-            <p className="text-[11px] text-warning">
+            <p className="text-xs text-warning">
               Plan labels this session "{selectedWorkout.dayLabel}".
             </p>
           )}

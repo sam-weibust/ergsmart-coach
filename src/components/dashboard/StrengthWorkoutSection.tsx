@@ -58,7 +58,7 @@ const StrengthWorkoutSection = ({ profile }: StrengthWorkoutSectionProps) => {
     rest_between_sets: "",
   });
 
-  // ⭐ FIXED: generate-strength via centralized API.
+  // FIXED: generate-strength via centralized API.
   // Wrapped in useDebouncedAction below so a double-tap can't buy two calls.
   const getSuggestionsImpl = async () => {
     setLoadingSuggestions(true);
@@ -123,7 +123,7 @@ const StrengthWorkoutSection = ({ profile }: StrengthWorkoutSectionProps) => {
     setSuggestions([]);
   };
 
-  // ⭐ FIXED: analyze-workout via centralized API
+  // FIXED: analyze-workout via centralized API
   const getAIFeedback = async (savedWorkout: any) => {
     setAnalyzingFeedback(true);
 
@@ -178,7 +178,7 @@ const StrengthWorkoutSection = ({ profile }: StrengthWorkoutSectionProps) => {
     }
   };
 
-  // ⭐ FIXED: save workout + AI feedback (debounced — see handleSave below)
+  // FIXED: save workout + AI feedback (debounced — see handleSave below)
   const handleSaveImpl = async () => {
     if (!profile || !workout.exercise) return;
 

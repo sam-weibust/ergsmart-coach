@@ -203,7 +203,7 @@ const CoachManagement = ({ teamId, teamName, isCoach, profile }: Props) => {
         {/* Pending invites */}
         {pendingInvites.length > 0 && (
           <div className="space-y-1.5 pt-1">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Pending Invites</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Pending Invites</p>
             {pendingInvites.map((invite: any) => (
               <div key={invite.id} className="flex items-center justify-between p-2.5 border border-dashed rounded-lg text-sm">
                 <div>
@@ -225,7 +225,7 @@ const CoachManagement = ({ teamId, teamName, isCoach, profile }: Props) => {
         {/* Invite form */}
         {isHeadCoach && (
           <div className="border-t pt-4 space-y-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Invite a Coach</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Invite a Coach</p>
             <div className="flex gap-2">
               <Input
                 type="email"

@@ -2324,10 +2324,10 @@ function StrokeWatch() {
   })();
 
   return (
-    <div className="flex flex-col h-[calc(100vh-180px)] min-h-[500px] bg-primary rounded-2xl overflow-hidden select-none">
+    <div className="flex flex-col h-[calc(100vh-180px)] min-h-[500px] bg-primary rounded-xl overflow-hidden select-none">
       {/* Top bar: timer + target */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
-        <div className="font-mono text-3xl font-bold text-foreground tracking-widest">
+        <div className="font-mono text-3xl font-bold text-foreground tracking-wider">
           {fmtElapsed(elapsed)}
         </div>
         <div className="flex items-center gap-2">
@@ -2367,7 +2367,7 @@ function StrokeWatch() {
       {/* STROKE button — takes up most of the vertical space */}
       <button
         onPointerDown={handleStroke}
-        className="flex-1 mx-4 rounded-2xl flex items-center justify-center transition-colors active:scale-[0.99] cursor-pointer touch-manipulation"
+        className="flex-1 mx-4 rounded-xl flex items-center justify-center transition-colors active:scale-[0.99] cursor-pointer touch-manipulation"
         style={{
           minHeight: 250,
           // Monochrome flash: the panel is navy, so brightness carries the
@@ -2388,7 +2388,7 @@ function StrokeWatch() {
 
       {/* Rate display */}
       <div className="shrink-0 px-4 pt-4 pb-2 text-center">
-        <div className={`font-black tabular-nums leading-none ${rateColor}`} style={{ fontSize: 80 }}>
+        <div className={`font-bold tabular-nums leading-none ${rateColor}`} style={{ fontSize: 80 }}>
           {rate !== null ? rate : "—"}
         </div>
         <div className="text-subtle text-sm font-medium mt-1">spm</div>
@@ -2402,7 +2402,7 @@ function StrokeWatch() {
       {/* Interval history */}
       {intervals.length > 0 && (
         <div className="shrink-0 px-4 pb-4">
-          <div className="text-subtle text-[10px] uppercase tracking-wider mb-1.5">Last intervals (s)</div>
+          <div className="text-subtle text-xs uppercase tracking-wider mb-1.5">Last intervals (s)</div>
           <div className="flex flex-wrap gap-1.5">
             {intervals.map((iv, i) => (
               <span key={i} className="text-xs font-mono bg-foreground/10 text-muted-foreground px-2 py-0.5 rounded-md">

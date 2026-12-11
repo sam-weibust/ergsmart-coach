@@ -188,7 +188,7 @@ export default function AthleteProfile() {
   if (!profileData || profileData.notPublic) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 text-center px-4">
-        <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-2xl" />
+        <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-xl" />
         <h1 className="text-2xl font-bold">Profile not found</h1>
         <p className="text-muted-foreground">This athlete profile is private or doesn't exist.</p>
         <Button onClick={() => navigate("/")} variant="outline"><ArrowLeft className="h-4 w-4 mr-2" />Go Home</Button>
@@ -261,7 +261,7 @@ export default function AthleteProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-surface-2 to-primary">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-background sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -282,7 +282,7 @@ export default function AthleteProfile() {
         {/* Hero Card */}
         <Card className="overflow-hidden">
           {/* Banner */}
-          <div className="h-24 bg-gradient-to-r from-primary/80 to-primary/40" />
+          <div className="h-24 bg-surface-3" />
           <CardContent className="pt-0 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-12">
               <div className="flex items-end gap-4">
@@ -380,7 +380,7 @@ export default function AthleteProfile() {
                     <>
                       {ap.bio && <Separator />}
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">Personal Statement</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Personal Statement</p>
                         <p className="text-sm leading-relaxed">{ap.personal_statement}</p>
                       </div>
                     </>
@@ -496,16 +496,16 @@ export default function AthleteProfile() {
                       {best2kSeconds ? `${Math.floor(best2kSeconds / 60)}:${String(Math.round(best2kSeconds % 60)).padStart(2, "0")}` : "—"}
                     </div>
                     <div className="text-xs font-semibold mt-0.5">Best 2K</div>
-                    {best2kDate && <div className="text-[11px] text-muted-foreground">{best2kDate}</div>}
-                    {!best2kSeconds && <div className="text-[11px] text-muted-foreground italic">Not set</div>}
+                    {best2kDate && <div className="text-xs text-muted-foreground">{best2kDate}</div>}
+                    {!best2kSeconds && <div className="text-xs text-muted-foreground italic">Not set</div>}
                   </div>
                   <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
                     <div className="text-2xl font-bold font-mono text-primary">
                       {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                     </div>
                     <div className="text-xs font-semibold mt-0.5">Best 6K</div>
-                    {best6kDate && <div className="text-[11px] text-muted-foreground">{best6kDate}</div>}
-                    {!best6kSeconds && <div className="text-[11px] text-muted-foreground italic">Not set</div>}
+                    {best6kDate && <div className="text-xs text-muted-foreground">{best6kDate}</div>}
+                    {!best6kSeconds && <div className="text-xs text-muted-foreground italic">Not set</div>}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
@@ -527,9 +527,9 @@ export default function AthleteProfile() {
                   </div>
                 </div>
                 {combine && (
-                  <div className="mt-3 p-3 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg border border-primary/20 flex items-center justify-between">
+                  <div className="mt-3 p-3 bg-primary/10 rounded-lg border border-primary/20 flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">CrewSync Combine Score</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CrewSync Combine Score</p>
                       <p className="text-2xl font-bold text-primary">{combine.combine_score?.toFixed(1) || "—"}</p>
                     </div>
                     {combine.two_k_seconds && (
@@ -543,7 +543,7 @@ export default function AthleteProfile() {
 
                 {ergs.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Recent Results</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent Results</p>
                     {ergs.map((w: any, i: number) => (
                       <div key={i} className="flex justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
                         <span className="text-muted-foreground">{w.workout_date} · {w.distance}m</span>
@@ -580,15 +580,15 @@ export default function AthleteProfile() {
                         <div className="text-lg font-bold font-mono text-primary">
                           {best2kSeconds ? `${Math.floor(best2kSeconds / 60)}:${String(Math.round(best2kSeconds % 60)).padStart(2, "0")}` : "—"}
                         </div>
-                        <div className="text-[11px] font-semibold">Best 2K</div>
-                        {best2kDate && <div className="text-[10px] text-muted-foreground">{best2kDate}</div>}
+                        <div className="text-xs font-semibold">Best 2K</div>
+                        {best2kDate && <div className="text-xs text-muted-foreground">{best2kDate}</div>}
                       </div>
                       <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-lg">
                         <div className="text-lg font-bold font-mono text-foreground">
                           {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                         </div>
-                        <div className="text-[11px] font-semibold">Best 6K</div>
-                        {best6kDate && <div className="text-[10px] text-muted-foreground">{best6kDate}</div>}
+                        <div className="text-xs font-semibold">Best 6K</div>
+                        {best6kDate && <div className="text-xs text-muted-foreground">{best6kDate}</div>}
                       </div>
                     </div>
                   )}

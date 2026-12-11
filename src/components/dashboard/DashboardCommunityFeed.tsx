@@ -196,19 +196,19 @@ export function DashboardCommunityFeed({ navTo }: Props) {
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
             <p className="text-base font-bold text-foreground">{stats.members.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <Users className="h-2.5 w-2.5" /> Members
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
             <p className="text-base font-bold text-foreground">{stats.postsThisWeek}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <Flame className="h-2.5 w-2.5 text-warning" /> Posts this week
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
-            <p className="text-[11px] font-bold text-foreground truncate">{stats.topCategory ?? "—"}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
+            <p className="text-xs font-bold text-foreground truncate">{stats.topCategory ?? "—"}</p>
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <Trophy className="h-2.5 w-2.5 text-warning" /> Top category
             </p>
           </div>
@@ -311,22 +311,22 @@ export function DashboardCommunityFeed({ navTo }: Props) {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground truncate">{topic.title}</p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {author?.username || author?.full_name || "Unknown"}
                           </span>
                           {cat?.name && (
                             <Badge
                               variant="outline"
-                              className="text-[9px] h-3.5 px-1 py-0 border-0 font-medium"
+                              className="text-xs h-3.5 px-1 py-0 border-0 font-medium"
                               style={{ backgroundColor: `${cat.color}20`, color: cat.color }}
                             >
                               {cat.name}
                             </Badge>
                           )}
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             · {topic.reply_count || 0} replies
                           </span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             · {topic.last_post_at
                               ? formatDistanceToNow(new Date(topic.last_post_at), { addSuffix: true })
                               : formatDistanceToNow(new Date(topic.created_at), { addSuffix: true })}

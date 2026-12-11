@@ -71,7 +71,7 @@ function PeakForceSparkline({ allCurves }: { allCurves: number[][] }) {
 
   return (
     <div className="px-4 pb-3">
-      <p className="text-[9px] text-muted-foreground uppercase tracking-widest mb-1">
+      <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
         Peak Force / Stroke — {allCurves.length} strokes
       </p>
       <canvas ref={canvasRef} width={600} height={48} className="w-full h-12 rounded" />
@@ -160,7 +160,7 @@ export default function ForceCurveCanvas({
       { color: colors.textTertiary, alpha: 0.6, dash: true, label: "Avg" },
       { color: colors.textSecondary, alpha: 0.7, dash: true, label: "Ideal" },
     ];
-    ctx.font = "9px 'Inter', system-ui, sans-serif";
+    ctx.font = "9px 'Space Grotesk', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {
@@ -212,7 +212,7 @@ export default function ForceCurveCanvas({
     <div className="rounded-lg border border-border overflow-hidden" style={{ background: colors.surface1 }}>
       {/* Header */}
       <div className="px-4 pt-3 pb-1 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground uppercase tracking-widest">Force Curve</span>
+        <span className="text-xs text-muted-foreground uppercase tracking-wider">Force Curve</span>
         <span className="text-xs text-muted-foreground font-mono">{strokeCount} stroke{strokeCount !== 1 ? "s" : ""}</span>
       </div>
 
@@ -227,29 +227,29 @@ export default function ForceCurveCanvas({
       {stats && (
         <div className="grid grid-cols-5 gap-px" style={{ background: colors.border }}>
           <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
             <p className="text-sm font-bold text-foreground font-mono">{stats.peakForce}N</p>
           </div>
           <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Time to Peak</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Time to Peak</p>
             <p className="text-sm font-bold text-foreground font-mono">
               {stats.timeToPeak != null ? `${stats.timeToPeak}ms` : "--"}
             </p>
           </div>
           <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Drive Efficiency</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Drive Efficiency</p>
             <p className="text-sm font-bold text-foreground font-mono">{stats.driveEfficiency}%</p>
           </div>
           <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
             <p className={`text-sm font-bold font-mono ${stats.smoothness >= 7 ? "text-[rgb(var(--success))]" : stats.smoothness >= 5 ? "text-[rgb(var(--warning))]" : "text-destructive"}`}>
               {stats.smoothness}/10
             </p>
           </div>
           <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Catch Slip</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Catch Slip</p>
             {stats.catchSlip ? (
-              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-destructive/10 text-destructive border border-destructive/30">
+              <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-destructive/10 text-destructive border border-destructive/30">
                 SLIP
               </span>
             ) : (

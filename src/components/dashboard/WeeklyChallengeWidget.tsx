@@ -59,7 +59,7 @@ const WeeklyChallengeWidget = ({ onNavigate }: Props) => {
           <Zap className="h-5 w-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">This Week's Challenge</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">This Week's Challenge</p>
           <p className="font-semibold text-sm text-foreground truncate">{challenge.title}</p>
           {myEntry ? (
             <p className="text-xs text-primary">Your entry: {myEntry.display_value || myEntry.value} · {myEntry.points} pts</p>

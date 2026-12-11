@@ -130,7 +130,7 @@ export default function ChangeRoleSection({
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium flex items-center gap-2">
                       {opt.label}
-                      {isCurrent && <span className="text-[10px] text-muted-foreground font-normal">(current)</span>}
+                      {isCurrent && <span className="text-xs text-muted-foreground font-normal">(current)</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">{opt.blurb}</p>
                   </div>

@@ -214,12 +214,12 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
                     <div className="flex items-center gap-2 flex-wrap mb-1.5">
                       <span className="font-semibold text-sm">{a.title}</span>
                       {isUpcoming && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
+                        <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
                           Upcoming
                         </Badge>
                       )}
                       {!isCoach && myStatus && (
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${RESULT_STATUS_CLASS[myStatus] || ""}`}>
+                        <Badge variant="outline" className={`text-xs px-1.5 py-0 ${RESULT_STATUS_CLASS[myStatus] || ""}`}>
                           {myStatus}
                         </Badge>
                       )}

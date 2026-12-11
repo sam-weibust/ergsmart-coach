@@ -149,7 +149,7 @@ const PracticeVideoUpload = ({ sessionId, teamId, userId }: Props) => {
                 </div>
               )}
               <div className="p-1.5">
-                <p className="text-[10px] text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {v.description || (v.uploader?.full_name || v.uploader?.username || "Video")}
                 </p>
               </div>

@@ -579,7 +579,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                       return (
                                         <div key={p.id} className={`flex items-center gap-2 text-xs px-2 py-1 rounded ${hitTarget === true ? "bg-success/10" : hitTarget === false ? "bg-destructive/10" : "bg-muted/50"}`}>
                                           <span className="text-muted-foreground shrink-0">#{p.piece_number}</span>
-                                          <span className="px-1.5 py-0.5 rounded-full bg-muted text-[10px] font-medium shrink-0">{typeLabel}</span>
+                                          <span className="px-1.5 py-0.5 rounded-full bg-muted text-xs font-medium shrink-0">{typeLabel}</span>
                                           {p.distance && <span>{p.distance}m</span>}
                                           {p.average_split_seconds && (
                                             <span className={`font-mono font-semibold ${hitTarget === true ? "text-success" : hitTarget === false ? "text-foreground" : ""}`}>
@@ -630,7 +630,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                                 {formatSplit(sp.split_seconds)}
                                               </span>
                                               {diff !== null && (
-                                                <span className={`text-[10px] ${diff < 0 ? "text-success" : diff > 0 ? "text-foreground" : "text-muted-foreground"}`}>
+                                                <span className={`text-xs ${diff < 0 ? "text-success" : diff > 0 ? "text-foreground" : "text-muted-foreground"}`}>
                                                   {diff < 0 ? "" : "+"}{diff.toFixed(1)}s
                                                 </span>
                                               )}
@@ -665,7 +665,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                           </div>
                                         )}
                                         {v.description && (
-                                          <div className="absolute bottom-0 left-0 right-0 bg-background/60 text-foreground text-[10px] px-1 py-0.5 truncate">
+                                          <div className="absolute bottom-0 left-0 right-0 bg-background/60 text-foreground text-xs px-1 py-0.5 truncate">
                                             {v.description}
                                           </div>
                                         )}

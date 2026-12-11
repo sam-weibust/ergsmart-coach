@@ -11,7 +11,7 @@ import { colors } from "@/lib/design-system";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
       Free During Beta · Elite Team Fall 2026
     </span>
@@ -124,7 +124,7 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
         {team?.logo_url ? (
           <img src={team.logo_url} alt="Team logo" className="h-12 w-12 rounded-lg object-cover bg-surface-2" />
         ) : (
-          <div className="h-12 w-12 rounded-lg bg-foreground/20 flex items-center justify-center text-foreground text-xl font-black">
+          <div className="h-12 w-12 rounded-lg bg-foreground/20 flex items-center justify-center text-foreground text-xl font-bold">
             {team?.name?.[0] || "T"}
           </div>
         )}

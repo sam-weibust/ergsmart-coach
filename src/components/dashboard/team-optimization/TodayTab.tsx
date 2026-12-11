@@ -348,7 +348,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-sm">{ev.title}</span>
-                    <span className="text-[10px] bg-surface-3 rounded-full px-1.5 py-0.5 font-medium">{evLabel}</span>
+                    <span className="text-xs bg-surface-3 rounded-full px-1.5 py-0.5 font-medium">{evLabel}</span>
                   </div>
                   {(ev.start_time || ev.location) && (
                     <p className="text-xs text-foreground mt-0.5">
@@ -459,7 +459,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-sm font-medium">{item.title}</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-full text-foreground font-medium" style={{ background: evColor + "33" }}>{evLabel}</span>
+                              <span className="text-xs px-1.5 py-0.5 rounded-full text-foreground font-medium" style={{ background: evColor + "33" }}>{evLabel}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
                               {new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
@@ -481,7 +481,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-sm font-medium">{item.name || "Practice"}</span>
                               {mySeat && (
-                                <Badge variant="outline" className="text-[10px]">{mySeat.seat_number === 0 ? "Cox" : `Seat ${mySeat.seat_number}`}</Badge>
+                                <Badge variant="outline" className="text-xs">{mySeat.seat_number === 0 ? "Cox" : `Seat ${mySeat.seat_number}`}</Badge>
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -625,22 +625,22 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                   {(workout.name || workout.boat_class || workout.zone) && (
                     <div className="flex items-center gap-2 flex-wrap">
                       {workout.name && (
-                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{workout.name}</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{workout.name}</span>
                       )}
                       {workout.boat_class && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-foreground font-medium">{workout.boat_class}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-foreground font-medium">{workout.boat_class}</span>
                       )}
                       {workout.zone && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">{workout.zone}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">{workout.zone}</span>
                       )}
                       {workout.duration && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">{workout.duration}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">{workout.duration}</span>
                       )}
                     </div>
                   )}
                   {workout.warmup && (
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Warmup</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Warmup</p>
                       <p className="text-xs text-muted-foreground whitespace-pre-wrap">{workout.warmup}</p>
                     </div>
                   )}
@@ -652,7 +652,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                   )}
                   {workout.cooldown && (
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Cooldown</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Cooldown</p>
                       <p className="text-xs text-muted-foreground whitespace-pre-wrap">{workout.cooldown}</p>
                     </div>
                   )}
@@ -744,7 +744,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                           <span className="text-sm font-semibold truncate">{a.title}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full border font-medium ${
                             status === "completed" ? "bg-success/20 text-success border-success/30" :
                             status === "overdue"   ? "bg-destructive/20 text-foreground border-destructive/30" :
                             status === "excused"   ? "bg-subtle/20 text-muted-foreground border-border-strong" :

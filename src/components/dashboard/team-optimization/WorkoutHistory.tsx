@@ -174,7 +174,7 @@ const WorkoutHistory = ({ teamId, isCoach, profile, teamMembers, boats = [] }: P
                               <p className="text-muted-foreground mb-0.5">{(i + 1) * 500}m</p>
                               <p className="font-mono font-medium">{formatSplitSec(sp.split_seconds)}</p>
                               {diff !== null && (
-                                <p className={`text-[10px] mt-0.5 ${faster ? "text-success" : "text-foreground"}`}>
+                                <p className={`text-xs mt-0.5 ${faster ? "text-success" : "text-foreground"}`}>
                                   {diff < 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1)}s
                                 </p>
                               )}

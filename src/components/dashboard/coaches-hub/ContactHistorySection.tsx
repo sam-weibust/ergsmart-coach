@@ -69,10 +69,10 @@ export function ContactHistorySection({ coachId }: Props) {
             {contact.subject && <p className="text-xs text-muted-foreground truncate">{contact.subject}</p>}
           </div>
           <div className="text-right shrink-0 space-y-1">
-            <Badge className={`text-[10px] ${STATUS_COLORS[contact.status] ?? "bg-muted"}`}>
+            <Badge className={`text-xs ${STATUS_COLORS[contact.status] ?? "bg-muted"}`}>
               {contact.status?.replace("_", " ") ?? "sent"}
             </Badge>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {new Date(contact.contacted_at).toLocaleDateString()}
             </p>
           </div>

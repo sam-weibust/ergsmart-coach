@@ -291,7 +291,7 @@ const AthleteTeamTab = ({
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-foreground">{boat?.name || lineup.name}</span>
-                    <Badge variant="outline" className="text-[10px]">{lineup.boat_class}</Badge>
+                    <Badge variant="outline" className="text-xs">{lineup.boat_class}</Badge>
                   </div>
                   <div className="space-y-0.5">
                     {displaySeats.map((seat: any) => {
@@ -314,7 +314,7 @@ const AthleteTeamTab = ({
                             {seat.name || "—"}
                           </span>
                           {isMe && (
-                            <Badge className="bg-foreground/20 text-primary-foreground border-border-strong text-[10px] px-1.5 py-0 shrink-0">
+                            <Badge className="bg-foreground/20 text-primary-foreground border-border-strong text-xs px-1.5 py-0 shrink-0">
                               YOU
                             </Badge>
                           )}

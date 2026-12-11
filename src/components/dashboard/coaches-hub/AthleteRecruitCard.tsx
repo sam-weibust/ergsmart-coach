@@ -87,7 +87,7 @@ export function AthleteRecruitCard({ athlete, onClick }: Props) {
 function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-muted/50 rounded-lg py-1.5 px-1">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-xs font-semibold text-foreground">{value}</p>
     </div>
   );

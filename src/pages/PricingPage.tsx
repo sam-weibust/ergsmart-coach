@@ -339,7 +339,7 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
       <div className="mb-4">
         {plan.price === 0 ? (
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-black text-foreground">$0</span>
+            <span className="text-3xl font-bold text-foreground">$0</span>
             <span className="text-muted-foreground text-sm">/month forever</span>
           </div>
         ) : (
@@ -350,7 +350,7 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
               </span>
             </div>
             <div className="flex items-baseline gap-1 flex-wrap">
-              <span className="text-3xl font-black text-success">${plan.betaPrice.toFixed(2).replace(/\.00$/, "")}</span>
+              <span className="text-3xl font-bold text-success">${plan.betaPrice.toFixed(2).replace(/\.00$/, "")}</span>
               <span className="text-muted-foreground text-sm">/mo</span>
               <span className="text-xs text-muted-foreground">for beta users</span>
             </div>
@@ -360,7 +360,7 @@ function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
 
       {hasBeta && (
         <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-          <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+          <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
         </div>
       )}
 
@@ -422,7 +422,7 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
           </span>
         </div>
         <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-black text-success">${pricing.betaPrice}</span>
+          <span className="text-3xl font-bold text-success">${pricing.betaPrice}</span>
           <span className="text-muted-foreground text-sm">/mo</span>
           <span className="text-xs text-muted-foreground">for beta users</span>
         </div>
@@ -434,7 +434,7 @@ function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, feat
       </div>
 
       <div className="mb-4 mt-3 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-        <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+        <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
       </div>
 
       <CheckoutButton planId={planId} teamSize={teamSize} label={`Subscribe to ${name}`} />
@@ -472,14 +472,14 @@ function OrgPlanCard() {
           </span>
         </div>
         <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-black text-success">${ORG_PLAN.betaPrice}</span>
+          <span className="text-3xl font-bold text-success">${ORG_PLAN.betaPrice}</span>
           <span className="text-muted-foreground text-sm">/mo</span>
           <span className="text-xs text-muted-foreground">for beta users</span>
         </div>
       </div>
 
       <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-        <span className="text-success text-xs font-semibold">🎉 Early Backer — 20% off for life</span>
+        <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
       </div>
 
       <CheckoutButton planId="org" label="Subscribe to Organization" />
@@ -548,7 +548,7 @@ export default function PricingPage() {
       {/* Beta banner */}
       <div className="bg-primary/10 border-b border-primary/30 text-foreground text-center py-3 px-4">
         <p className="text-sm font-medium">
-          🎉 <strong>All features are free during beta.</strong> Paid plans launch Fall 2026 — sign up now to lock in <strong>20% off all plans for life.</strong>
+          <strong>All features are free during beta.</strong> Paid plans launch Fall 2026 — sign up now to lock in <strong>20% off all plans for life.</strong>
         </p>
       </div>
 
@@ -562,7 +562,7 @@ export default function PricingPage() {
               Nonprofits — contact us for free access
             </span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-black text-foreground">Simple, transparent pricing</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-foreground">Simple, transparent pricing</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Team plans for coaches who want to run a world-class program. Athletes join free with a join code, with recruiting tools for those who want an edge.
           </p>
@@ -669,13 +669,13 @@ export default function PricingPage() {
         {/* Beta discount note */}
         <div className="bg-success/10 border border-success/30 rounded-lg p-5 text-center">
           <p className="text-success font-semibold text-sm">
-            🎉 Beta users lock in 20% off all plans for life — applied automatically when billing launches. No coupon needed.
+            Beta users lock in 20% off all plans for life — applied automatically when billing launches. No coupon needed.
           </p>
         </div>
 
         {/* Why sign up now */}
         <div className="space-y-8">
-          <h2 className="text-3xl font-black text-center text-foreground">Why sign up now?</h2>
+          <h2 className="text-3xl font-bold text-center text-foreground">Why sign up now?</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI team plans, recruiting tools, team management — completely free while we're in beta.", color: "text-foreground" },
@@ -693,7 +693,7 @@ export default function PricingPage() {
 
         {/* Comparison table */}
         <div className="space-y-6">
-          <h2 className="text-3xl font-black text-center text-foreground">Full feature comparison</h2>
+          <h2 className="text-3xl font-bold text-center text-foreground">Full feature comparison</h2>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-sm min-w-[600px]">
               <thead>
@@ -757,7 +757,7 @@ export default function PricingPage() {
 
         {/* FAQ */}
         <div className="max-w-3xl mx-auto space-y-6">
-          <h2 className="text-3xl font-black text-center text-foreground">Frequently asked questions</h2>
+          <h2 className="text-3xl font-bold text-center text-foreground">Frequently asked questions</h2>
           <div className="space-y-3">
             {FAQ_ITEMS.map((item, i) => (
               <div key={i} className="border border-border rounded-lg overflow-hidden">
@@ -780,7 +780,7 @@ export default function PricingPage() {
 
         {/* CTA */}
         <div className="bg-surface-1 border border-border-strong rounded-lg p-10 text-center space-y-5">
-          <h2 className="text-3xl font-black text-foreground">Start free. Lock in your discount.</h2>
+          <h2 className="text-3xl font-bold text-foreground">Start free. Lock in your discount.</h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Sign up today while everything is free and secure your 20% beta user discount — applied automatically when billing launches Fall 2026.
           </p>

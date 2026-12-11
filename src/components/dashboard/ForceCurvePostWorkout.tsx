@@ -66,7 +66,7 @@ function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, m
     const y = PAD.top + (iH * i) / 4;
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + iW, y); ctx.stroke();
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Inter', system-ui, sans-serif";
+    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(`${Math.round(maxN * (1 - i / 4))}N`, PAD.left - 6, y + 3.5);
   }
@@ -75,12 +75,12 @@ function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, m
     const x = PAD.left + (iW * pct) / 100;
     ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, PAD.top + iH); ctx.stroke();
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Inter', system-ui, sans-serif";
+    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${pct}%`, x, PAD.top + iH + 16);
   }
   ctx.fillStyle = colors.textTertiary;
-  ctx.font = "10px 'Inter', system-ui, sans-serif";
+  ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Drive Phase", PAD.left + iW / 2, H - 4);
   ctx.save();
@@ -178,7 +178,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
       { color: colors.danger, dash: false, label: "Worst" },
       { color: colors.textTertiary, dash: true, label: "Avg" },
     ];
-    ctx.font = "9px 'Inter', system-ui, sans-serif";
+    ctx.font = "9px 'Space Grotesk', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {
@@ -303,7 +303,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
         Force Curve Analysis — {forceCurves.length} strokes
       </p>
       <div className="rounded-lg border border-border overflow-hidden" style={{ background: colors.surface1 }}>
@@ -318,7 +318,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
         {selectedStats && (
           <div className="grid grid-cols-4 gap-px" style={{ background: colors.border }}>
             <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Stroke</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Stroke</p>
               <p className="text-sm font-bold font-mono" style={{
                 color: selectedStats.tag === "Best" ? colors.warning : selectedStats.tag === "Worst" ? colors.danger : colors.surface1
               }}>
@@ -326,15 +326,15 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
               </p>
             </div>
             <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
               <p className="text-sm font-bold text-foreground font-mono">{selectedStats.peak}N</p>
             </div>
             <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Efficiency</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Efficiency</p>
               <p className="text-sm font-bold text-foreground font-mono">{selectedStats.eff}%</p>
             </div>
             <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
               <p className={`text-sm font-bold font-mono ${selectedStats.smooth >= 7 ? "text-[rgb(var(--success))]" : selectedStats.smooth >= 5 ? "text-[rgb(var(--warning))]" : "text-destructive"}`}>
                 {selectedStats.smooth}/10
               </p>
@@ -344,7 +344,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
         {/* Sparkline + scrubber */}
         <div className="px-4 pb-4 pt-3" style={{ background: colors.surface1 }}>
-          <p className="text-[9px] text-muted-foreground uppercase tracking-widest mb-2">
+          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
             Peak Force Per Stroke — drag to scrub
           </p>
           <canvas
@@ -371,13 +371,13 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
               <div className="flex gap-2 shrink-0">
                 <button
                   onClick={() => setScrubIdx(bestIdx)}
-                  className="text-[10px] px-2 py-0.5 rounded border border-warning/40 text-[rgb(var(--warning))] hover:bg-warning/20 transition-colors"
+                  className="text-xs px-2 py-0.5 rounded border border-warning/40 text-[rgb(var(--warning))] hover:bg-warning/20 transition-colors"
                 >
                   Best
                 </button>
                 <button
                   onClick={() => setScrubIdx(worstIdx)}
-                  className="text-[10px] px-2 py-0.5 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+                  className="text-xs px-2 py-0.5 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
                 >
                   Worst
                 </button>

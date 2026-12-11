@@ -505,9 +505,9 @@ const CoachSettings = ({ profile, coachTeam }: Props) => {
 
             {coachTeam.join_code && (
               <div className="border border-border rounded-xl p-4 space-y-2 bg-muted/30">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Join Code</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Join Code</p>
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-mono font-bold tracking-widest text-foreground">
+                  <span className="text-2xl font-mono font-bold tracking-wider text-foreground">
                     {coachTeam.join_code}
                   </span>
                   <Button
