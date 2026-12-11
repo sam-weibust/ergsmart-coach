@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { escapeHtml, getCaller, getReachableUserIds, getUserTeamIds } from "../_shared/callerAuth.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -92,10 +93,15 @@ function unsubscribeUrl(token: string, type: EmailType): string {
 function buildEmailContent(
   type: EmailType,
   recipientName: string | undefined,
-  params: NotificationEmailRequest,
+  rawParams: NotificationEmailRequest,
   token: string,
 ): { subject: string; html: string } {
-  const hi = recipientName ? `Hi ${recipientName},` : "Hi there,";
+  // Every caller-supplied text goes into HTML, so escape it all up front.
+  const params: NotificationEmailRequest = { ...rawParams };
+  for (const key of ["senderName", "teamName", "postContent", "distanceLabel", "challengeName", "planName", "coachSchool"] as const) {
+    if (params[key] != null) params[key] = escapeHtml(params[key]).slice(0, 500);
+  }
+  const hi = recipientName ? `Hi ${escapeHtml(recipientName)},` : "Hi there,";
   const appUrl = "https://crewsync.app";
   const unsub = unsubscribeUrl(token, type);
 
@@ -285,8 +291,56 @@ serve(async (req) => {
   try {
     const serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
+    const json = (payload: unknown, status: number) =>
+      new Response(JSON.stringify(payload), {
+        status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+
+    // verify_jwt is off, so check the caller here.
+    const caller = await getCaller(req, serviceClient);
+    if (!caller) return json({ error: "Not signed in" }, 401);
+
     const body: NotificationEmailRequest = await req.json();
     const { type, recipientUserId, teamId } = body;
+
+    if (caller.kind === "user") {
+      // Signed-in users can't mail arbitrary addresses.
+      if (body.recipientEmail) return json({ error: "Not allowed" }, 403);
+
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if ((teamId && !uuid.test(teamId)) || (recipientUserId && !uuid.test(recipientUserId))) {
+        return json({ error: "Bad request" }, 400);
+      }
+
+      if (teamId) {
+        const teamIds = await getUserTeamIds(serviceClient, caller.id);
+        if (!teamIds.includes(teamId)) return json({ error: "Not allowed" }, 403);
+      }
+      if (recipientUserId && recipientUserId !== caller.id) {
+        let allowed = false;
+        if (type === "friend_request" || type === "friend_accepted") {
+          const { data: link } = await serviceClient
+            .from("friendships")
+            .select("id")
+            .or(`and(user_id.eq.${caller.id},friend_id.eq.${recipientUserId}),and(user_id.eq.${recipientUserId},friend_id.eq.${caller.id})`)
+            .limit(1);
+          allowed = (link?.length ?? 0) > 0;
+        } else {
+          const reachable = await getReachableUserIds(serviceClient, caller.id);
+          allowed = reachable.has(recipientUserId);
+        }
+        if (!allowed) return json({ error: "Not allowed" }, 403);
+      }
+
+      // The sender's name comes from their own profile, not the request.
+      const { data: me } = await serviceClient
+        .from("profiles")
+        .select("full_name, username")
+        .eq("id", caller.id)
+        .maybeSingle();
+      if (me) body.senderName = me.full_name || me.username || body.senderName;
+    }
 
     console.log("send-notification-email:", { type, recipientUserId, teamId });
 
