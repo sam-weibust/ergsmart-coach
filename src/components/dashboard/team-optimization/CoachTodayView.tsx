@@ -16,6 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
 import NoShowPanel from "./NoShowPanel";
+import ConditionsPanel from "./ConditionsPanel";
 import WeeklySummaryCard from "./WeeklySummaryCard";
 import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
 import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
@@ -520,6 +521,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
           </div>
         )}
       </section>
+
+      {/* ── Go or no-go: forecast against the team's limits ─────────────────── */}
+      <ConditionsPanel teamId={teamId} lineups={todayLineups} canEdit />
 
       {/* ── No-show alert: after practice starts, who hasn't checked in ─────── */}
       <NoShowPanel

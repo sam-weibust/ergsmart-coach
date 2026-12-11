@@ -26,6 +26,10 @@ import {
   isSendTime, weekAround, weekPracticeCount, practiceLabel,
 } from '../../supabase/functions/_shared/coach/parentEmail.ts';
 import {
+  forecastUrl, geocodeUrl, parsePlaces, validLatLon, parseForecast, practiceWindow, evaluateConditions, hourLabel, limitsFrom,
+  DEFAULT_LIMITS,
+} from '../../supabase/functions/_shared/coach/conditions.ts';
+import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
@@ -577,6 +581,101 @@ check('the app writes nothing to attendance on anyone else\'s behalf', () => {
   };
   walk(root);
   eq(hits, [], 'arrivals are written only by the database functions');
+});
+
+// ── Go or no-go conditions ──────────────────────────────────────────────────
+console.log('\ngo or no-go conditions');
+const fxHours = (rows: [string, number | null, number | null, number | null, number | null][]) => ({
+  hourly: {
+    time: rows.map((r) => r[0]),
+    wind_speed_10m: rows.map((r) => r[1]),
+    wind_gusts_10m: rows.map((r) => r[2]),
+    weather_code: rows.map((r) => r[3]),
+    temperature_2m: rows.map((r) => r[4]),
+    precipitation_probability: rows.map(() => 10),
+  },
+});
+const calm = fxHours([
+  ['2026-12-11T04:00', 3, 6, 0, 38], ['2026-12-11T05:00', 4, 7, 1, 39], ['2026-12-11T06:00', 5, 9, 2, 40],
+  ['2026-12-11T07:00', 6, 10, 3, 41], ['2026-12-11T08:00', 7, 11, 3, 42], ['2026-12-11T09:00', 30, 45, 95, 44],
+]);
+check('the forecast address asks for mph and °F in the boathouse\'s own time', () => {
+  const u = new URL(forecastUrl(42.50011, -70.85781));
+  eq(u.host, 'api.open-meteo.com');
+  eq([u.searchParams.get('latitude'), u.searchParams.get('longitude')], ['42.5001', '-70.8578']);
+  eq([u.searchParams.get('wind_speed_unit'), u.searchParams.get('temperature_unit'), u.searchParams.get('timezone')], ['mph', 'fahrenheit', 'auto']);
+  ok(new URL(geocodeUrl('  Marblehead ' + 'x'.repeat(200))).searchParams.get('name')!.length <= 80, 'place searches are cut short');
+});
+check('place search results become "Town, State, Country" and junk is skipped', () => {
+  eq(parsePlaces({ results: [
+    { name: 'Marblehead', admin1: 'Massachusetts', country: 'United States', latitude: 42.5, longitude: -70.86 },
+    { name: 'Nowhere', latitude: 200, longitude: 0 },
+    { name: 'Singapore', admin1: 'Singapore', country: 'Singapore', latitude: 1.29, longitude: 103.85 },
+  ] }), [
+    { name: 'Marblehead, Massachusetts, United States', latitude: 42.5, longitude: -70.86 },
+    { name: 'Singapore', latitude: 1.29, longitude: 103.85 },
+  ]);
+  eq(parsePlaces(null), []);
+  eq(parsePlaces({ results: 'nope' }), []);
+  eq([validLatLon(0, 0), validLatLon(91, 0), validLatLon(NaN, 0), validLatLon('1', 2)], [true, false, false, false]);
+});
+check('the forecast is read hour by hour; bad values become blanks', () => {
+  const h = parseForecast(fxHours([['2026-12-11T06:00', 5, null, 2, 40], ['bad', 1, 1, 1, 1]]));
+  eq(h, [{ time: '2026-12-11T06:00', wind: 5, gust: null, code: 2, temp: 40, rain: 10 }]);
+  eq(parseForecast({}), []);
+  eq(parseForecast('<html>'), []);
+});
+check('the practice window starts an hour early and runs the practice length', () => {
+  eq(practiceWindow('2026-12-11', 6 * 60, 4 * 60 + 30, 2), { from: '2026-12-11T05:00', to: '2026-12-11T08:00', label: 'practice at 6:00 AM' });
+  eq(practiceWindow('2026-12-11', 15 * 60 + 30, 0, 1.5).from, '2026-12-11T14:00');
+  eq(practiceWindow('2026-12-11', 23 * 60, 0, 2).to, '2026-12-12T01:00', 'a late practice runs past midnight');
+  eq(practiceWindow('2026-12-11', null, 13 * 60 + 20, 2), { from: '2026-12-11T13:00', to: '2026-12-11T15:20', label: 'the next few hours' });
+});
+check('calm water in the practice window is a go; a storm after practice does not count', () => {
+  const r = evaluateConditions({ hours: parseForecast(calm), window: practiceWindow('2026-12-11', 6 * 60, 0, 2), limits: null });
+  eq(r.status, 'go');
+  eq([r.peakWind, r.peakGust, r.airTemp, r.hours.length], [7, 11, 39, 4]);
+  eq(r.reasons, []);
+});
+check('wind over the limit is a no-go, close to it is caution, worst reason first', () => {
+  const win = practiceWindow('2026-12-11', 6 * 60, 0, 2);
+  const hours = parseForecast(calm);
+  const caution = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 8, max_gust_mph: 40 } });
+  eq(caution.status, 'caution');
+  eq(caution.reasons[0].text, 'Wind up to 7 mph, close to your 8 mph limit.');
+  const nogo = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 8, max_gust_mph: 10 } });
+  eq(nogo.status, 'no_go');
+  eq(nogo.reasons.map((r) => r.level), ['no_go', 'caution']);
+  eq(nogo.reasons[0].text, 'Gusts up to 11 mph, over your 10 mph limit.');
+});
+check('thunder in the window is a no-go unless the coach turned that off', () => {
+  const hours = parseForecast(calm);
+  const win = practiceWindow('2026-12-11', 8 * 60, 0, 2);
+  const r = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 60, max_gust_mph: 80 } });
+  eq(r.status, 'no_go');
+  ok(r.reasons.some((x) => x.text === 'Thunderstorms forecast around 9 AM.'));
+  eq(evaluateConditions({ hours, window: win, limits: { max_wind_mph: 60, max_gust_mph: 80, stop_for_lightning: false } }).status, 'go');
+});
+check('the water minimum: cold water is a no-go, no reading is caution, no minimum ignores it', () => {
+  const hours = parseForecast(calm);
+  const win = practiceWindow('2026-12-11', 6 * 60, 0, 2);
+  const lim = { min_water_temp_f: 50 };
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 44 }).reasons[0].text, 'Water is 44°F, under your 50°F minimum.');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 44 }).status, 'no_go');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: null }).status, 'caution');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 55 }).status, 'go');
+  eq(evaluateConditions({ hours, window: win, limits: null, waterTempF: 33 }).status, 'go');
+});
+check('no forecast for the window says so instead of guessing', () => {
+  const r = evaluateConditions({ hours: parseForecast(calm), window: practiceWindow('2026-12-13', 6 * 60, 0, 2), limits: null });
+  eq(r.status, 'unknown');
+  eq(evaluateConditions({ hours: [], window: practiceWindow('2026-12-11', 6 * 60, 0, 2), limits: null }).status, 'unknown');
+});
+check('hours read as a clock and saved limits are cleaned up', () => {
+  eq(['2026-12-11T00:00', '2026-12-11T09:00', '2026-12-11T12:00', '2026-12-11T15:00'].map(hourLabel), ['12 AM', '9 AM', '12 PM', '3 PM']);
+  eq(limitsFrom(null), DEFAULT_LIMITS);
+  eq(limitsFrom({ max_wind_mph: '12', max_gust_mph: -4, min_water_temp_f: '50', stop_for_lightning: false, practice_hours: 99 }),
+    { max_wind_mph: 12, max_gust_mph: 25, min_water_temp_f: 50, stop_for_lightning: false, practice_hours: 2 });
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────
