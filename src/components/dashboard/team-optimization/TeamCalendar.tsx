@@ -10,6 +10,7 @@ import { formatSplit, sortSeats } from "./constants";
 import { useToast } from "@/hooks/use-toast";
 import TeamEventModal, { getEventColor, EVENT_TYPES } from "./TeamEventModal";
 import { useTeamBranding } from "@/context/TeamBrandingContext";
+import CalendarSubscribe from "./CalendarSubscribe";
 
 interface Props {
   teamId: string;
@@ -243,6 +244,8 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
 
   return (
     <div className="space-y-4">
+      <CalendarSubscribe teamId={teamId} isCoach={isCoach} />
+
       {/* Header with branding */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">

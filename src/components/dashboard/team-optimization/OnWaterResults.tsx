@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Plus, Waves, Loader2, Lock } from "@/lib/icons";
 import { BOAT_CLASSES, formatSplit, displayName } from "./constants";
+import SpeedCoachImport from "./SpeedCoachImport";
 
 interface Props {
   teamId: string;
@@ -222,9 +223,12 @@ const OnWaterResults = ({ teamId, isCoach, profile, teamMembers, seasonId, boats
           <p className="text-sm text-muted-foreground">Log timed pieces and track performance trends</p>
         </div>
         {canLog ? (
-          <Button size="sm" className="gap-2" onClick={() => setAddOpen(true)}>
-            <Plus className="h-4 w-4" />{isCoxswain && !isCoach ? "Log as Coxswain" : "Log Result"}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {profile?.id && <SpeedCoachImport teamId={teamId} profileId={profile.id} seasonId={seasonId} />}
+            <Button size="sm" className="gap-2" onClick={() => setAddOpen(true)}>
+              <Plus className="h-4 w-4" />{isCoxswain && !isCoach ? "Log as Coxswain" : "Log Result"}
+            </Button>
+          </div>
         ) : (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Lock className="h-4 w-4" />

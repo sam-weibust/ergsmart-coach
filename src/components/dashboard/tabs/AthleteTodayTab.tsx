@@ -16,6 +16,7 @@ import AthleteErgAssignment from "@/components/dashboard/team-optimization/Athle
 import TeamMessageBoard from "@/components/dashboard/team-optimization/TeamMessageBoard";
 import DirectMessages from "@/components/dashboard/team-optimization/DirectMessages";
 import PracticeDetail from "@/components/dashboard/team-optimization/PracticeDetail";
+import PlannedAbsencesCard from "@/components/dashboard/team-optimization/PlannedAbsencesCard";
 
 /**
  * ATHLETE TODAY — everything an athlete needs for today's practice, in order:
@@ -274,6 +275,7 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
       <div className="panel">
         <AttendanceCard userId={userId} teamId={tid} />
       </div>
+      <PlannedAbsencesCard teamId={tid} userId={userId} />
       <div className="panel">
         <WorkoutCard teamId={tid} />
       </div>

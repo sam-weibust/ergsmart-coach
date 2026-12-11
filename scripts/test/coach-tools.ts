@@ -1,0 +1,343 @@
+/**
+ * Headless tests for the coach tools on feature/coach-tools.
+ *
+ *   npm run test:coach
+ *
+ * Exercises the real shared logic in supabase/functions/_shared/coach/, the
+ * same files the app and the edge functions load.
+ */
+import { localClock, timeToMinutes, formatMinutes, addDays } from '../../supabase/functions/_shared/coach/time.ts';
+import {
+  findNoShows, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
+} from '../../supabase/functions/_shared/coach/noShow.ts';
+import {
+  buildTeamCalendar, escapeText, foldLine, zonedToUtc, safeRRule, practicesFromLineups, isFeedToken, feedUrls,
+} from '../../supabase/functions/_shared/coach/ics.ts';
+import {
+  buildWeeklySummary, mondayOf, ergGains, weeklySummaryMessage, formatSplit, practiceDays,
+} from '../../supabase/functions/_shared/coach/weeklySummary.ts';
+import {
+  excusedOn, awayLabels, excusedChecker, validateAbsence, formatRange, reasonLabel,
+} from '../../supabase/functions/_shared/coach/absences.ts';
+import {
+  parseSpeedCoachCsv, parseCsvLine, parseDuration, parseStartTime, splitsFromStrokes, pieceTypeFor, guessLineup,
+} from '../../supabase/functions/_shared/coach/speedcoach.ts';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+let passed = 0;
+const failures: string[] = [];
+function check(name: string, fn: () => void) {
+  try { fn(); passed++; console.log(`  PASS  ${name}`); }
+  catch (e: any) { failures.push(`${name}: ${e?.message ?? e}`); console.log(`  FAIL  ${name}\n        ${e?.message ?? e}`); }
+}
+function eq(actual: unknown, expected: unknown, msg = '') {
+  const a = JSON.stringify(actual), b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`${msg} expected ${b}, got ${a}`);
+}
+function ok(v: unknown, msg = 'expected truthy') { if (!v) throw new Error(msg); }
+
+// ── time ────────────────────────────────────────────────────────────────────
+console.log('\ntime');
+check('localClock reads the team zone, not UTC', () => {
+  // 2026-12-11 02:30 UTC is 21:30 on Dec 10 in New York
+  const c = localClock(new Date('2026-12-11T02:30:00Z'), 'America/New_York');
+  eq(c.date, '2026-12-10'); eq(c.minutes, 21 * 60 + 30); eq(c.weekday, 4);
+});
+check('localClock falls back to New York for a bad zone', () => {
+  eq(localClock(new Date('2026-07-01T10:00:00Z'), 'Not/AZone').minutes, 6 * 60);
+});
+check('timeToMinutes handles HH:MM and HH:MM:SS, rejects junk', () => {
+  eq(timeToMinutes('06:30'), 390); eq(timeToMinutes('17:05:00'), 1025);
+  eq(timeToMinutes('25:00'), null); eq(timeToMinutes(''), null); eq(timeToMinutes(null), null);
+});
+check('formatMinutes and addDays', () => {
+  eq(formatMinutes(390), '6:30 AM'); eq(formatMinutes(0), '12:00 AM'); eq(formatMinutes(13 * 60 + 5), '1:05 PM');
+  eq(addDays('2026-12-31', 1), '2027-01-01'); eq(addDays('2026-03-08', -7), '2026-03-01');
+});
+
+// ── no-show alert ──────────────────────────────────────────────────────────
+console.log('\nno-show alert');
+const roster = [
+  { user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' },
+  { user_id: 'c', name: 'Casey' }, { user_id: 'd', name: 'Drew' },
+  { user_id: 'coach', name: 'Coach K', role: 'coach' },
+];
+check('everyone on the roster is expected when no lineup is published', () => {
+  eq(expectedAthletes(roster, []).map((m) => m.user_id), ['a', 'b', 'c', 'd']);
+  eq(expectedAthletes(roster, [{ seats: [{ user_id: 'a' }], published_at: null }]).length, 4);
+});
+check('a published lineup narrows who is expected', () => {
+  const lineups = [{ published_at: 'x', seats: [{ seat_number: 1, user_id: 'a' }, { seat_number: 2, user_id: 'c' }, { seat_number: 3 }] }];
+  eq(expectedAthletes(roster, lineups).map((m) => m.user_id), ['a', 'c']);
+});
+check('checked-in, RSVP no, excused and planned absences are not no-shows', () => {
+  const r = findNoShows({
+    roster,
+    checkIns: [{ user_id: 'a', status: 'present' }, { user_id: 'b', status: 'excused' }],
+    rsvps: [{ user_id: 'c', status: 'no' }, { user_id: 'd', status: 'yes' }],
+    excusedUserIds: [],
+  });
+  eq(r.noShows.map((m) => m.user_id), ['d']);
+  eq(r.excused.map((m) => m.user_id), ['b', 'c']);
+  eq(r.checkedIn.map((m) => m.user_id), ['a']);
+});
+check('a planned absence excuses the athlete', () => {
+  const r = findNoShows({ roster, checkIns: [], excusedUserIds: ['b'] });
+  eq(r.noShows.map((m) => m.user_id), ['a', 'c', 'd']);
+  eq(r.excused.map((m) => m.user_id), ['b']);
+});
+check('showing up beats an earlier "can\'t make it"', () => {
+  const r = findNoShows({ roster, checkIns: [{ user_id: 'c', status: 'present' }], rsvps: [{ user_id: 'c', status: 'no' }] });
+  ok(!r.noShows.some((m) => m.user_id === 'c') && !r.excused.some((m) => m.user_id === 'c'));
+});
+check('coaches are never no-shows', () => {
+  ok(!findNoShows({ roster }).noShows.some((m) => m.user_id === 'coach'));
+});
+check('practice start is the earliest published lineup', () => {
+  const lineups = [
+    { published_at: 'x', practice_start_time: '06:30:00' },
+    { published_at: 'x', practice_start_time: '05:45:00' },
+    { published_at: null, practice_start_time: '05:00:00' },
+  ];
+  eq(practiceStartMinutes(lineups, timeToMinutes), 345);
+  eq(practiceStartMinutes([], timeToMinutes), null);
+});
+check('alert window opens 5 minutes after start and closes after 45', () => {
+  ok(!isNoShowWindow(390, 394)); ok(isNoShowWindow(390, 395)); ok(isNoShowWindow(390, 435)); ok(!isNoShowWindow(390, 436));
+  ok(!isNoShowWindow(null, 500));
+  ok(practiceHasStarted(390, 600)); ok(!practiceHasStarted(390, 380));
+});
+check('alert text lists names and counts the rest', () => {
+  const one = noShowMessage([{ user_id: 'a', name: 'Avery' }], 'Varsity');
+  eq(one.title, "Varsity: 1 athlete hasn't checked in"); eq(one.body, 'Avery. Tap to message them.');
+  const two = noShowMessage([{ user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' }], 'V');
+  eq(two.body, 'Avery and Blake. Tap to message them.');
+  const many = noShowMessage(roster.slice(0, 4).concat([{ user_id: 'e', name: 'Emery' }, { user_id: 'f', name: 'Finn' }]), 'V');
+  eq(many.body, 'Avery, Blake, Casey, Drew and 2 more. Tap to message them.');
+});
+
+// ── team calendar subscription ─────────────────────────────────────────────
+console.log('\nteam calendar');
+check('zonedToUtc handles standard and daylight time', () => {
+  eq(zonedToUtc('2026-12-12', 6 * 60, 'America/New_York').toISOString(), '2026-12-12T11:00:00.000Z');
+  eq(zonedToUtc('2026-06-12', 6 * 60, 'America/New_York').toISOString(), '2026-06-12T10:00:00.000Z');
+  eq(zonedToUtc('2026-06-12', 6 * 60, 'America/Los_Angeles').toISOString(), '2026-06-12T13:00:00.000Z');
+});
+check('text is escaped and long lines are folded at 75 octets', () => {
+  eq(escapeText('Head, of; the\\Charles\nDay 2'), 'Head\\, of\; the\\\\Charles\\nDay 2');
+  const folded = foldLine('DESCRIPTION:' + 'é'.repeat(80));
+  ok(folded.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'line over 75 octets');
+  eq(folded.replace(/\r\n /g, ''), 'DESCRIPTION:' + 'é'.repeat(80));
+});
+check('only simple recurrence rules pass through', () => {
+  eq(safeRRule('FREQ=WEEKLY'), 'FREQ=WEEKLY'); eq(safeRRule('freq=weekly;byday=mo,we'), 'FREQ=WEEKLY;BYDAY=MO,WE');
+  eq(safeRRule('FREQ=WEEKLY\r\nATTENDEE:x'), null); eq(safeRRule(null), null);
+});
+check('one practice per date, earliest start, boats listed', () => {
+  const p = practicesFromLineups([
+    { practice_date: '2026-12-14', practice_start_time: '06:30:00', published_at: 'x', name: 'Varsity', boat_class: '8+' },
+    { practice_date: '2026-12-14', practice_start_time: '06:00:00', published_at: 'x', name: 'JV', boat_class: '4+' },
+    { practice_date: '2026-12-15', practice_start_time: null, published_at: 'x', name: 'Varsity', boat_class: '8+' },
+    { practice_date: '2026-12-16', practice_start_time: '06:00:00', published_at: null, name: 'Draft' },
+  ]);
+  eq(p, [
+    { date: '2026-12-14', startMinutes: 360, boats: ['Varsity 8+', 'JV 4+'] },
+    { date: '2026-12-15', startMinutes: null, boats: ['Varsity 8+'] },
+  ]);
+});
+check('feed holds practices and events, not coaches-only ones', () => {
+  const ics = buildTeamCalendar({
+    teamId: 't1', teamName: 'Marblehead Varsity', timeZone: 'America/New_York', now: new Date('2026-12-11T12:00:00Z'),
+    lineups: [{ practice_date: '2026-12-14', practice_start_time: '06:00:00', published_at: 'x', name: 'Varsity', boat_class: '8+' }],
+    events: [
+      { id: 'e1', title: 'Head of the Charles', event_type: 'regatta', date: '2027-10-17', location: 'Boston, MA' },
+      { id: 'e2', title: 'Lift', event_type: 'strength', date: '2026-12-15', start_time: '15:00:00', end_time: '16:00:00', is_recurring: true, recurrence_rule: 'FREQ=WEEKLY' },
+      { id: 'e3', title: 'Coaches meeting', date: '2026-12-15', visible_to: { type: 'coaches_only' } },
+    ],
+  });
+  ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
+  ok(ics.includes('X-WR-CALNAME:Marblehead Varsity (CrewSync)'));
+  ok(ics.includes('UID:practice-t1-2026-12-14@crewsync'));
+  ok(ics.includes('DTSTART:20261214T110000Z') && ics.includes('DTEND:20261214T123000Z'), 'practice is 6:00 to 7:30 local');
+  ok(ics.includes('DTSTART;VALUE=DATE:20271017') && ics.includes('DTEND;VALUE=DATE:20271018'), 'all-day regatta');
+  ok(ics.includes('LOCATION:Boston\\, MA'));
+  ok(ics.includes('RRULE:FREQ=WEEKLY'));
+  ok(!ics.includes('Coaches meeting'), 'coaches-only event leaked');
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, 3);
+});
+check('feed tokens and links', () => {
+  const t = 'a'.repeat(64);
+  ok(isFeedToken(t)); ok(!isFeedToken('a'.repeat(63))); ok(!isFeedToken('../etc')); ok(!isFeedToken(null));
+  const u = feedUrls('https://x.supabase.co/', t);
+  eq(u.https, `https://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
+  eq(u.webcal, `webcal://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
+});
+
+// ── weekly coach summary ───────────────────────────────────────────────────
+console.log('\nweekly summary');
+check('mondayOf', () => {
+  eq(mondayOf('2026-12-13'), '2026-12-07'); // Sunday
+  eq(mondayOf('2026-12-07'), '2026-12-07'); eq(mondayOf('2026-12-10'), '2026-12-07');
+});
+const wkRoster = [
+  { user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' }, { user_id: 'c', name: 'Casey' },
+  { user_id: 'k', name: 'Coach', role: 'coach' },
+];
+const wkLineups = ['2026-12-07', '2026-12-08', '2026-12-09'].map((d, i) => ({
+  id: `l${i}`, practice_date: d, published_at: 'x', seats: [{ user_id: 'a' }, { user_id: 'b' }, { user_id: 'c' }],
+}));
+const present = (u: string, d: string) => ({ user_id: u, date: d, status: 'present' });
+check('practice days come from published lineups and check-ins in range', () => {
+  eq(practiceDays({ weekStart: '2026-12-07', lineups: wkLineups, checkIns: [present('a', '2026-12-12'), present('a', '2026-12-20')] }),
+    ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-12']);
+});
+check('attendance rate, misses and excused days', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-07', roster: wkRoster, lineups: wkLineups,
+    checkIns: [present('a', '2026-12-07'), present('a', '2026-12-08'), present('a', '2026-12-09'), present('b', '2026-12-07'), present('c', '2026-12-08')],
+    isExcused: (u, d) => u === 'c' && d === '2026-12-09',
+  });
+  eq(s.practiceDates.length, 3);
+  // expected: a 3, b 3, c 2 (one excused) = 8; attended 5
+  eq(Math.round((s.attendanceRate ?? 0) * 1000), 625);
+  eq(s.missedTwoPlus.map((x) => [x.user_id, x.missed, x.expected]), [['b', 2, 3]]);
+  const c = s.athletes.find((x) => x.user_id === 'c')!;
+  eq([c.attended, c.excused, c.missed], [1, 1, 1]);
+});
+check('"through" stops the count at today', () => {
+  const s = buildWeeklySummary({ weekStart: '2026-12-07', through: '2026-12-08', roster: wkRoster, lineups: wkLineups, checkIns: [] });
+  eq(s.practiceDates, ['2026-12-07', '2026-12-08']);
+});
+check('erg gains need an earlier best to beat', () => {
+  const names = new Map([['a', 'Avery'], ['b', 'Blake'], ['c', 'Casey']]);
+  const g = ergGains([
+    { user_id: 'a', test_type: '2k', recorded_at: '2026-11-01', avg_split_seconds: 110 },
+    { user_id: 'a', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 108.5 },
+    { user_id: 'b', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 105 },        // first ever: not a gain
+    { user_id: 'c', test_type: '6k', recorded_at: '2026-10-01', time_seconds: 1500, total_meters: 6000 }, // 2:05.0
+    { user_id: 'c', test_type: '6k', recorded_at: '2026-12-10', time_seconds: 1530, total_meters: 6000 }, // slower
+    { user_id: 'c', test_type: '60min', recorded_at: '2026-10-01', total_meters: 14000 },
+    { user_id: 'c', test_type: '60min', recorded_at: '2026-12-11', total_meters: 14250 },
+  ], '2026-12-07', '2026-12-13', names);
+  eq(g.map((x) => [x.user_id, x.test_type, x.improvement, x.unit]), [['c', '60min', 250, 'm'], ['a', '2k', 1.5, 'sec/500m']]);
+  eq(formatSplit(108.5), '1:48.5'); eq(formatSplit(65), '1:05.0');
+});
+check('recap text', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-07', roster: wkRoster, lineups: wkLineups,
+    checkIns: [present('a', '2026-12-07'), present('a', '2026-12-08'), present('a', '2026-12-09')],
+    ergScores: [
+      { user_id: 'a', test_type: '2k', recorded_at: '2026-11-01', avg_split_seconds: 110 },
+      { user_id: 'a', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 108 },
+    ],
+  });
+  const m = weeklySummaryMessage(s, 'Varsity');
+  eq(m.title, 'Varsity: week of Dec 7');
+  eq(m.body, '3 practices, 33% attendance. 1 new erg best. Missed 2 or more: Blake, Casey.');
+  eq(weeklySummaryMessage(buildWeeklySummary({ weekStart: '2026-12-07', roster: wkRoster, lineups: [], checkIns: [] }), 'V').body,
+    'No practices were logged this week.');
+});
+
+// ── planned absences ───────────────────────────────────────────────────────
+console.log('\nplanned absences');
+const absences = [
+  { user_id: 'a', start_date: '2026-12-14', end_date: '2026-12-16', reason: 'college_visit' },
+  { user_id: 'b', start_date: '2026-12-15', end_date: '2026-12-15', reason: 'exam' },
+  { user_id: 'c', start_date: '2026-12-20', end_date: '2026-12-22', reason: null },
+];
+check('who is away on a date, with labels', () => {
+  eq([...excusedOn(absences, '2026-12-15')].sort(), ['a', 'b']);
+  eq([...excusedOn(absences, '2026-12-17')], []);
+  eq([...awayLabels(absences, '2026-12-14')], [['a', 'College visit']]);
+  eq(reasonLabel(null), 'Away'); eq(reasonLabel('exam'), 'Exam or school');
+  const x = excusedChecker(absences); ok(x('c', '2026-12-22')); ok(!x('c', '2026-12-23'));
+});
+check('validation catches bad entries', () => {
+  const today = '2026-12-11';
+  eq(validateAbsence({ start_date: '2026-12-14', end_date: '2026-12-16', reason: 'exam' }, today), null);
+  eq(validateAbsence({ start_date: '2026-12-16', end_date: '2026-12-14' }, today), "The last day can't be before the first day.");
+  eq(validateAbsence({ start_date: '2026-12-01', end_date: '2026-12-02' }, today), 'Those days have already passed.');
+  ok(validateAbsence({ start_date: '2026-12-12', end_date: '2027-03-01' }, today)?.startsWith('Keep it to 60 days'));
+  eq(validateAbsence({ start_date: '', end_date: '' }, today), "Pick the first and last day you'll miss.");
+  eq(validateAbsence({ start_date: '2026-12-12', end_date: '2026-12-12', reason: 'vacation' }, today), 'Pick a reason from the list.');
+});
+check('date ranges read naturally', () => {
+  eq(formatRange('2026-12-14', '2026-12-14'), 'Dec 14');
+  eq(formatRange('2026-12-14', '2026-12-16'), 'Dec 14 to 16');
+  eq(formatRange('2026-12-30', '2027-01-02'), 'Dec 30 to Jan 2');
+});
+check('planned absences count as excused in the weekly summary', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-14', roster: [{ user_id: 'a', name: 'Avery' }],
+    lineups: ['2026-12-14', '2026-12-15', '2026-12-16'].map((d) => ({ practice_date: d, published_at: 'x', seats: [{ user_id: 'a' }] })),
+    checkIns: [], isExcused: excusedChecker(absences),
+  });
+  eq(s.missedTwoPlus, []); eq(s.athletes[0].excused, 3); eq(s.attendanceRate, null);
+});
+
+// ── SpeedCoach import ──────────────────────────────────────────────────────
+console.log('\nSpeedCoach import');
+check('CSV cells, durations and start times', () => {
+  eq(parseCsvLine('a,"b,c",,"d ""e"""'), ['a', 'b,c', '', 'd "e"']);
+  eq(parseDuration('01:00.0'), 60); eq(parseDuration('00:02:37.2'), 157.2); eq(parseDuration('43:05.0'), 2585);
+  eq(parseDuration('---'), null);
+  eq(parseStartTime('11/14/16 07:38am'), { date: '2016-11-14', minutes: 458 });
+  eq(parseStartTime('10/22/2017 07:11PM'), { date: '2017-10-22', minutes: 19 * 60 + 11 });
+  eq(parseStartTime('12/01/26 12:05am'), { date: '2026-12-01', minutes: 5 });
+  eq(parseStartTime('11/05/16 10:02'), { date: '2016-11-05', minutes: 602 });
+  eq(parseStartTime('garbage'), { date: null, minutes: null });
+});
+check('an interval session becomes pieces with 500 m splits', () => {
+  const r = parseSpeedCoachCsv(readFileSync(join(__dirname, 'fixtures/speedcoach-intervals.csv'), 'utf8'));
+  ok(r.ok, (r as any).error);
+  if (!r.ok) return;
+  const s = r.session;
+  eq([s.name, s.type, s.date, s.startMinutes, s.speedInput], ['2x1000M', 'Interval', '2026-12-09', 372, 'gps']);
+  eq(s.pieces.map((p) => p.index), [1, 3], 'the 60 m paddle is skipped');
+  eq(s.pieces[0], {
+    index: 1, distance_m: 1000, time_s: 210, split_s: 105, stroke_rate: 32, strokes: 112,
+    splits: [{ interval: 500, split_seconds: 100 }, { interval: 1000, split_seconds: 110 }],
+  });
+});
+check('kilometer units and impeller speed input', () => {
+  const csv = [
+    'Session Information:,,,', 'Name:,Dist-2KM,,', 'Start Time:,07/28/26 06:27pm,,', 'Speed Input:,Impeller,,', ',,,',
+    'Interval Summaries:,,,', ',,,',
+    'Interval,Total Distance (GPS),Total Distance (IMP),Total Elapsed Time,Avg Stroke Rate',
+    '(Interval),(Kilometers),(Kilometers),(HH:MM:SS.tenths),(SPM)',
+    '1,1.950,2.000,00:07:20.0,24', ',,,',
+  ].join('\r\n');
+  const r = parseSpeedCoachCsv(csv);
+  ok(r.ok); if (!r.ok) return;
+  eq(r.session.speedInput, 'impeller');
+  eq(r.session.pieces[0].distance_m, 2000);
+  eq(r.session.pieces[0].split_s, 110);
+  eq(r.session.pieces[0].splits.length, 4, 'splits fall back to even pacing with no stroke data');
+});
+check('files that are not SpeedCoach exports are refused with a reason', () => {
+  const r = parseSpeedCoachCsv('Date,Distance,Time\n2026-12-01,2000,7:00');
+  ok(!r.ok && r.error.includes("doesn't look like a SpeedCoach export"));
+});
+check('a short last bit is paced per 500 m', () => {
+  eq(splitsFromStrokes([], 1200, 240), [
+    { interval: 500, split_seconds: 100 }, { interval: 1000, split_seconds: 100 }, { interval: 1200, split_seconds: 100 },
+  ]);
+  eq(splitsFromStrokes([], 1050, 210).length, 2, 'under 100 m left over is dropped');
+});
+check('piece types', () => {
+  eq(pieceTypeFor(2004, 400), '2k'); eq(pieceTypeFor(1001, 192), '1000m'); eq(pieceTypeFor(9213, 2585), 'steady state');
+  eq(pieceTypeFor(750, 150), '750m'); eq(pieceTypeFor(3000, 1300), 'steady state');
+});
+check('the session is matched to the lineup nearest its start time', () => {
+  const L = [{ id: 'am', practice_start_time: '06:00:00' }, { id: 'pm', practice_start_time: '15:30:00' }];
+  eq(guessLineup(L, 6 * 60 + 12, timeToMinutes)?.id, 'am');
+  eq(guessLineup(L, 15 * 60, timeToMinutes)?.id, 'pm');
+  eq(guessLineup(L, null, timeToMinutes), null);
+  eq(guessLineup(L, 23 * 60, timeToMinutes)?.id ?? null, null, 'too far from any start');
+  eq(guessLineup([{ id: 'only' }], null, timeToMinutes)?.id, 'only');
+});
+
+// ── summary ─────────────────────────────────────────────────────────────────
+console.log(`\n${passed} passed, ${failures.length} failed`);
+if (failures.length) { console.log(failures.map((f) => `  - ${f}`).join('\n')); process.exit(1); }

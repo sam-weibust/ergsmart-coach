@@ -13,6 +13,10 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
+import NoShowPanel from "./NoShowPanel";
+import WeeklySummaryCard from "./WeeklySummaryCard";
+import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
+import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
 import { cn } from "@/lib/utils";
 
 // Seat display order: Cox (0) then 8 down to 1
@@ -38,6 +42,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   const [rosterOpen, setRosterOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
   const [dmOpen, setDmOpen] = useState(false);
+  // Set by the no-show list's Message button: opens that athlete's thread.
+  const [dmThread, setDmThread] = useState<string | null>(null);
   // lineupEdits: { [lineupId]: { [seatNumber]: { user_id, name } | null } }
   const [lineupEdits, setLineupEdits] = useState<Record<string, Record<number, any>>>({});
   const [seatDialog, setSeatDialog] = useState<{ lineupId: string; seatNumber: number } | null>(null);
@@ -95,6 +101,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
       return data || [];
     },
   });
+
+  const { data: plannedToday } = usePlannedAbsences(teamId, todayStr, todayStr);
 
   const { data: latestMessage } = useQuery({
     queryKey: ["latest-board-message", teamId],
@@ -278,6 +286,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   // ── Derived ──────────────────────────────────────────────────────────────────
 
   const attendanceByUser = Object.fromEntries(todayAttendance.map((a: any) => [a.user_id, a]));
+  // Planned absences covering today: excused in the no-show list, marked in the roster and seat picker.
+  const awayToday = awayLabels(plannedToday?.absences ?? [], todayStr);
   const confirmedCount = todayAttendance.filter((a: any) => a.status === "present").length;
 
   const draftText = (workoutDraft as any)?.draft_text as string | undefined;
@@ -509,6 +519,21 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         )}
       </section>
 
+      {/* ── No-show alert: after practice starts, who hasn't checked in ─────── */}
+      <NoShowPanel
+        teamId={teamId}
+        teamMembers={teamMembers}
+        lineups={todayLineups}
+        checkIns={todayAttendance}
+        excusedUserIds={[...awayToday.keys()]}
+        onMessage={(athleteId) => {
+          setDmThread(`individual:${athleteId}`);
+          setDmOpen(true);
+          requestAnimationFrame(() =>
+            document.getElementById("coach-direct-messages")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}
+      />
+
       {/* ── Section 3: Attendance (collapsed by default, realtime) ───────────── */}
       <Collapsible open={rosterOpen} onOpenChange={setRosterOpen}>
         <section className="panel">
@@ -532,6 +557,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
               {teamMembers.map((m: any) => {
                 const att = attendanceByUser[m.user_id];
                 const status = att?.status;
+                const away = status !== "present" ? awayToday.get(m.user_id) : undefined;
                 return (
                   <div key={m.id} className="flex items-center gap-2 min-h-11 py-2">
                     <span className="flex-1 truncate text-base text-foreground">
@@ -543,7 +569,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                       status === "absent" ? "bg-destructive/15 text-destructive" :
                       "bg-sunken text-muted-foreground"
                     )}>
-                      {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : "No response"}
+                      {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : away ? `Away: ${away}` : "No response"}
                     </span>
                   </div>
                 );
@@ -555,6 +581,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
           </CollapsibleContent>
         </section>
       </Collapsible>
+
+      {/* ── Weekly coach summary (collapsed by default) ─────────────────────── */}
+      <WeeklySummaryCard teamId={teamId} teamMembers={teamMembers} />
 
       {/* ── Section 4: Messages (collapsed by default) ──────────────────────────── */}
       <Collapsible open={messagesOpen} onOpenChange={setMessagesOpen}>
@@ -595,8 +624,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
       </Collapsible>
 
       {/* ── SafeSport direct messages (collapsed by default) ─────────────────── */}
-      <Collapsible open={dmOpen} onOpenChange={setDmOpen}>
-        <section className="panel">
+      <Collapsible open={dmOpen} onOpenChange={(open) => { setDmOpen(open); if (!open) setDmThread(null); }}>
+        <section className="panel" id="coach-direct-messages">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
               <div className="min-w-0 flex-1">
@@ -617,6 +646,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
             <div className="mt-3">
               {dmOpen && (
                 <DirectMessages
+                  key={dmThread ?? "list"}
+                  initialThread={dmThread}
+                  initialDraft="Practice has started and I don't see you checked in. Are you on your way?"
                   teamId={teamId}
                   teamMembers={teamMembers}
                   isCoach={true}
@@ -651,7 +683,10 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                 className="flex min-h-11 w-full items-center rounded-md px-3 py-3 text-left text-sm transition-colors duration-fast hover:bg-surface-3 active:bg-surface-3"
                 onClick={() => seatDialog && assignSeat(seatDialog.lineupId, seatDialog.seatNumber, member)}
               >
-                {member.name}
+                <span className="flex-1">{member.name}</span>
+                {awayToday.has(member.user_id) && (
+                  <span className="text-xs text-muted-foreground">Away: {awayToday.get(member.user_id)}</span>
+                )}
               </button>
             ))}
             {teamMemberList.length === 0 && (

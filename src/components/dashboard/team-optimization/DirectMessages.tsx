@@ -19,6 +19,10 @@ interface Props {
   isCoach: boolean;
   profile: any;
   safesportMode?: boolean;
+  /** Open straight into this thread, e.g. "individual:<athleteId>" */
+  initialThread?: string | null;
+  /** Text to start the message box with when opening initialThread */
+  initialDraft?: string;
 }
 
 interface Thread {
@@ -36,11 +40,11 @@ const SafeSportBadge = () => (
   </div>
 );
 
-const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode = true }: Props) => {
+const DirectMessages = ({ teamId, teamMembers, isCoach, profile, safesportMode = true, initialThread = null, initialDraft = "" }: Props) => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [selectedThread, setSelectedThread] = useState<string | null>(null);
-  const [newMessage, setNewMessage] = useState("");
+  const [selectedThread, setSelectedThread] = useState<string | null>(initialThread);
+  const [newMessage, setNewMessage] = useState(initialThread ? initialDraft : "");
   const [parentVisible, setParentVisible] = useState(false);
   const [groupType, setGroupType] = useState<"individual" | "boat" | "coxswains" | "all">("individual");
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>("");

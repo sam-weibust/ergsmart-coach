@@ -139,6 +139,8 @@ const prefColumn: Record<string, string> = {
   weekly_challenge: "weekly_challenge",
   new_pr: "personal_best",
   friend_request: "friend_request",
+  practice_no_show: "practice_no_show",
+  coach_weekly_summary: "coach_weekly_summary",
 };
 
 serve(async (req) => {
