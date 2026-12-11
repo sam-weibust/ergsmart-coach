@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
+import TeamPricing from "@/components/pricing/TeamPricing";
 import { CalendarDays, CalendarRange, ClipboardList, FileText, Flag, Gauge, MessageSquare, Monitor, Ship } from "@/lib/icons";
 
 const Coaches = () => {
@@ -59,7 +60,7 @@ const Coaches = () => {
   const stats = [
     { value: "51+", label: "Athletes on Platform" },
     { value: "1.8M", label: "Meters Tracked" },
-    { value: "Free", label: "During Beta" },
+    { value: "Free", label: "For Now" },
   ];
 
   return (
@@ -157,7 +158,7 @@ const Coaches = () => {
             </a>
           </div>
           <p className="text-on-accent/70" style={{ fontSize: "13px", margin: 0 }}>
-            Free during beta.
+            Free for now. Paid plans are coming soon.
           </p>
         </div>
       </section>
@@ -221,70 +222,22 @@ const Coaches = () => {
       </section>
 
       {/* ── PRICING ────────────────────────────────────────────── */}
-      <section className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
-        <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-          <h2 className="text-foreground" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, textAlign: "center", marginBottom: "12px", letterSpacing: "-0.02em" }}>
-            Simple pricing for your program.
+      <section id="pricing" className="bg-surface-1 border-y border-border" style={{ padding: "80px 24px" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <h2 className="text-foreground font-condensed" style={{ fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, marginBottom: "12px", letterSpacing: "-0.02em" }}>
+            One plan for your program. Athletes join free.
           </h2>
-          <p className="text-muted-foreground" style={{ fontSize: "16px", textAlign: "center", marginBottom: "48px" }}>
-            Free during beta — paid plans launch Fall 2026.
+          <p className="text-muted-foreground" style={{ fontSize: "16px", marginBottom: "32px", maxWidth: "640px" }}>
+            The program pays one price, set by roster size. Paid plans are coming soon, and CrewSync is free for every team until then.
           </p>
-
-          <div className="coaches-pricing-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "24px", marginBottom: "32px" }}>
-            {/* Team Pro */}
-            <div className="pricing-card" style={{ position: "relative" }}>
-              <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
-                FREE DURING BETA
-              </div>
-              <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "20px", margin: "16px 0 6px" }}>Team Pro</h3>
-              <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Up to 30 athletes</p>
-              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 700, margin: "12px 0 20px", lineHeight: 1 }}>
-                $49<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
-              </p>
-              <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                {["Lineup Builder + Seat Racing", "Erg Piece Assignments + Attendance", "Practice Calendar + Spreadsheet Plan Import"].map((f) => (
-                  <li key={f} className="text-foreground" style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "14px" }}>
-                    <span className="text-success" style={{ fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button className="btn-primary" style={{ width: "100%", textAlign: "center" }} onClick={() => navigate("/auth/signup")}>
-                Get Started Free
-              </button>
-            </div>
-
-            {/* Elite Team */}
-            <div className="pricing-card" style={{ borderColor: "rgb(var(--accent))", position: "relative" }}>
-              <div className="bg-surface-3 border border-border-strong text-foreground" style={{ position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)", fontSize: "11px", fontWeight: 700, padding: "4px 14px", borderRadius: "100px", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
-                MOST POPULAR
-              </div>
-              <h3 className="text-foreground" style={{ fontWeight: 700, fontSize: "20px", margin: "16px 0 6px" }}>Elite Team</h3>
-              <p className="text-muted-foreground" style={{ fontSize: "14px", margin: "0 0 4px" }}>Unlimited athletes</p>
-              <p className="text-foreground" style={{ fontSize: "2rem", fontWeight: 700, margin: "12px 0 20px", lineHeight: 1 }}>
-                $99<span className="text-subtle" style={{ fontSize: "15px", fontWeight: 500 }}>/mo</span>
-              </p>
-              <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
-                {["Everything in Team Pro", "AI team training plans + lineup optimizer", "Recruiting profiles + parent reports", "Athletic director dashboard"].map((f) => (
-                  <li key={f} className="text-foreground" style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "14px" }}>
-                    <span className="text-success" style={{ fontWeight: 700, marginTop: "1px", flexShrink: 0 }}>✓</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button className="btn-primary" style={{ width: "100%", textAlign: "center" }} onClick={() => navigate("/auth/signup")}>
-                Get Started Free
-              </button>
-            </div>
-          </div>
-
-          <p style={{ textAlign: "center", margin: 0 }}>
+          <TeamPricing />
+          <p style={{ margin: "24px 0 0" }}>
             <a
               href="/pricing"
               onClick={(e) => { e.preventDefault(); navigate("/pricing"); }}
               className="text-foreground underline decoration-primary" style={{ fontWeight: 600, fontSize: "14px", textUnderlineOffset: "4px" }}
             >
-              See full pricing details →
+              See what the plan includes
             </a>
           </p>
         </div>
@@ -297,7 +250,7 @@ const Coaches = () => {
             Ready to run practice in CrewSync?
           </h2>
           <p className="text-muted-foreground" style={{ fontSize: "17px", margin: "0 0 40px", lineHeight: 1.6 }}>
-            Create your team, share the join code, and publish tomorrow's workout in under 10 minutes. Free during beta.
+            Create your team, share the join code, and publish tomorrow's workout in under 10 minutes. Free for now.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center" }}>
             <button className="btn-primary" style={{ fontSize: "13px", padding: "15px 32px" }} onClick={() => navigate("/auth/signup")}>

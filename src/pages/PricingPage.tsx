@@ -1,812 +1,133 @@
-import { Fragment, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X, ChevronDown, ChevronUp, Sparkles, Users, Zap, Shield, Building2, Loader2 } from "@/lib/icons";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-
-// ── Checkout ─────────────────────────────────────────────────────────────────
-
-/** Plan ids understood by the stripe-create-checkout edge function. */
-type CheckoutPlanId = "pro" | "elite" | "team_pro" | "elite_team" | "org";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import LandingHeader from "@/components/landing/LandingHeader";
+import LandingFooter from "@/components/landing/LandingFooter";
+import TeamPricing from "@/components/pricing/TeamPricing";
+import { ANNUAL_MONTHS, PLAN_NAME } from "@/lib/pricing";
 
 /**
- * Opens Stripe Checkout for a plan. The amount lives server-side in
- * supabase/functions/_shared/plans.ts — this only names the plan.
- *
- * Signed-out visitors go to /auth first; a subscription has to belong to an
- * account, and Checkout needs the Supabase JWT to identify one.
+ * /pricing: the one CrewSync Team plan, priced by roster size.
+ * Billing is not live, so there is no checkout here: prices are marked
+ * coming soon and every team uses the app free for now.
  */
-async function startCheckout(planId: CheckoutPlanId, teamSize?: TeamSize) {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    window.location.href = `/auth?next=${encodeURIComponent("/pricing")}`;
-    return;
-  }
 
-  const { data, error } = await supabase.functions.invoke("stripe-create-checkout", {
-    body: {
-      plan_id: planId,
-      team_size: teamSize ?? null,
-      success_url: `${window.location.origin}/dashboard`,
-      cancel_url: `${window.location.origin}/pricing`,
-    },
-  });
-
-  if (error) throw new Error(error.message);
-  if (data?.error) throw new Error(data.error);
-  if (!data?.url) throw new Error("Stripe did not return a checkout URL.");
-
-  window.location.href = data.url;
-}
-
-/** Shared checkout button: handles the pending state and surfaces failures. */
-function CheckoutButton({
-  planId, teamSize, label, className,
-}: {
-  planId: CheckoutPlanId;
-  teamSize?: TeamSize;
-  label: string;
-  className?: string;
-}) {
-  const [loading, setLoading] = useState(false);
-
-  const go = useCallback(async () => {
-    setLoading(true);
-    try {
-      await startCheckout(planId, teamSize);
-    } catch (e: any) {
-      toast.error(e?.message || "Could not start checkout. Please try again.");
-      setLoading(false);
-    }
-  }, [planId, teamSize]);
-
-  return (
-    <button
-      onClick={go}
-      disabled={loading}
-      className={
-        className ??
-        "flex w-full items-center justify-center gap-2 text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary-hover transition-colors mb-5 disabled:opacity-60"
-      }
-    >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-      {loading ? "Opening checkout…" : label}
-    </button>
-  );
-}
-
-// ── Data ─────────────────────────────────────────────────────────────────────
-
-const INDIVIDUAL_PLANS = [
-  {
-    id: "free",
-    name: "Free",
-    price: 0,
-    betaPrice: 0,
-    badge: null,
-    badgeColor: "",
-    cta: "Get Started Free",
-    ctaHref: "/auth/signup",
-    features: [
-      "Log results for assigned erg pieces",
-      "Concept2 logbook sync for team results",
-      "Team leaderboard",
-      "Regatta search and results",
-      "Public athlete profile",
-      "Team access as athlete with a join code — full participation",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: 8,
-    betaPrice: 6.40,
-    badge: "Most Popular",
-    badgeColor: "bg-primary",
-    cta: "Subscribe to Pro",
-    ctaHref: null,
-    features: [
-      "Everything in Free",
-      "Recruiting profile with AI summary + shareable link",
-      "College target list with AI fit scores",
-      "Recruiting email generator",
-      "Full recruiting tools (PDF export, combine score, national ranking)",
-    ],
-  },
-  {
-    id: "elite",
-    name: "Elite",
-    price: 14,
-    betaPrice: 11.20,
-    badge: "Best Value",
-    badgeColor: "bg-primary",
-    cta: "Subscribe to Elite",
-    ctaHref: null,
-    features: [
-      "Everything in Pro",
-      "Higher AI request limits",
-      "AI-generated personal training plan with calendar",
-      "Multi-season tracking",
-      "Priority AI responses",
-      "Early feature access",
-      "White-glove onboarding",
-      "API access for personal data export",
-    ],
-  },
+const INCLUDED: { name: string; line: string }[] = [
+  { name: "Every athlete and coach", line: "Rowers, coxswains and the whole coaching staff join with the team code at no cost." },
+  { name: "Practice days", line: "Attendance, workouts, lineups and the practice calendar." },
+  { name: "Erg results", line: "Assigned pieces, Concept2 sync and the team leaderboard." },
+  { name: "Lineup tools", line: "Seat racing, the lineup optimizer and the coach assistant." },
+  { name: "Training plans", line: "Team plans, personal plans for athletes on the team, and spreadsheet import." },
+  { name: "Messaging", line: "A coach-moderated team board, with coach messages every staff member can see." },
+  { name: "Program tools", line: "Seasons, regattas, recruiting profiles, parent emails and the AD dashboard." },
 ];
 
-type TeamSize = "30" | "75" | "150" | "unlimited";
-
-const TEAM_SIZE_OPTIONS: { key: TeamSize; label: string }[] = [
-  { key: "30", label: "Up to 30" },
-  { key: "75", label: "Up to 75" },
-  { key: "150", label: "Up to 150" },
-  { key: "unlimited", label: "Unlimited" },
-];
-
-interface TeamTierPricing {
-  price: number;
-  betaPrice: number;
-  perAthleteEquiv: string | null;
-}
-
-const TEAM_PRO_PRICING: Record<TeamSize, TeamTierPricing> = {
-  "30":        { price: 199, betaPrice: 159, perAthleteEquiv: "$6.63" },
-  "75":        { price: 299, betaPrice: 239, perAthleteEquiv: "$3.99" },
-  "150":       { price: 399, betaPrice: 319, perAthleteEquiv: "$2.66" },
-  "unlimited": { price: 499, betaPrice: 399, perAthleteEquiv: null },
-};
-
-const ELITE_TEAM_PRICING: Record<TeamSize, TeamTierPricing> = {
-  "30":        { price: 329, betaPrice: 263, perAthleteEquiv: "$10.97" },
-  "75":        { price: 449, betaPrice: 359, perAthleteEquiv: "$5.99" },
-  "150":       { price: 599, betaPrice: 479, perAthleteEquiv: "$3.99" },
-  "unlimited": { price: 749, betaPrice: 599, perAthleteEquiv: null },
-};
-
-const TEAM_PRO_FEATURES = [
-  "Athletes inherit Pro individual benefits",
-  "Full roster management",
-  "Drag-and-drop lineup builder",
-  "Seat racing analysis",
-  "Attendance with live check-ins",
-  "SafeSport compliant messaging ✓",
-  "Team message board with moderation",
-  "Workout publishing and erg piece assignments",
-  "Basic team AI (limited usage)",
-  "Import your existing training plan from a spreadsheet",
-  "Athlete invite system and join codes",
-  "Progress reports",
-];
-
-const ELITE_TEAM_FEATURES = [
-  "Athletes inherit Elite individual benefits",
-  "Everything in Team Pro",
-  "SafeSport compliant messaging ✓",
-  "Expanded team AI usage",
-  "Race lineup optimizer",
-  "AI training plan for the whole team, personalized to each athlete's 2K",
-  "Athlete wellness check-ins",
-  "Recruiting profiles auto-generated for all athletes",
-  "Recruiting gap analysis",
-  "Season recap AI report",
-  "Parent weekly email reports",
-  "Athletic director dashboard",
-  "Team head-to-head racing on PM5s",
-  "Custom team branding (logo and colors)",
-  "Branded team portal",
-  "Coach AI assistant across all team data",
-  "Multi-season analytics",
-  "White-label recruiting portal",
-  "Dedicated onboarding and migration support",
-  "Priority support channel",
-  "API access",
-];
-
-const ORG_PLAN = {
-  id: "organization",
-  name: "Organization",
-  price: 899,
-  betaPrice: 719,
-  badge: "Multi-Program",
-  badgeColor: "bg-[rgb(var(--warning))]",
-  cta: "Subscribe to Organization",
-  ctaHref: null,
-  maxAthletes: "Up to 5 teams · 500 athletes",
-  features: [
-    "Athletes inherit Elite individual benefits",
-    "Up to 5 teams included (+ $100/mo per additional team)",
-    "500 athletes included",
-    "Everything in Elite Team for all programs",
-    "SafeSport compliant messaging across all programs ✓",
-    "Organization master dashboard",
-    "Cross-program athlete leaderboard",
-    "Org-wide announcements to all teams simultaneously",
-    "Equipment inventory management (shells, oars, ergs, launches)",
-    "Dues and membership collection via Stripe",
-    "Automatic payment reminders via email",
-    "One-click board reporting PDF",
-    "Athlete pathway tracking across programs",
-    "Volunteer hour tracking",
-    "Organization branding (logo, website, contact)",
-    "Org admin multi-team single login",
-    "Athlete retention and season-over-season analytics",
-    "Revenue reporting dashboard",
-    "Dedicated onboarding specialist",
-    "Priority support channel",
-  ],
-};
-
-// ── Feature comparison matrix ─────────────────────────────────────────────────
-
-const COMPARISON_GROUPS = [
+const FAQ: { q: string; a: string }[] = [
   {
-    label: "AI Features",
-    rows: [
-      { feature: "AI erg result analysis for coaches", free: false, pro: false, elite: false, team: true, eliteTeam: true },
-      { feature: "AI personal training plan", free: false, pro: false, elite: true, team: false, eliteTeam: true },
-      { feature: "Higher AI request limits", free: false, pro: false, elite: true, team: false, eliteTeam: true },
-      { feature: "Team-wide AI coach", free: false, pro: false, elite: false, team: "Limited", eliteTeam: true },
-    ],
+    q: "What does it cost right now?",
+    a: "Nothing. Paid plans are coming soon, and every team uses CrewSync free until then. We will tell coaches well before anything changes.",
   },
   {
-    label: "Analytics",
-    rows: [
-      { feature: "Erg results and history", free: true, pro: true, elite: true, team: true, eliteTeam: true },
-      { feature: "Multi-season tracking", free: false, pro: false, elite: true, team: false, eliteTeam: true },
-    ],
+    q: "Do athletes pay?",
+    a: "No. The program pays one price for the team, and every athlete and coach on the roster is included.",
   },
   {
-    label: "Recruiting",
-    rows: [
-      { feature: "Public athlete profile", free: true, pro: true, elite: true, team: true, eliteTeam: true },
-      { feature: "AI recruiting profile + shareable link", free: false, pro: true, elite: true, team: false, eliteTeam: true },
-      { feature: "College target list with fit scores", free: false, pro: true, elite: true, team: false, eliteTeam: true },
-      { feature: "Recruiting email generator", free: false, pro: true, elite: true, team: false, eliteTeam: true },
-      { feature: "PDF export + national ranking", free: false, pro: true, elite: true, team: false, eliteTeam: true },
-      { feature: "Recruiting gap analysis", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-      { feature: "White-label recruiting portal", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-    ],
+    q: "How is the price set?",
+    a: "By roster size: up to 30, 75 or 150 athletes, or more than 150. If your roster grows, you move up a tier.",
   },
   {
-    label: "Team Tools",
-    rows: [
-      { feature: "Team access as athlete", free: true, pro: true, elite: true, team: true, eliteTeam: true },
-      { feature: "Roster management", free: false, pro: false, elite: false, team: true, eliteTeam: true },
-      { feature: "Lineup builder and seat racing", free: false, pro: false, elite: false, team: true, eliteTeam: true },
-      { feature: "Workout assignment", free: false, pro: false, elite: false, team: true, eliteTeam: true },
-      { feature: "Race lineup optimizer", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-      { feature: "Season recap AI report", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-      { feature: "Custom team branding", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-    ],
+    q: "Is there a yearly option?",
+    a: `Yes. A year costs the same as ${ANNUAL_MONTHS} months, which suits schools and clubs that budget once a year.`,
   },
   {
-    label: "Team Racing",
-    rows: [
-      { feature: "Team H2H racing on PM5s", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-    ],
-  },
-  {
-    label: "Wellness",
-    rows: [
-      { feature: "Athlete wellness check-ins", free: false, pro: false, elite: false, team: false, eliteTeam: true },
-    ],
-  },
-  {
-    label: "Exports & API",
-    rows: [
-      { feature: "PDF recruiting export", free: false, pro: true, elite: true, team: false, eliteTeam: true },
-      { feature: "Spreadsheet plan import", free: false, pro: false, elite: false, team: true, eliteTeam: true },
-      { feature: "API access", free: false, pro: false, elite: true, team: false, eliteTeam: true },
-    ],
+    q: "Will our data carry over when paid plans open?",
+    a: "Yes. Rosters, results, lineups and plans all stay where they are. Only billing is added.",
   },
 ];
-
-const FAQ_ITEMS = [
-  { q: "When do paid plans launch?", a: "Fall 2026. Everything is completely free until then." },
-  { q: "Will my data be saved when paid plans launch?", a: "Yes — all your workouts, history, profile, and settings carry over automatically. Nothing changes except billing." },
-  { q: "How does the 20% beta discount work?", a: "It applies automatically to your account forever when billing launches. No coupon needed — your account is already flagged as a beta user." },
-  { q: "Can I switch plans after launch?", a: "Yes, anytime. You can upgrade or downgrade and billing adjusts pro-rata." },
-  { q: "Do athletes on a team need their own paid plan?", a: "No. Free users get full team participation as athletes. Team plans cover the coach — athletes on Team Pro inherit Pro benefits, and athletes on Elite Team inherit Elite benefits automatically." },
-  { q: "Can I change my team size tier after launch?", a: "Yes, anytime. You can move up or down between size tiers and billing adjusts at the next cycle." },
-];
-
-// ── Cell renderer ─────────────────────────────────────────────────────────────
-
-function Cell({ value }: { value: boolean | string }) {
-  if (value === true) return <Check className="h-4 w-4 text-success mx-auto" />;
-  if (value === false) return <X className="h-4 w-4 text-subtle mx-auto" />;
-  return <span className="text-xs text-muted-foreground text-center block">{value}</span>;
-}
-
-// ── Individual plan card ──────────────────────────────────────────────────────
-
-function IndividualPlanCard({ plan }: { plan: typeof INDIVIDUAL_PLANS[0] }) {
-  const hasBeta = plan.price > 0;
-
-  return (
-    <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
-      {plan.badge && (
-        <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${plan.badgeColor}`}>
-          {plan.badge}
-        </span>
-      )}
-
-      <div className="mb-1">
-        <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
-      </div>
-
-      <div className="mb-4">
-        {plan.price === 0 ? (
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">$0</span>
-            <span className="text-muted-foreground text-sm">/month forever</span>
-          </div>
-        ) : (
-          <>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl line-through text-subtle font-semibold">
-                ${plan.price}/mo
-              </span>
-            </div>
-            <div className="flex items-baseline gap-1 flex-wrap">
-              <span className="text-3xl font-bold text-success">${plan.betaPrice.toFixed(2).replace(/\.00$/, "")}</span>
-              <span className="text-muted-foreground text-sm">/mo</span>
-              <span className="text-xs text-muted-foreground">for beta users</span>
-            </div>
-          </>
-        )}
-      </div>
-
-      {hasBeta && (
-        <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-          <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
-        </div>
-      )}
-
-      {plan.ctaHref ? (
-        <Link
-          to={plan.ctaHref}
-          className="block text-center py-2.5 rounded-lg font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary-hover transition-colors mb-5"
-        >
-          {plan.cta}
-        </Link>
-      ) : (
-        <CheckoutButton planId={plan.id as CheckoutPlanId} label={plan.cta} />
-      )}
-
-      <ul className="space-y-2 flex-1">
-        {plan.features.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-            <span>{f}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// ── Team plan card ────────────────────────────────────────────────────────────
-
-interface TeamPlanCardProps {
-  /** Plan id sent to stripe-create-checkout. */
-  planId: Extract<CheckoutPlanId, "team_pro" | "elite_team">;
-  name: string;
-  badge: string;
-  badgeColor: string;
-  pricing: TeamTierPricing;
-  teamSize: TeamSize;
-  features: string[];
-  inheritLabel: string;
-}
-
-function TeamPlanCard({ planId, name, badge, badgeColor, pricing, teamSize, features, inheritLabel }: TeamPlanCardProps) {
-  const sizeLabel = teamSize === "unlimited" ? "150+ athletes" : `up to ${teamSize} athletes`;
-
-  return (
-    <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow">
-      <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${badgeColor}`}>
-        {badge}
-      </span>
-
-      <div className="mb-1">
-        <h3 className="text-lg font-bold text-foreground">{name}</h3>
-        <p className="text-xs text-muted-foreground mt-0.5">{sizeLabel}</p>
-      </div>
-
-      <div className="mb-1">
-        <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-2xl line-through text-subtle font-semibold">
-            ${pricing.price}/mo
-          </span>
-        </div>
-        <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-bold text-success">${pricing.betaPrice}</span>
-          <span className="text-muted-foreground text-sm">/mo</span>
-          <span className="text-xs text-muted-foreground">for beta users</span>
-        </div>
-        {pricing.perAthleteEquiv && (
-          <p className="text-xs text-muted-foreground mt-1">
-            as low as <span className="font-semibold">{pricing.perAthleteEquiv} per athlete/month</span>
-          </p>
-        )}
-      </div>
-
-      <div className="mb-4 mt-3 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-        <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
-      </div>
-
-      <CheckoutButton planId={planId} teamSize={teamSize} label={`Subscribe to ${name}`} />
-
-      <ul className="space-y-2 flex-1">
-        {features.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-            <span>{f}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// ── Org plan card ─────────────────────────────────────────────────────────────
-
-function OrgPlanCard() {
-  return (
-    <div className="relative flex flex-col rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow max-w-xl mx-auto">
-      <span className={`absolute -top-3 left-6 text-xs font-semibold text-foreground px-3 py-1 rounded-full ${ORG_PLAN.badgeColor}`}>
-        {ORG_PLAN.badge}
-      </span>
-
-      <div className="mb-1">
-        <h3 className="text-lg font-bold text-foreground">{ORG_PLAN.name}</h3>
-        <p className="text-xs text-muted-foreground mt-0.5">{ORG_PLAN.maxAthletes}</p>
-      </div>
-
-      <div className="mb-4">
-        <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-2xl line-through text-subtle font-semibold">
-            ${ORG_PLAN.price}/mo
-          </span>
-        </div>
-        <div className="flex items-baseline gap-1 flex-wrap">
-          <span className="text-3xl font-bold text-success">${ORG_PLAN.betaPrice}</span>
-          <span className="text-muted-foreground text-sm">/mo</span>
-          <span className="text-xs text-muted-foreground">for beta users</span>
-        </div>
-      </div>
-
-      <div className="mb-4 flex items-center gap-1.5 bg-success/10 border border-success/30 rounded-lg px-3 py-2">
-        <span className="text-success text-xs font-semibold">Early Backer — 20% off for life</span>
-      </div>
-
-      <CheckoutButton planId="org" label="Subscribe to Organization" />
-
-      <ul className="space-y-2 flex-1">
-        {ORG_PLAN.features.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
-            <span>{f}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// ── Team size selector ────────────────────────────────────────────────────────
-
-function TeamSizeSelector({ selected, onChange }: { selected: TeamSize; onChange: (s: TeamSize) => void }) {
-  return (
-    <div className="flex justify-center">
-      <div className="inline-flex items-center bg-muted rounded-lg p-1 gap-1">
-        {TEAM_SIZE_OPTIONS.map((opt) => (
-          <button
-            key={opt.key}
-            onClick={() => onChange(opt.key)}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap ${
-              selected === opt.key
-                ? "bg-primary text-primary-foreground shadow"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function PricingPage() {
-  const [planType, setPlanType] = useState<"individual" | "team">("individual");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [showOrg, setShowOrg] = useState(false);
-  const [teamSize, setTeamSize] = useState<TeamSize>("75");
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Nav */}
-      <nav className="border-b border-border bg-background/95 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-display text-xl text-foreground">CrewSync</span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/auth" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link to="/auth/signup" className="text-sm font-semibold bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary-hover transition-colors">
-              Get started free
-            </Link>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <LandingHeader />
 
-      {/* Beta banner */}
-      <div className="bg-primary/10 border-b border-primary/30 text-foreground text-center py-3 px-4">
-        <p className="text-sm font-medium">
-          <strong>All features are free during beta.</strong> Paid plans launch Fall 2026 — sign up now to lock in <strong>20% off all plans for life.</strong>
-        </p>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
-
-        {/* Hero */}
-        <div className="text-center space-y-4">
-          <div className="flex justify-center">
-            <span className="inline-flex items-center gap-1.5 bg-success/10 text-success text-xs font-semibold px-3 py-1 rounded-full border border-success/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
-              Nonprofits — contact us for free access
-            </span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-foreground">Simple, transparent pricing</h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Team plans for coaches who want to run a world-class program. Athletes join free with a join code, with recruiting tools for those who want an edge.
-          </p>
-          {/* SafeSport Badge */}
-          <div className="flex justify-center mt-4">
-            <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/30 rounded-full px-4 py-2 text-sm">
-              <Shield className="h-4 w-4 text-primary" />
-              <span className="font-semibold text-foreground">SafeSport Compliant Messaging</span>
-              <Check className="h-4 w-4 text-primary" />
-            </div>
-          </div>
-
-          <div className="inline-flex items-center bg-muted rounded-lg p-1 mt-6">
-            <button
-              onClick={() => { setPlanType("individual"); setShowOrg(false); }}
-              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${planType === "individual" && !showOrg ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              Individual
-            </button>
-            <button
-              onClick={() => { setPlanType("team"); setShowOrg(false); }}
-              className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${planType === "team" && !showOrg ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              Team / Coach
-            </button>
-            <button
-              onClick={() => { setPlanType("team"); setShowOrg(true); }}
-              className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5 ${showOrg ? "bg-warning text-background shadow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <Building2 className="h-4 w-4" />
-              Organization
-            </button>
-          </div>
-        </div>
-
-        {/* Plan cards */}
-        {planType === "individual" && !showOrg ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 mt-2">
-            {INDIVIDUAL_PLANS.map(p => <IndividualPlanCard key={p.id} plan={p} />)}
-          </div>
-        ) : showOrg ? (
-          <>
-            <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 text-sm text-warning text-center">
-              <strong>Organization Plan</strong> — manage up to 5 teams and 500 athletes under one roof. Includes SafeSport compliant messaging, equipment inventory, dues collection, and board reporting. Additional teams $100/month each.
-            </div>
-            <OrgPlanCard />
-          </>
-        ) : (
-          <>
-            <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 text-sm text-foreground text-center">
-              <strong>Athletes don't need a paid plan.</strong> Free users get full team participation. Team plans cover the coach — athletes automatically inherit individual benefits based on your plan tier.
-            </div>
-
-            {/* Team size selector */}
-            <div className="space-y-3">
-              <p className="text-center text-sm font-semibold text-muted-foreground">Select your program size</p>
-              <TeamSizeSelector selected={teamSize} onChange={setTeamSize} />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <TeamPlanCard
-                planId="team_pro"
-                name="Team Pro"
-                badge="For Developing Programs"
-                badgeColor="bg-primary"
-                pricing={TEAM_PRO_PRICING[teamSize]}
-                teamSize={teamSize}
-                features={TEAM_PRO_FEATURES}
-                inheritLabel="Pro"
-              />
-              <TeamPlanCard
-                planId="elite_team"
-                name="Elite Team"
-                badge="Most Popular"
-                badgeColor="bg-primary"
-                pricing={ELITE_TEAM_PRICING[teamSize]}
-                teamSize={teamSize}
-                features={ELITE_TEAM_FEATURES}
-                inheritLabel="Elite"
-              />
-            </div>
-
-            {/* CrewLAB comparison callout */}
-            <div className="bg-surface-2 border border-border rounded-lg p-6">
-              <p className="text-sm text-foreground leading-relaxed">
-                <span className="font-bold text-foreground">CrewLAB charges $167/month</span> for communication tools only.{" "}
-                <span className="font-bold text-foreground">CrewSync at ${TEAM_PRO_PRICING[teamSize].price}/month</span> includes everything CrewLAB does{" "}
-                <span className="italic">plus</span> Concept2 sync, erg piece assignments, AI lineup optimizer, on-water tracking, recruiting tools, and more.
-              </p>
-            </div>
-
-            <div className="text-center">
-              <button
-                onClick={() => setShowOrg(true)}
-                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors border border-border rounded-lg px-5 py-2.5"
+      <main>
+        <section aria-labelledby="pricing-title" className="border-b border-border">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+            <p className="label-caption mb-3">{PLAN_NAME}</p>
+            <h1 id="pricing-title" className="max-w-3xl text-4xl font-bold font-condensed md:text-6xl">
+              One plan for the team. Athletes join free.
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+              The program pays one price, set by roster size. Paid plans are coming soon, and
+              CrewSync is free for every team until then.
+            </p>
+            <TeamPricing className="mt-10" />
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/auth/signup"
+                className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                <Building2 className="h-4 w-4" />
-                View Organization Plan ($899/mo) →
-              </button>
+                Get started free
+              </Link>
+              <Link
+                to="/coaches"
+                className="inline-flex h-12 items-center justify-center rounded-md border border-border-strong px-6 text-base font-semibold text-foreground transition-colors hover:bg-surface-2"
+              >
+                For coaches
+              </Link>
             </div>
-          </>
-        )}
-
-        {/* Beta discount note */}
-        <div className="bg-success/10 border border-success/30 rounded-lg p-5 text-center">
-          <p className="text-success font-semibold text-sm">
-            Beta users lock in 20% off all plans for life — applied automatically when billing launches. No coupon needed.
-          </p>
-        </div>
-
-        {/* Why sign up now */}
-        <div className="space-y-8">
-          <h2 className="text-3xl font-bold text-center text-foreground">Why sign up now?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { icon: Zap, title: "Everything is free until Fall 2026", desc: "Use every feature — AI team plans, recruiting tools, team management — completely free while we're in beta.", color: "text-foreground" },
-              { icon: Shield, title: "Lock in 20% off, forever", desc: "Beta users are flagged in our system. When billing launches you automatically receive 20% off your chosen plan for life.", color: "text-success" },
-              { icon: Sparkles, title: "Help shape the product", desc: "Your feedback directly influences what gets built. Beta users get early access to new features before anyone else.", color: "text-foreground" },
-            ].map(({ icon: Icon, title, desc, color }) => (
-              <div key={title} className="bg-card border border-border rounded-lg p-6 space-y-3">
-                <Icon className={`h-8 w-8 ${color}`} />
-                <h3 className="font-bold text-foreground">{title}</h3>
-                <p className="text-sm text-muted-foreground">{desc}</p>
-              </div>
-            ))}
           </div>
-        </div>
+        </section>
 
-        {/* Comparison table */}
-        <div className="space-y-6">
-          <h2 className="text-3xl font-bold text-center text-foreground">Full feature comparison</h2>
-          <div className="overflow-x-auto rounded-lg border border-border">
-            <table className="w-full text-sm min-w-[600px]">
-              <thead>
-                <tr className="bg-surface-2 text-foreground border-b border-border-strong">
-                  <th className="text-left py-4 px-4 font-semibold w-52">Feature</th>
-                  <th className="text-center py-4 px-3 font-semibold">Free</th>
-                  <th className="text-center py-4 px-3 font-semibold">Pro</th>
-                  <th className="text-center py-4 px-3 font-semibold">Elite</th>
-                  <th className="text-center py-4 px-3 font-semibold border-l border-border-strong">Team Pro</th>
-                  <th className="text-center py-4 px-3 font-semibold">Elite Team</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON_GROUPS.map((group) => (
-                  <Fragment key={group.label}>
-                    <tr className="bg-muted/60">
-                      <td colSpan={6} className="py-2 px-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        {group.label}
-                      </td>
-                    </tr>
-                    {group.rows.map((row) => (
-                      <tr key={row.feature} className="border-t border-border hover:bg-muted/30 transition-colors">
-                        <td className="py-2.5 px-4 text-foreground">{row.feature}</td>
-                        <td className="py-2.5 px-3"><Cell value={row.free} /></td>
-                        <td className="py-2.5 px-3"><Cell value={row.pro} /></td>
-                        <td className="py-2.5 px-3"><Cell value={row.elite} /></td>
-                        <td className="py-2.5 px-3 border-l border-border"><Cell value={row.team} /></td>
-                        <td className="py-2.5 px-3"><Cell value={row.eliteTeam} /></td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Nonprofit callout */}
-        <div className="bg-surface-1 border border-border-strong rounded-lg p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center gap-6">
-          <div className="flex-1 space-y-3">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-muted-foreground shrink-0" />
-              <h2 className="text-xl font-bold text-foreground">Nonprofits</h2>
-            </div>
-            <p className="text-foreground text-sm leading-relaxed max-w-2xl">
-              Verified 501(c)(3) nonprofit rowing organizations get full Elite Team access at no cost. Contact us to apply.
-            </p>
-          </div>
-          <div className="shrink-0 flex flex-col items-start md:items-end gap-2">
-            <a
-              href="mailto:sam.weibust@gmail.com?subject=CrewSync%20Nonprofit%20Application&body=Organization%20name%3A%20%0AEIN%3A%20%0ABrief%20description%20of%20your%20program%3A%20"
-              className="inline-block bg-primary text-primary-foreground font-bold px-6 py-3 rounded-lg text-sm hover:bg-primary-hover transition-colors whitespace-nowrap"
-            >
-              Contact Us
-            </a>
-            <p className="text-subtle text-xs max-w-xs text-left md:text-right leading-relaxed">
-              Schools and school athletic programs are not eligible. Community rowing clubs, adaptive rowing programs, and registered nonprofit organizations qualify.
-            </p>
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div className="max-w-3xl mx-auto space-y-6">
-          <h2 className="text-3xl font-bold text-center text-foreground">Frequently asked questions</h2>
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item, i) => (
-              <div key={i} className="border border-border rounded-lg overflow-hidden">
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between px-5 py-4 text-left font-semibold text-foreground hover:bg-muted/50 transition-colors"
+        <section aria-labelledby="included-title" className="border-b border-border bg-canvas">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+            <p className="label-caption mb-3">What the plan includes</p>
+            <h2 id="included-title" className="max-w-2xl text-3xl font-bold font-condensed md:text-5xl">
+              Everything, for the whole roster.
+            </h2>
+            <ul className="mt-10 divide-y divide-border border-y border-border">
+              {INCLUDED.map((item) => (
+                <li
+                  key={item.name}
+                  className="flex flex-col gap-1 py-5 md:grid md:grid-cols-[240px_minmax(0,1fr)] md:items-baseline md:gap-8"
                 >
-                  <span>{item.q}</span>
-                  {openFaq === i ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
-                </button>
-                {openFaq === i && (
-                  <div className="px-5 pb-4 text-sm text-muted-foreground border-t border-border pt-3">
+                  <span className="text-base font-semibold text-foreground">{item.name}</span>
+                  <span className="text-base text-muted-foreground">{item.line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="faq-title" className="border-b border-border">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-16 md:px-8 md:py-20">
+            <div>
+              <p className="label-caption mb-3">Questions</p>
+              <h2 id="faq-title" className="text-3xl font-bold font-condensed md:text-5xl">
+                About pricing.
+              </h2>
+            </div>
+            <Accordion type="single" collapsible className="border-t border-border">
+              {FAQ.map((item, i) => (
+                <AccordionItem key={item.q} value={`faq-${i}`} className="border-b border-border">
+                  <AccordionTrigger className="min-h-[56px] gap-4 py-5 text-left text-base font-semibold text-foreground hover:no-underline [&>svg]:h-5 [&>svg]:w-5 [&>svg]:text-muted-foreground">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-5 pr-9 text-base leading-relaxed text-muted-foreground">
                     {item.a}
-                  </div>
-                )}
-              </div>
-            ))}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
-        </div>
+        </section>
+      </main>
 
-        {/* CTA */}
-        <div className="bg-surface-1 border border-border-strong rounded-lg p-10 text-center space-y-5">
-          <h2 className="text-3xl font-bold text-foreground">Start free. Lock in your discount.</h2>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Sign up today while everything is free and secure your 20% beta user discount — applied automatically when billing launches Fall 2026.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/auth/signup"
-              className="inline-block bg-primary text-primary-foreground font-bold px-8 py-3.5 rounded-lg text-sm hover:bg-primary-hover transition-colors"
-            >
-              Get started free →
-            </Link>
-            <Link
-              to="/dashboard"
-              className="inline-block border border-border-strong text-foreground font-semibold px-8 py-3.5 rounded-lg text-sm hover:bg-foreground/10 transition-colors"
-            >
-              Go to dashboard
-            </Link>
-          </div>
-          <p className="text-subtle text-xs">Free during beta — paid plans launch Fall 2026.</p>
-        </div>
-
-      </div>
-
-      {/* Footer */}
-      <footer className="border-t border-border mt-16 py-8 text-center text-sm text-muted-foreground">
-        <p>© 2026 CrewSync · <Link to="/privacy" className="hover:underline">Privacy Policy</Link></p>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

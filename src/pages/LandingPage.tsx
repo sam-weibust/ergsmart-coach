@@ -12,6 +12,7 @@ import LandingHeader from "@/components/landing/LandingHeader";
 import LandingFooter from "@/components/landing/LandingFooter";
 import DeviceFrame from "@/components/landing/DeviceFrame";
 import { getLandingScreen, type LandingScreenKey } from "@/components/landing/screens";
+import TeamPricing from "@/components/pricing/TeamPricing";
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ const INCLUDED: { name: string; line: string }[] = [
 const FAQ: { q: string; a: string }[] = [
   {
     q: "Do athletes pay?",
-    a: "No. Athletes join free with your team's join code, and the team plan covers everyone on the roster. Coaches choose the plan; nobody on the team has to buy anything.",
+    a: "No. Athletes join free with your team's join code, and the team plan covers everyone on the roster. The program pays one price set by roster size, and CrewSync is free for every team until paid plans open.",
   },
   {
     q: "Does it work with Concept2?",
@@ -216,23 +217,20 @@ const LandingPage = () => {
 
         {/* ── Pricing ─────────────────────────────────────────────────── */}
         <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-16 border-b border-border">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-16 md:px-8 md:py-24">
-            <div>
-              <SectionLabel>Pricing</SectionLabel>
-              <SectionTitle id="pricing-title">One plan for the team. Athletes join free.</SectionTitle>
-            </div>
-            <div>
-              <p className="text-base text-muted-foreground">
-                Plans are sized to your roster, and every athlete on the team is covered by the
-                coach's plan. Programs with several teams can run them all under one organization.
-              </p>
-              <Link
-                to="/pricing"
-                className="mt-5 inline-flex min-h-[44px] items-center text-base font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-[6px] hover:decoration-foreground"
-              >
-                See plans and pricing
-              </Link>
-            </div>
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+            <SectionLabel>Pricing</SectionLabel>
+            <SectionTitle id="pricing-title">One plan for the team. Athletes join free.</SectionTitle>
+            <p className="mt-4 max-w-2xl text-base text-muted-foreground">
+              The program pays one price set by roster size. Paid plans are coming soon, and every
+              team uses CrewSync free until then.
+            </p>
+            <TeamPricing className="mt-10" />
+            <Link
+              to="/pricing"
+              className="mt-6 inline-flex min-h-[44px] items-center text-base font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-[6px] hover:decoration-foreground"
+            >
+              See what the plan includes
+            </Link>
           </div>
         </section>
 
