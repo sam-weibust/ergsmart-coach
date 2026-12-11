@@ -14,7 +14,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PencilLine, Plus, ScanBarcode, Camera, Loader2, X } from "lucide-react";
+import { PencilLine, Plus, ScanBarcode, Camera, Loader2, X } from "@/lib/icons";
 
 interface CustomMealLoggerProps {
   profileId: string;

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Clock } from "lucide-react";
+import { Plus, Trash2, Clock } from "@/lib/icons";
 
 const DRILL_LIBRARY = [
   "Pause Drill",

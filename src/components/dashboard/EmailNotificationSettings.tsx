@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Loader2 } from "lucide-react";
+import { Mail, Loader2 } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 type PreferenceKey =
@@ -17,16 +17,6 @@ type PreferenceKey =
   | "training_plan_updated";
 
 const EMAIL_TYPES: { key: PreferenceKey; label: string; description: string }[] = [
-  {
-    key: "friend_request",
-    label: "Friend Requests",
-    description: "When someone sends you a friend request",
-  },
-  {
-    key: "friend_accepted",
-    label: "Friend Accepted",
-    description: "When someone accepts your friend request",
-  },
   {
     key: "team_board_post",
     label: "Team Board Posts",
@@ -41,11 +31,6 @@ const EMAIL_TYPES: { key: PreferenceKey; label: string; description: string }[] 
     key: "new_pr",
     label: "New Personal Records",
     description: "When a new PR is detected after a workout sync",
-  },
-  {
-    key: "weekly_challenge",
-    label: "Weekly Challenges",
-    description: "When a new weekly challenge starts every Monday",
   },
   {
     key: "training_plan_updated",

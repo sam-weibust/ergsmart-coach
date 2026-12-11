@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/lib/icons";
 import { RecruitFilters } from "./types";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -61,7 +61,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Grad Year */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Grad Year</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Grad Year</Label>
         <div className="flex flex-wrap gap-1.5">
           {GRAD_YEARS.map((y) => (
             <button
@@ -69,7 +69,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
               onClick={() => toggleGradYear(y)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                 filters.gradYears.includes(y)
-                  ? "bg-primary text-white border-primary"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "border-border text-muted-foreground hover:border-primary/50"
               }`}
             >
@@ -81,7 +81,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Division Interest */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Division Interest</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Division Interest</Label>
         <Select value={filters.divisionInterest} onValueChange={(v) => set("divisionInterest", v === "_all" ? "" : v)}>
           <SelectTrigger className="h-8 text-xs">
             <SelectValue placeholder="Any division" />
@@ -99,7 +99,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* 2k Time Range */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Best 2k (m:ss)</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Best 2k (m:ss)</Label>
         <div className="flex items-center gap-2">
           <Input
             placeholder="5:30"
@@ -119,7 +119,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Height Range */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Height (cm)</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Height (cm)</Label>
         <div className="flex items-center gap-2">
           <Input placeholder="160" value={filters.heightMinCm} onChange={(e) => set("heightMinCm", e.target.value)} className="h-8 text-xs" />
           <span className="text-muted-foreground text-xs">–</span>
@@ -129,7 +129,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Weight Range */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Weight (kg)</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Weight (kg)</Label>
         <div className="flex items-center gap-2">
           <Input placeholder="55" value={filters.weightMinKg} onChange={(e) => set("weightMinKg", e.target.value)} className="h-8 text-xs" />
           <span className="text-muted-foreground text-xs">–</span>
@@ -139,13 +139,13 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Location */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Location</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Location</Label>
         <Input placeholder="City, State, or Region" value={filters.location} onChange={(e) => set("location", e.target.value)} className="h-8 text-xs" />
       </div>
 
       {/* Min GPA */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Min GPA</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Min GPA</Label>
         <Input
           placeholder="3.5"
           type="number"
@@ -160,7 +160,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Min SAT */}
       <div>
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">Min SAT</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Min SAT</Label>
         <Input
           placeholder="1200"
           type="number"
@@ -175,7 +175,7 @@ export function RecruitFilterPanel({ filters, onChange }: Props) {
 
       {/* Has Combine Score */}
       <div className="flex items-center justify-between">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Has VCS</Label>
+        <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Has VCS</Label>
         <Switch checked={filters.hasCombineScore} onCheckedChange={(v) => set("hasCombineScore", v)} />
       </div>
 

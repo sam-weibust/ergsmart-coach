@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Trash2, Edit2, Send, ImagePlus, X, ThumbsUp, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, Trash2, Edit2, Send, ImagePlus, X, ThumbsUp, ShieldCheck } from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
@@ -325,7 +325,7 @@ const ForumTopicView = ({ topicId, topicTitle, onBack }: Props) => {
                         {getDisplayName(post.author)}
                       </span>
                       {(post.author as any)?.user_type === "coach" && (
-                        <Badge variant="outline" className="text-[10px] h-4 py-0 gap-0.5 border-primary text-primary">
+                        <Badge variant="outline" className="text-xs h-4 py-0 gap-0.5 border-primary text-primary">
                           <ShieldCheck className="h-2.5 w-2.5" />Coach
                         </Badge>
                       )}

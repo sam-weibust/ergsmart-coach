@@ -3,8 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Users, Loader2 } from "lucide-react";
+import { Users, Loader2 } from "@/lib/icons";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { chart, colors } from "@/lib/design-system";
 
 interface Props {
   teamId: string;
@@ -98,19 +99,19 @@ const ProgramDepth = ({ teamId, teamMembers }: Props) => {
               <Progress value={healthScore} className="h-3 mb-2" />
               <div className="grid grid-cols-2 gap-1 text-xs">
                 <div className="flex items-center gap-1">
-                  <span className={hasGradBalance ? "text-green-500" : "text-muted-foreground"}>●</span>
+                  <span className={hasGradBalance ? "text-success" : "text-muted-foreground"}>●</span>
                   Graduation balance
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className={hasSideBalance ? "text-green-500" : "text-muted-foreground"}>●</span>
+                  <span className={hasSideBalance ? "text-success" : "text-muted-foreground"}>●</span>
                   Port/starboard balance
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className={hasCox ? "text-green-500" : "text-muted-foreground"}>●</span>
+                  <span className={hasCox ? "text-success" : "text-muted-foreground"}>●</span>
                   Coxswain pipeline
                 </div>
                 <div className="flex items-center gap-1">
-                  <span className={hasDepth ? "text-green-500" : "text-muted-foreground"}>●</span>
+                  <span className={hasDepth ? "text-success" : "text-muted-foreground"}>●</span>
                   Roster depth (8+ athletes)
                 </div>
               </div>
@@ -136,7 +137,7 @@ const ProgramDepth = ({ teamId, teamMembers }: Props) => {
                   {gradChartData.map((entry, i) => (
                     <Cell
                       key={i}
-                      fill={entry.yearsLeft <= 1 ? "rgb(var(--destructive))" : entry.yearsLeft <= 2 ? "#f59e0b" : "rgb(var(--primary))"}
+                      fill={entry.yearsLeft <= 1 ? colors.danger : entry.yearsLeft <= 2 ? colors.warning : colors.accent}
                     />
                   ))}
                 </Bar>
@@ -144,7 +145,7 @@ const ProgramDepth = ({ teamId, teamMembers }: Props) => {
             </ResponsiveContainer>
             <div className="flex gap-3 text-xs text-muted-foreground mt-2 justify-center">
               <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-destructive inline-block" />Graduating ≤1yr</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-400 inline-block" />≤2yrs</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-warning inline-block" />≤2yrs</span>
               <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-primary inline-block" />3+ years</span>
             </div>
           </CardContent>

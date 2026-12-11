@@ -7,7 +7,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Bluetooth, Loader2, Send } from "lucide-react";
+import { Bluetooth, Loader2, Send } from "@/lib/icons";
 import {
   sendWorkoutToPM5, validateWorkoutSpec, MAX_INTERVALS, type WorkoutSpec,
 } from "@/lib/pm5Control";

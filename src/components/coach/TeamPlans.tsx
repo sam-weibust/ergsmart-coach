@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ClipboardList, Loader2, Trash2, Zap } from "lucide-react";
+import { ClipboardList, Loader2, Trash2, Zap } from "@/lib/icons";
 import { format } from "date-fns";
 
 interface Props {
@@ -27,9 +27,9 @@ interface TeamPlan {
 }
 
 const SOURCE_BADGE: Record<string, { label: string; className: string }> = {
-  imported: { label: "Imported", className: "bg-blue-500/20 text-blue-700 border-blue-500/30" },
-  generated: { label: "Generated", className: "bg-green-500/20 text-green-700 border-green-500/30" },
-  custom: { label: "My Style", className: "bg-purple-500/20 text-purple-700 border-purple-500/30" },
+  imported: { label: "Imported", className: "bg-primary/20 text-foreground border-primary/30" },
+  generated: { label: "Generated", className: "bg-success/20 text-success border-success/30" },
+  custom: { label: "My Style", className: "bg-primary/20 text-foreground border-primary/30" },
 };
 
 const TeamPlans = ({ teamId, coachId }: Props) => {
@@ -152,7 +152,7 @@ const TeamPlans = ({ teamId, coachId }: Props) => {
               : [];
 
             return (
-              <Card key={plan.id} className={plan.is_active ? "border-green-500/50" : ""}>
+              <Card key={plan.id} className={plan.is_active ? "border-success/50" : ""}>
                 <AccordionItem value={plan.id} className="border-0">
                   <AccordionTrigger className="px-4 py-3 hover:no-underline">
                     <div className="flex flex-col items-start gap-1 text-left w-full pr-4">
@@ -162,7 +162,7 @@ const TeamPlans = ({ teamId, coachId }: Props) => {
                           {badge.label}
                         </Badge>
                         {plan.is_active && (
-                          <Badge variant="outline" className="text-xs bg-green-500/20 text-green-700 border-green-500/30">
+                          <Badge variant="outline" className="text-xs bg-success/20 text-success border-success/30">
                             Active
                           </Badge>
                         )}

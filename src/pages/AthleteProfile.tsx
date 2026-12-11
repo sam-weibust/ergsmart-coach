@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,16 +9,15 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   MapPin, School, Users, Globe, Instagram, Twitter, Youtube,
-  ExternalLink, UserPlus, UserCheck, Eye, GraduationCap, TrendingUp,
-  Dumbbell, BarChart3, Heart, Star, ArrowLeft, Mail, Link2,
-  RefreshCw, Unplug, Plug, Trophy, Activity
-} from "lucide-react";
+  ExternalLink, Eye, GraduationCap,
+  Dumbbell, BarChart3, Star, ArrowLeft, Mail, Link2,
+  RefreshCw, Unplug, Activity
+} from "@/lib/icons";
 import { CalendarHeatmap } from "@/components/dashboard/CalendarHeatmap";
 import { useToast } from "@/hooks/use-toast";
-import { c2Connect, c2Sync, c2Disconnect, whoopConnect, whoopSync, whoopDisconnect } from "@/lib/api";
+import { c2Connect, c2Sync, c2Disconnect } from "@/lib/api";
 import crewsyncLogo from "@/assets/crewsync-logo-icon.jpg";
 import { getSessionUser } from '@/lib/getUser';
-import { WhoopSection } from "@/components/dashboard/WhoopSection";
 
 const fmtSplit = (s: string | null) => {
   if (!s) return "—";
@@ -60,12 +59,6 @@ export default function AthleteProfile() {
   const queryClient = useQueryClient();
   const [currentUser, setCurrentUser] = useState<any>(null);
 
-  // Whoop state — must be declared unconditionally before any early returns
-  const [whoopConnected, setWhoopConnected] = useState<boolean | null>(null);
-  const [whoopLastSync, setWhoopLastSync] = useState<string | null>(null);
-  const [whoopSyncing, setWhoopSyncing] = useState(false);
-  const [whoopConnecting, setWhoopConnecting] = useState(false);
-
   // Concept2 state — must be declared unconditionally before any early returns
   const [c2Connected, setC2Connected] = useState<boolean | null>(null);
   const [c2LastSync, setC2LastSync] = useState<string | null>(null);
@@ -88,12 +81,10 @@ export default function AthleteProfile() {
 
       if (!baseProfile) return null;
 
-      const [apRes, ergRes, strengthRes, followersRes, followingRes, combineRes, academicsRes, ergScores2kRes, ergScores6kRes] = await Promise.all([
+      const [apRes, ergRes, strengthRes, combineRes, academicsRes, ergScores2kRes, ergScores6kRes] = await Promise.all([
         supabase.from("athlete_profiles").select("*").eq("user_id", baseProfile.id).maybeSingle(),
         supabase.from("erg_workouts").select("*").eq("user_id", baseProfile.id).order("workout_date", { ascending: false }).limit(20),
         supabase.from("strength_workouts").select("*").eq("user_id", baseProfile.id).order("workout_date", { ascending: false }).limit(10),
-        supabase.from("profile_follows").select("id").eq("following_id", baseProfile.id),
-        supabase.from("profile_follows").select("id").eq("follower_id", baseProfile.id),
         (supabase as any).from("combine_entries").select("combine_score, two_k_seconds, six_k_seconds, two_k_watts").eq("user_id", baseProfile.id).maybeSingle(),
         supabase.from("athlete_academics").select("*").eq("user_id", baseProfile.id).maybeSingle(),
         supabase.from("erg_scores").select("time_seconds, recorded_at").eq("user_id", baseProfile.id).eq("test_type", "2k").order("time_seconds", { ascending: true }).limit(1),
@@ -132,8 +123,6 @@ export default function AthleteProfile() {
         ergs: ergs.slice(0, 5),
         strengthCount: (strengthRes.data || []).length,
         totalVolume,
-        followers: (followersRes.data || []).length,
-        following: (followingRes.data || []).length,
         combine: combineRes.data || null,
         academics: academicsRes.data || null,
         best2kSeconds,
@@ -141,40 +130,6 @@ export default function AthleteProfile() {
         best6kSeconds,
         best6kDate,
       };
-    },
-  });
-
-  const { data: isFollowing } = useQuery({
-    queryKey: ["is-following", profileData?.base?.id, currentUser?.id],
-    enabled: !!currentUser && !!profileData?.base?.id,
-    queryFn: async () => {
-      const { data } = await supabase.from("profile_follows")
-        .select("id")
-        .eq("follower_id", currentUser.id)
-        .eq("following_id", profileData.base.id)
-        .maybeSingle();
-      return !!data;
-    },
-  });
-
-  const followMutation = useMutation({
-    mutationFn: async () => {
-      if (!currentUser) { navigate("/auth"); return; }
-      if (isFollowing) {
-        await supabase.from("profile_follows")
-          .delete()
-          .eq("follower_id", currentUser.id)
-          .eq("following_id", profileData.base.id);
-      } else {
-        await supabase.from("profile_follows").insert({
-          follower_id: currentUser.id,
-          following_id: profileData.base.id,
-        });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["is-following"] });
-      queryClient.invalidateQueries({ queryKey: ["public-athlete", username] });
     },
   });
 
@@ -191,24 +146,7 @@ export default function AthleteProfile() {
       setC2Connected(true);
       setC2ImportedCount(parseInt(params.get("imported")!, 10));
     }
-    if (params.get("whoop") === "connected") {
-      setWhoopConnected(true);
-    }
   }, [profileData, currentUser]);
-
-  // Check Whoop connection status
-  useEffect(() => {
-    if (!currentUser || !profileData?.base?.id) return;
-    if (currentUser.id !== profileData.base.id) return;
-    supabase.from("whoop_connections")
-      .select("last_sync_at")
-      .eq("user_id", currentUser.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        setWhoopConnected(!!data);
-        setWhoopLastSync(data?.last_sync_at ?? null);
-      });
-  }, [currentUser, profileData?.base?.id]);
 
   // Record view + increment count
   useEffect(() => {
@@ -250,7 +188,7 @@ export default function AthleteProfile() {
   if (!profileData || profileData.notPublic) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 text-center px-4">
-        <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-2xl" />
+        <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-xl" />
         <h1 className="text-2xl font-bold">Profile not found</h1>
         <p className="text-muted-foreground">This athlete profile is private or doesn't exist.</p>
         <Button onClick={() => navigate("/")} variant="outline"><ArrowLeft className="h-4 w-4 mr-2" />Go Home</Button>
@@ -258,7 +196,7 @@ export default function AthleteProfile() {
     );
   }
 
-  const { base, ap, bestErg, ergs, strengthCount, totalVolume, followers, combine, academics, best2kSeconds, best2kDate, best6kSeconds, best6kDate } = profileData;
+  const { base, ap, bestErg, ergs, strengthCount, totalVolume, combine, academics, best2kSeconds, best2kDate, best6kSeconds, best6kDate } = profileData;
   // Derive role from new column, falling back to legacy fields
   const profileRole: "athlete" | "coxswain" | "coach" =
     (base as any).role === "coxswain" || (base as any).is_coxswain ? "coxswain"
@@ -322,59 +260,8 @@ export default function AthleteProfile() {
     }
   };
 
-  const handleWhoopConnect = async () => {
-    if (!currentUser) return;
-    setWhoopConnecting(true);
-    try {
-      const res = await whoopConnect({ user_id: currentUser.id });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toast({ title: "Connection error", description: data.error, variant: "destructive" });
-      }
-    } catch {
-      toast({ title: "Connection failed", variant: "destructive" });
-    } finally {
-      setWhoopConnecting(false);
-    }
-  };
-
-  const handleWhoopSync = async () => {
-    if (!currentUser) return;
-    setWhoopSyncing(true);
-    try {
-      const res = await whoopSync({ user_id: currentUser.id });
-      const data = await res.json();
-      if (data.success) {
-        setWhoopLastSync(new Date().toISOString());
-        queryClient.invalidateQueries({ queryKey: ["whoop-section", base?.id] });
-        toast({ title: "Whoop synced!" });
-      } else {
-        toast({ title: "Sync failed", description: data.error, variant: "destructive" });
-      }
-    } catch {
-      toast({ title: "Sync failed", variant: "destructive" });
-    } finally {
-      setWhoopSyncing(false);
-    }
-  };
-
-  const handleWhoopDisconnect = async () => {
-    if (!currentUser) return;
-    try {
-      await whoopDisconnect({ user_id: currentUser.id });
-      setWhoopConnected(false);
-      setWhoopLastSync(null);
-      queryClient.invalidateQueries({ queryKey: ["whoop-section", base?.id] });
-      toast({ title: "Whoop disconnected" });
-    } catch {
-      toast({ title: "Disconnect failed", variant: "destructive" });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-950 dark:to-slate-900">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-background sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -395,11 +282,11 @@ export default function AthleteProfile() {
         {/* Hero Card */}
         <Card className="overflow-hidden">
           {/* Banner */}
-          <div className="h-24 bg-gradient-to-r from-primary/80 to-primary/40" />
+          <div className="h-24 bg-surface-3" />
           <CardContent className="pt-0 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-12">
               <div className="flex items-end gap-4">
-                <Avatar className="h-24 w-24 border-4 border-white dark:border-slate-900 shadow-lg">
+                <Avatar className="h-24 w-24 border-4 border-foreground shadow-lg">
                   <AvatarImage src={ap.avatar_url} />
                   <AvatarFallback className="text-2xl font-bold bg-primary text-primary-foreground">
                     {base.full_name?.charAt(0) || base.username?.charAt(0) || "A"}
@@ -412,7 +299,7 @@ export default function AthleteProfile() {
               </div>
               <div className="flex gap-2 flex-wrap">
                 {profileRole === "coxswain" && (
-                  <Badge className="bg-[rgb(var(--warning))] text-white">COX</Badge>
+                  <Badge className="bg-[rgb(var(--warning))] text-foreground">COX</Badge>
                 )}
                 {profileRole === "coach" && (
                   <Badge>COACH</Badge>
@@ -421,19 +308,9 @@ export default function AthleteProfile() {
                   <Badge className="bg-primary/10 text-primary border border-primary/20">ATHLETE</Badge>
                 )}
                 {ap.is_recruiting && profileRole !== "coach" && (
-                  <Badge className="bg-[rgb(var(--success))] text-white"><GraduationCap className="h-3 w-3 mr-1" />Actively Recruiting</Badge>
+                  <Badge className="bg-[rgb(var(--success))] text-foreground"><GraduationCap className="h-3 w-3 mr-1" />Actively Recruiting</Badge>
                 )}
                 {ap.grad_year && profileRole !== "coach" && <Badge variant="outline">Class of {ap.grad_year}</Badge>}
-                {!isOwnProfile && (
-                  <Button
-                    size="sm"
-                    variant={isFollowing ? "outline" : "default"}
-                    onClick={() => followMutation.mutate()}
-                    disabled={followMutation.isPending}
-                  >
-                    {isFollowing ? <><UserCheck className="h-4 w-4 mr-1" />Following</> : <><UserPlus className="h-4 w-4 mr-1" />Follow</>}
-                  </Button>
-                )}
                 {isOwnProfile && (
                   <Button size="sm" variant="outline" onClick={() => navigate("/")}>Edit Profile</Button>
                 )}
@@ -446,7 +323,6 @@ export default function AthleteProfile() {
               {ap.club_team && <span className="flex items-center gap-1"><Users className="h-4 w-4" />{ap.club_team}</span>}
               {ap.location && <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{ap.location}</span>}
               <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{ap.view_count || 0} views</span>
-              <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{followers} followers</span>
             </div>
 
             {/* Social links */}
@@ -485,11 +361,11 @@ export default function AthleteProfile() {
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Star className="h-4 w-4 text-yellow-500" />Athlete Summary
+                    <Star className="h-4 w-4 text-warning" />Athlete Summary
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm leading-relaxed text-foreground/90 italic">"{ap.ai_summary}"</p>
+                  <p className="text-sm leading-relaxed text-foreground italic">"{ap.ai_summary}"</p>
                 </CardContent>
               </Card>
             )}
@@ -504,7 +380,7 @@ export default function AthleteProfile() {
                     <>
                       {ap.bio && <Separator />}
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">Personal Statement</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Personal Statement</p>
                         <p className="text-sm leading-relaxed">{ap.personal_statement}</p>
                       </div>
                     </>
@@ -620,16 +496,16 @@ export default function AthleteProfile() {
                       {best2kSeconds ? `${Math.floor(best2kSeconds / 60)}:${String(Math.round(best2kSeconds % 60)).padStart(2, "0")}` : "—"}
                     </div>
                     <div className="text-xs font-semibold mt-0.5">Best 2K</div>
-                    {best2kDate && <div className="text-[11px] text-muted-foreground">{best2kDate}</div>}
-                    {!best2kSeconds && <div className="text-[11px] text-muted-foreground italic">Not set</div>}
+                    {best2kDate && <div className="text-xs text-muted-foreground">{best2kDate}</div>}
+                    {!best2kSeconds && <div className="text-xs text-muted-foreground italic">Not set</div>}
                   </div>
-                  <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                    <div className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">
+                  <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg">
+                    <div className="text-2xl font-bold font-mono text-primary">
                       {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                     </div>
                     <div className="text-xs font-semibold mt-0.5">Best 6K</div>
-                    {best6kDate && <div className="text-[11px] text-muted-foreground">{best6kDate}</div>}
-                    {!best6kSeconds && <div className="text-[11px] text-muted-foreground italic">Not set</div>}
+                    {best6kDate && <div className="text-xs text-muted-foreground">{best6kDate}</div>}
+                    {!best6kSeconds && <div className="text-xs text-muted-foreground italic">Not set</div>}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
@@ -651,9 +527,9 @@ export default function AthleteProfile() {
                   </div>
                 </div>
                 {combine && (
-                  <div className="mt-3 p-3 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg border border-primary/20 flex items-center justify-between">
+                  <div className="mt-3 p-3 bg-primary/10 rounded-lg border border-primary/20 flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">CrewSync Combine Score</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CrewSync Combine Score</p>
                       <p className="text-2xl font-bold text-primary">{combine.combine_score?.toFixed(1) || "—"}</p>
                     </div>
                     {combine.two_k_seconds && (
@@ -667,7 +543,7 @@ export default function AthleteProfile() {
 
                 {ergs.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Recent Results</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent Results</p>
                     {ergs.map((w: any, i: number) => (
                       <div key={i} className="flex justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
                         <span className="text-muted-foreground">{w.workout_date} · {w.distance}m</span>
@@ -688,31 +564,11 @@ export default function AthleteProfile() {
               </Card>
             )}
 
-            {/* PR Wall Link — athletes only */}
-            {profileRole === "athlete" && (
-              <Card className="border-[#f59e0b]/30 bg-gradient-to-r from-[#f59e0b]/5 to-transparent cursor-pointer hover:border-[#f59e0b]/50 transition-colors"
-                onClick={() => navigate(`/athlete/${username}/prs`)}>
-                <CardContent className="p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Trophy className="h-6 w-6 text-[#f59e0b]" />
-                    <div>
-                      <p className="font-semibold text-foreground">Personal Records</p>
-                      <p className="text-xs text-muted-foreground">View all-time PRs</p>
-                    </div>
-                  </div>
-                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Whoop Data Display — athletes only */}
-            {profileRole === "athlete" && <WhoopSection userId={base.id} />}
-
             {/* Recruiting Info — athletes and coxswains */}
             {ap.is_recruiting && profileRole !== "coach" && (
-              <Card className="border-green-200 dark:border-green-800">
+              <Card className="border-success/30">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2 text-green-700 dark:text-green-400">
+                  <CardTitle className="text-base flex items-center gap-2 text-success">
                     <GraduationCap className="h-4 w-4" />Recruiting Profile
                   </CardTitle>
                 </CardHeader>
@@ -724,15 +580,15 @@ export default function AthleteProfile() {
                         <div className="text-lg font-bold font-mono text-primary">
                           {best2kSeconds ? `${Math.floor(best2kSeconds / 60)}:${String(Math.round(best2kSeconds % 60)).padStart(2, "0")}` : "—"}
                         </div>
-                        <div className="text-[11px] font-semibold">Best 2K</div>
-                        {best2kDate && <div className="text-[10px] text-muted-foreground">{best2kDate}</div>}
+                        <div className="text-xs font-semibold">Best 2K</div>
+                        {best2kDate && <div className="text-xs text-muted-foreground">{best2kDate}</div>}
                       </div>
-                      <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-                        <div className="text-lg font-bold font-mono text-blue-600 dark:text-blue-400">
+                      <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-lg">
+                        <div className="text-lg font-bold font-mono text-foreground">
                           {best6kSeconds ? `${Math.floor(best6kSeconds / 60)}:${String(Math.round(best6kSeconds % 60)).padStart(2, "0")}` : "—"}
                         </div>
-                        <div className="text-[11px] font-semibold">Best 6K</div>
-                        {best6kDate && <div className="text-[10px] text-muted-foreground">{best6kDate}</div>}
+                        <div className="text-xs font-semibold">Best 6K</div>
+                        {best6kDate && <div className="text-xs text-muted-foreground">{best6kDate}</div>}
                       </div>
                     </div>
                   )}
@@ -886,8 +742,8 @@ export default function AthleteProfile() {
                   {c2Connected ? (
                     <>
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full">
-                          <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success bg-success/10 px-2 py-1 rounded-full">
+                          <span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />
                           Connected
                         </span>
                         <img src="/c2logo.png" alt="Concept2" style={{ height: 14, width: "auto", opacity: 0.7 }} />
@@ -943,86 +799,17 @@ export default function AthleteProfile() {
               </Card>
             )}
 
-            {/* Whoop Integration — only shown to athlete profile owner */}
-            {isOwnProfile && profileRole === "athlete" && (
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <img src="/whooplogo.png" alt="Whoop" style={{ height: 20, width: "auto" }} />
-                    Whoop
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {whoopConnected ? (
-                    <>
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-100 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full">
-                          <span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />
-                          Connected
-                        </span>
-                        <img src="/whooplogo.png" alt="Whoop" style={{ height: 14, width: "auto", opacity: 0.7 }} />
-                      </div>
-                      {whoopLastSync && (
-                        <p className="text-xs text-muted-foreground">
-                          Last synced: {new Date(whoopLastSync).toLocaleDateString()}
-                        </p>
-                      )}
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="flex-1 text-xs"
-                          onClick={handleWhoopSync}
-                          disabled={whoopSyncing}
-                        >
-                          <RefreshCw className={`h-3 w-3 mr-1 ${whoopSyncing ? "animate-spin" : ""}`} />
-                          {whoopSyncing ? "Syncing…" : "Sync Now"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-xs text-muted-foreground hover:text-destructive"
-                          onClick={handleWhoopDisconnect}
-                        >
-                          <Unplug className="h-3 w-3 mr-1" />
-                          Disconnect
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-xs text-muted-foreground">
-                        Connect Whoop to sync recovery, HRV, sleep, and strain data.
-                      </p>
-                      <Button
-                        size="sm"
-                        className="w-full text-xs"
-                        onClick={handleWhoopConnect}
-                        disabled={whoopConnecting}
-                      >
-                        {whoopConnecting ? "Connecting…" : <><img src="/whooplogo.png" alt="" style={{ height: 14, width: "auto" }} className="mr-1.5" />Connect Whoop</>}
-                      </Button>
-                    </>
-                  )}
+            {/* CTA for signed-out visitors (coaches and recruiters) */}
+            {!currentUser && (
+              <Card className="bg-primary/5 border-primary/20">
+                <CardContent className="pt-4 text-center space-y-2">
+                  <Users className="h-8 w-8 text-primary mx-auto" />
+                  <p className="text-sm font-medium">Run your team on CrewSync</p>
+                  <p className="text-xs text-muted-foreground">Lineups, erg results and practice plans for your whole program.</p>
+                  <Button size="sm" className="w-full" onClick={() => navigate("/coaches")}>Learn More</Button>
                 </CardContent>
               </Card>
             )}
-
-            {/* CTA for coaches */}
-            <Card className="bg-primary/5 border-primary/20">
-              <CardContent className="pt-4 text-center space-y-2">
-                <TrendingUp className="h-8 w-8 text-primary mx-auto" />
-                <p className="text-sm font-medium">Track this athlete</p>
-                <p className="text-xs text-muted-foreground">Follow to get notified when they update their profile.</p>
-                {!currentUser ? (
-                  <Button size="sm" className="w-full" onClick={() => navigate("/auth")}>Create Free Account</Button>
-                ) : (
-                  <Button size="sm" className="w-full" variant={isFollowing ? "outline" : "default"} onClick={() => followMutation.mutate()}>
-                    {isFollowing ? "Following" : "Follow"}
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
           </div>
         </div>
       </main>

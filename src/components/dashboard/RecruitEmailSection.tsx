@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Mail, Loader2, Copy, Check, User, Clock, Lightbulb, AlertTriangle, Shield
-} from "lucide-react";
+} from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 
 interface Coach {
@@ -48,8 +48,8 @@ interface RecruitEmailSectionProps {
 }
 
 const confidenceConfig = {
-  verified: { label: "Verified", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30", icon: Shield },
-  likely: { label: "Likely", color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30", icon: Shield },
+  verified: { label: "Verified", color: "bg-success/15 text-success border-success/30", icon: Shield },
+  likely: { label: "Likely", color: "bg-warning/15 text-warning border-warning/30", icon: Shield },
   "pattern-based": { label: "Pattern", color: "bg-muted text-muted-foreground border-border", icon: Shield },
 };
 
@@ -156,7 +156,7 @@ const RecruitEmailSection = ({
                 </>
               )}
             </Button>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground mt-2">
               AI will find coaching staff emails and create a personalized 4-email recruitment sequence.
             </p>
           </CardContent>
@@ -193,14 +193,14 @@ const RecruitEmailSection = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           <p className="font-semibold text-sm">{coach.name}</p>
-                          <Badge variant="outline" className={`text-[10px] ${conf.color}`}>
+                          <Badge variant="outline" className={`text-xs ${conf.color}`}>
                             {conf.label}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">{coach.title}</p>
                         <p className="text-sm font-mono mt-1">{coach.email}</p>
                         {coach.notes && (
-                          <p className="text-[10px] text-muted-foreground mt-1">{coach.notes}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{coach.notes}</p>
                         )}
                       </div>
                       <CopyButton text={coach.email} id={`coach-${i}`} />
@@ -208,9 +208,9 @@ const RecruitEmailSection = ({
                   </div>
                 );
               })}
-              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-                <p className="text-[10px] text-amber-700 dark:text-amber-400">
+              <div className="flex items-start gap-2 p-2.5 rounded-lg bg-warning/10 border border-warning/20">
+                <AlertTriangle className="h-3.5 w-3.5 text-warning mt-0.5 shrink-0" />
+                <p className="text-xs text-warning">
                   Coach emails are AI-generated based on known university patterns. Always verify before sending by checking the school's athletics website.
                 </p>
               </div>
@@ -240,7 +240,7 @@ const RecruitEmailSection = ({
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div>
                         <Badge variant="outline" className="text-xs mb-1">{email.email_type}</Badge>
-                        <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <p className="text-xs text-muted-foreground flex items-center gap-1">
                           <Clock className="h-3 w-3" /> {email.timing}
                         </p>
                       </div>
@@ -251,7 +251,7 @@ const RecruitEmailSection = ({
                     </div>
                     <div className="space-y-2">
                       <div className="p-2.5 rounded-lg bg-muted/50 border border-border">
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-1">Subject Line</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Subject Line</p>
                         <p className="text-sm font-medium">{email.subject}</p>
                       </div>
                       <Textarea
@@ -261,7 +261,7 @@ const RecruitEmailSection = ({
                       />
                     </div>
                     <div className="p-2.5 rounded-lg bg-primary/5 border border-primary/20">
-                      <p className="text-[10px] font-medium text-primary mb-0.5">💡 Tips for this email</p>
+                      <p className="text-xs font-medium text-primary mb-0.5">💡 Tips for this email</p>
                       <p className="text-xs text-muted-foreground">{email.tips}</p>
                     </div>
                   </TabsContent>
@@ -283,7 +283,7 @@ const RecruitEmailSection = ({
                 <ul className="space-y-2">
                   {emailData.campaign_tips.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <span className="flex items-center justify-center h-4 w-4 rounded-full bg-primary/10 text-primary text-[10px] font-bold shrink-0 mt-0.5">
+                      <span className="flex items-center justify-center h-4 w-4 rounded-full bg-primary/10 text-primary text-xs font-bold shrink-0 mt-0.5">
                         {i + 1}
                       </span>
                       <p className="text-xs text-muted-foreground leading-relaxed">{tip}</p>

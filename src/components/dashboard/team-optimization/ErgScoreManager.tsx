@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Plus, TrendingDown, BarChart3, Loader2 } from "lucide-react";
+import { Plus, TrendingDown, BarChart3, Loader2 } from "@/lib/icons";
 import { splitToWatts, wattsPerKg, displayName } from "./constants";
 
 interface Props {

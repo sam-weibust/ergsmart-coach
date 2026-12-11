@@ -3,7 +3,7 @@ const TermsOfService = () => (
     <div className="max-w-3xl mx-auto px-6 py-16">
       <h1 className="text-3xl font-bold mb-2">Terms of Service</h1>
       <p className="text-sm text-muted-foreground mb-10">
-        Last updated: May 27, 2026 &nbsp;·&nbsp;{" "}
+        Last updated: December 10, 2026 &nbsp;·&nbsp;{" "}
         <a href="https://crewsync.app" className="underline hover:text-foreground">
           crewsync.app
         </a>
@@ -129,7 +129,7 @@ const TermsOfService = () => (
         <div>
           <h2 className="text-lg font-semibold mb-2">9. Subscriptions and Payments</h2>
           <p>
-            Paid subscription features will be available beginning Fall 2026. The following
+            CrewSync is free to use for now, and paid team plans are coming soon. The following
             policies will apply when payments are enabled:
           </p>
           <ul className="list-disc pl-6 mt-2 space-y-1">

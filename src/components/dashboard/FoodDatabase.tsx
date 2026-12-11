@@ -18,11 +18,12 @@ import { getLocalDate } from "@/lib/dateUtils";
 import {
   Search, Star, Clock, Plus, Trash2, ScanBarcode, X, Loader2,
   Flame, ChefHat, BarChart3, CheckCircle2, XCircle, Trophy, Camera,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   PieChart, Pie, Cell, Tooltip as RechartTooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, ReferenceLine,
 } from "recharts";
+import { colors } from "@/lib/design-system";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -151,8 +152,8 @@ const MEAL_TEMPLATES = [
   },
 ];
 
-const MEAL_COLORS = { Breakfast: "#f59e0b", Lunch: "#10b981", Dinner: "#3b82f6", Snacks: "#8b5cf6" };
-const MACRO_COLORS = { protein: "#ef4444", carbs: "#f59e0b", fat: "#3b82f6" };
+const MEAL_COLORS = { Breakfast: colors.warning, Lunch: colors.success, Dinner: colors.accent, Snacks: colors.accentHover };
+const MACRO_COLORS = { protein: colors.danger, carbs: colors.warning, fat: colors.accent };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -207,15 +208,15 @@ function AddFoodDialog({
               <div className="text-xs text-muted-foreground">kcal</div>
             </div>
             <div className="bg-muted rounded-lg p-2">
-              <div className="font-bold text-red-500">{n.protein}g</div>
+              <div className="font-bold text-foreground">{n.protein}g</div>
               <div className="text-xs text-muted-foreground">protein</div>
             </div>
             <div className="bg-muted rounded-lg p-2">
-              <div className="font-bold text-amber-500">{n.carbs}g</div>
+              <div className="font-bold text-warning">{n.carbs}g</div>
               <div className="text-xs text-muted-foreground">carbs</div>
             </div>
             <div className="bg-muted rounded-lg p-2">
-              <div className="font-bold text-blue-500">{n.fat}g</div>
+              <div className="font-bold text-foreground">{n.fat}g</div>
               <div className="text-xs text-muted-foreground">fat</div>
             </div>
           </div>
@@ -777,7 +778,7 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => toggleFavorite.mutate(food)}
-            className={`p-1 rounded hover:bg-muted transition-colors ${isFavorited(food.name) ? "text-yellow-500" : "text-muted-foreground"}`}
+            className={`p-1 rounded hover:bg-muted transition-colors ${isFavorited(food.name) ? "text-warning" : "text-muted-foreground"}`}
           >
             <Star className="h-3.5 w-3.5" />
           </button>
@@ -796,10 +797,10 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Flame className="h-4 w-4 text-orange-500" />
+              <Flame className="h-4 w-4 text-warning" />
               Today — {Math.round(totals.calories)} / {calorieTarget} kcal
             </CardTitle>
-            <span className={`text-sm font-semibold ${totals.calories > calorieTarget ? "text-red-500" : "text-emerald-600"}`}>
+            <span className={`text-sm font-semibold ${totals.calories > calorieTarget ? "text-foreground" : "text-success"}`}>
               {calorieTarget - Math.round(totals.calories) >= 0
                 ? `${calorieTarget - Math.round(totals.calories)} remaining`
                 : `${Math.round(totals.calories) - calorieTarget} over`}
@@ -810,9 +811,9 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
           <Progress value={Math.min((totals.calories / calorieTarget) * 100, 100)} className="h-2" />
           <div className="grid grid-cols-3 gap-2 text-center text-sm">
             {[
-              { label: "Protein", val: totals.protein, color: "text-red-500", goal: proteinGoal },
-              { label: "Carbs", val: totals.carbs, color: "text-amber-500", goal: carbsGoal },
-              { label: "Fat", val: totals.fat, color: "text-blue-500", goal: fatGoal },
+              { label: "Protein", val: totals.protein, color: "text-foreground", goal: proteinGoal },
+              { label: "Carbs", val: totals.carbs, color: "text-warning", goal: carbsGoal },
+              { label: "Fat", val: totals.fat, color: "text-foreground", goal: fatGoal },
             ].map(m => (
               <div key={m.label} className="bg-muted rounded-lg p-2">
                 <div className={`font-bold ${m.color}`}>{Math.round(m.val)}g</div>
@@ -871,7 +872,7 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
 
               {/* Web camera viewfinder */}
               {scannerActive && !isNative && (
-                <div className="relative rounded-lg overflow-hidden border bg-black">
+                <div className="relative rounded-lg overflow-hidden border bg-background">
                   <video
                     ref={videoRef}
                     autoPlay
@@ -881,11 +882,11 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                   />
                   {/* Scanning frame overlay */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-48 h-32 border-2 border-white rounded-lg opacity-80" style={{
-                      boxShadow: "0 0 0 9999px rgba(0,0,0,0.45)",
+                    <div className="w-48 h-32 border-2 border-foreground rounded-lg opacity-80" style={{
+                      boxShadow: "0 0 0 9999px rgb(var(--canvas) / 0.9)",
                     }} />
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 flex gap-2 p-3 bg-black/60">
+                  <div className="absolute bottom-0 left-0 right-0 flex gap-2 p-3 bg-background/60">
                     <Button
                       size="sm"
                       className="flex-1 h-9"
@@ -895,7 +896,7 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                       {scanning ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Camera className="h-4 w-4 mr-1" />}
                       {scanning ? "Scanning..." : "Capture"}
                     </Button>
-                    <Button size="sm" variant="outline" className="h-9 bg-transparent text-white border-white/40" onClick={stopWebCamera}>
+                    <Button size="sm" variant="outline" className="h-9 bg-transparent text-foreground border-border-strong" onClick={stopWebCamera}>
                       Cancel
                     </Button>
                   </div>
@@ -959,7 +960,7 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                 </div>
               )}
               {searchError && !isSearching && (
-                <p className="text-sm text-red-500 py-2">Search failed: {(searchError as Error).message}. Check your connection and try again.</p>
+                <p className="text-sm text-foreground py-2">Search failed: {(searchError as Error).message}. Check your connection and try again.</p>
               )}
               {!isSearching && !searchError && debouncedQuery.length >= 2 && searchResults.length === 0 && (
                 <p className="text-sm text-muted-foreground py-2">No results. Try a different term.</p>
@@ -1171,15 +1172,15 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                 <div className="text-xs text-muted-foreground">kcal</div>
               </div>
               <div className="bg-muted rounded p-2">
-                <div className="font-bold text-red-500">{Math.round(totals.protein)}g</div>
+                <div className="font-bold text-foreground">{Math.round(totals.protein)}g</div>
                 <div className="text-xs text-muted-foreground">protein</div>
               </div>
               <div className="bg-muted rounded p-2">
-                <div className="font-bold text-amber-500">{Math.round(totals.carbs)}g</div>
+                <div className="font-bold text-warning">{Math.round(totals.carbs)}g</div>
                 <div className="text-xs text-muted-foreground">carbs</div>
               </div>
               <div className="bg-muted rounded p-2">
-                <div className="font-bold text-blue-500">{Math.round(totals.fat)}g</div>
+                <div className="font-bold text-foreground">{Math.round(totals.fat)}g</div>
                 <div className="text-xs text-muted-foreground">fat</div>
               </div>
             </div>
@@ -1200,25 +1201,25 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
 
           {/* Post-save summary */}
           {savedSummary && (
-            <div className="mt-3 p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 space-y-3">
-              <div className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
+            <div className="mt-3 p-4 rounded-lg border border-success/30 bg-success/10 space-y-3">
+              <div className="flex items-center gap-2 font-semibold text-success">
                 <Trophy className="h-4 w-4" />
                 Day Complete!
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
                 {[
                   { label: "Calories", actual: savedSummary.calories, goal: savedSummary.goalCal, unit: "kcal", color: "text-foreground" },
-                  { label: "Protein", actual: savedSummary.protein, goal: savedSummary.goalPro, unit: "g", color: "text-red-500" },
-                  { label: "Carbs", actual: savedSummary.carbs, goal: savedSummary.goalCarb, unit: "g", color: "text-amber-500" },
-                  { label: "Fat", actual: savedSummary.fat, goal: savedSummary.goalFat, unit: "g", color: "text-blue-500" },
+                  { label: "Protein", actual: savedSummary.protein, goal: savedSummary.goalPro, unit: "g", color: "text-foreground" },
+                  { label: "Carbs", actual: savedSummary.carbs, goal: savedSummary.goalCarb, unit: "g", color: "text-warning" },
+                  { label: "Fat", actual: savedSummary.fat, goal: savedSummary.goalFat, unit: "g", color: "text-foreground" },
                 ].map(({ label, actual, goal, unit, color }) => (
                   <div key={label} className="bg-background rounded-lg p-2">
                     <div className={`font-bold text-sm ${color}`}>{actual}{unit}</div>
                     <div className="text-muted-foreground">/ {goal}{unit}</div>
                     <div className="mt-1">
                       {hitGoal(actual, goal)
-                        ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 mx-auto" />
-                        : <XCircle className="h-3.5 w-3.5 text-red-500 mx-auto" />}
+                        ? <CheckCircle2 className="h-3.5 w-3.5 text-success mx-auto" />
+                        : <XCircle className="h-3.5 w-3.5 text-destructive mx-auto" />}
                     </div>
                     <div className="text-muted-foreground mt-0.5">{label}</div>
                   </div>
@@ -1267,9 +1268,9 @@ const FoodDatabase = ({ profile, calorieTarget }: FoodDatabaseProps) => {
                     ].map(({ label, actual, goal }) => (
                       <div key={label} className="flex flex-col items-center gap-0.5">
                         {hitGoal(actual, goal)
-                          ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          : <XCircle className="h-3.5 w-3.5 text-red-500" />}
-                        <span className="text-[10px] text-muted-foreground">{label}</span>
+                          ? <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                          : <XCircle className="h-3.5 w-3.5 text-destructive" />}
+                        <span className="text-xs text-muted-foreground">{label}</span>
                       </div>
                     ))}
                   </div>

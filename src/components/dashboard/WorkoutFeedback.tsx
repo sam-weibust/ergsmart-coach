@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, TrendingUp, Lightbulb, Sparkles, X } from "lucide-react";
+import { CheckCircle2, TrendingUp, Lightbulb, Sparkles, X } from "@/lib/icons";
 
 interface WorkoutFeedbackProps {
   feedback: {
@@ -18,20 +18,20 @@ interface WorkoutFeedbackProps {
 
 const getRatingColor = (rating: string) => {
   switch (rating) {
-    case "excellent": return "bg-green-500/20 text-green-700 border-green-500/30";
-    case "good": return "bg-blue-500/20 text-blue-700 border-blue-500/30";
-    case "average": return "bg-yellow-500/20 text-yellow-700 border-yellow-500/30";
-    case "needs_improvement": return "bg-orange-500/20 text-orange-700 border-orange-500/30";
+    case "excellent": return "bg-success/20 text-success border-success/30";
+    case "good": return "bg-primary/20 text-foreground border-primary/30";
+    case "average": return "bg-warning/20 text-warning border-warning/30";
+    case "needs_improvement": return "bg-warning/20 text-warning border-warning/30";
     default: return "bg-muted text-muted-foreground";
   }
 };
 
 const getRatingLabel = (rating: string) => {
   switch (rating) {
-    case "excellent": return "Excellent! 🏆";
-    case "good": return "Good Work! 💪";
-    case "average": return "Solid Effort 👍";
-    case "needs_improvement": return "Keep Going 🚀";
+    case "excellent": return "Excellent";
+    case "good": return "Good work";
+    case "average": return "Solid effort";
+    case "needs_improvement": return "Keep going";
     default: return rating;
   }
 };
@@ -62,13 +62,13 @@ export const WorkoutFeedback = ({ feedback, onDismiss }: WorkoutFeedbackProps) =
         {feedback.strengths.length > 0 && (
           <div className="space-y-2">
             <h4 className="text-sm font-medium flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
               What You Did Well
             </h4>
             <ul className="text-sm text-muted-foreground space-y-1">
               {feedback.strengths.map((strength, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span className="text-green-600">•</span>
+                  <span className="text-success">•</span>
                   {strength}
                 </li>
               ))}
@@ -79,13 +79,13 @@ export const WorkoutFeedback = ({ feedback, onDismiss }: WorkoutFeedbackProps) =
         {feedback.improvements.length > 0 && (
           <div className="space-y-2">
             <h4 className="text-sm font-medium flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-primary" />
               Areas to Focus On
             </h4>
             <ul className="text-sm text-muted-foreground space-y-1">
               {feedback.improvements.map((improvement, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span className="text-blue-600">•</span>
+                  <span className="text-foreground">•</span>
                   {improvement}
                 </li>
               ))}
@@ -96,7 +96,7 @@ export const WorkoutFeedback = ({ feedback, onDismiss }: WorkoutFeedbackProps) =
         {feedback.recommendation && (
           <div className="p-3 bg-accent/50 rounded-lg">
             <h4 className="text-sm font-medium flex items-center gap-2 mb-1">
-              <Lightbulb className="h-4 w-4 text-yellow-600" />
+              <Lightbulb className="h-4 w-4 text-warning" />
               Next Workout Tip
             </h4>
             <p className="text-sm text-muted-foreground">{feedback.recommendation}</p>
@@ -105,7 +105,7 @@ export const WorkoutFeedback = ({ feedback, onDismiss }: WorkoutFeedbackProps) =
 
         {feedback.progressNote && (
           <p className="text-xs text-muted-foreground italic border-t pt-3">
-            📈 {feedback.progressNote}
+            {feedback.progressNote}
           </p>
         )}
 

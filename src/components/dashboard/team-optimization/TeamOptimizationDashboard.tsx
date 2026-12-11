@@ -8,7 +8,7 @@ import {
   Activity, Trophy, GraduationCap, Users, Calendar, Medal, MessageSquare,
   CalendarDays, History, Settings, TrendingDown, MessageCircle, GitCompare, Sun, Dumbbell,
   Bot, TrendingUp, Globe, Mail, Palette, Brain,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { SIDEBAR_ITEMS } from "./constants";
 import { useTeamBranding } from "@/context/TeamBrandingContext";
@@ -17,11 +17,9 @@ import BoatLineupBuilder from "./BoatLineupBuilder";
 import ErgScoreManager from "./ErgScoreManager";
 import OnWaterResults from "./OnWaterResults";
 import SeatRacingAnalysis from "./SeatRacingAnalysis";
-import LoadManagement from "./LoadManagement";
 import RaceLineupOptimizer from "./RaceLineupOptimizer";
 import RecruitingGaps from "./RecruitingGaps";
 import ProgramDepth from "./ProgramDepth";
-import TeamTrainingPlanSection from "./TeamTrainingPlanSection";
 import TeamErgLeaderboard from "./TeamErgLeaderboard";
 import TeamMessageBoard from "./TeamMessageBoard";
 import TeamCalendar from "./TeamCalendar";
@@ -33,8 +31,6 @@ import BoatPerformanceHistory from "./BoatPerformanceHistory";
 import PracticeDetail from "./PracticeDetail";
 import CoachManagement from "./CoachManagement";
 import DirectMessages from "./DirectMessages";
-import WorkoutComparison from "./WorkoutComparison";
-import TodayTab from "./TodayTab";
 import CoachTodayView from "./CoachTodayView";
 import ErgAssignments from "./ErgAssignments";
 import CoachAIAssistant from "./CoachAIAssistant";
@@ -43,7 +39,8 @@ import TeamBrandingSection from "./TeamBrandingSection";
 import ParentEmailSection from "./ParentEmailSection";
 import RecruitingPortalSettings from "./RecruitingPortalSettings";
 import AthleteTeamsView from "./AthleteTeamsView";
-import TrainingPhilosophySection from "./TrainingPhilosophySection";
+import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection";
+import AthleticDirectorPanel from "@/components/coach/AthleticDirectorPanel";
 
 const ICON_MAP: Record<string, React.ElementType> = {
   LayoutDashboard, Ship, BarChart3, Waves, ArrowLeftRight,
@@ -61,11 +58,17 @@ interface Props {
   profile: any;
   initialSection?: string;
   safesportMode?: boolean;
+  /**
+   * Opened from the coach Team list: render only the season selector and the
+   * section. CoachApp provides the back row and the bottom tabs, so the
+   * sidebar, horizontal tab strip and branding header are skipped.
+   */
+  embedded?: boolean;
 }
 
-const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isCox = false, profile, initialSection, safesportMode = true }: Props) => {
+const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isCox = false, profile, initialSection, safesportMode = true, embedded = false }: Props) => {
   const [activeSection, setActiveSection] = useState(initialSection ?? (isCoach ? "overview" : "today"));
-  const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
+  const { logoUrl, fallbackLogo } = useTeamBranding();
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("all");
 
   const { data: seasons = [] } = useQuery({
@@ -143,14 +146,11 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
       case "boat_perf": return <BoatPerformanceHistory teamId={teamId} isCoach={isCoach} boats={boats} seasonId={effectiveSeasonId} />;
       case "history": return <WorkoutHistory {...commonProps} />;
       case "erg_scores": return <ErgScoreManager {...commonProps} />;
-      case "workout_comparison": return <WorkoutComparison teamId={teamId} isCoach={isCoach} profile={profile} seasonId={effectiveSeasonId} boats={boats} />;
       case "onwater": return <OnWaterResults {...commonProps} />;
       case "seat_racing": return <SeatRacingAnalysis {...commonProps} />;
-      case "load": return <LoadManagement {...commonProps} />;
       case "race_optimizer": return <RaceLineupOptimizer {...commonProps} />;
       case "recruiting": return <RecruitingGaps {...commonProps} />;
       case "depth": return <ProgramDepth {...commonProps} />;
-      case "training_plan": return <TeamTrainingPlanSection {...commonProps} />;
       case "leaderboard": return <TeamErgLeaderboard {...commonProps} />;
       case "messages": return <DirectMessages teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} profile={profile} safesportMode={safesportMode} />;
       case "board": return <TeamMessageBoard {...commonProps} />;
@@ -160,7 +160,6 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
       case "coach_ai": return <CoachAIAssistant teamId={teamId} teamName={teamName} profile={profile} isCoach={isCoach} />;
       case "season_analytics": return <MultiSeasonAnalytics teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} />;
       case "branding": return <TeamBrandingSection teamId={teamId} isCoach={isCoach} />;
-      case "training_philosophy": return <TrainingPhilosophySection teamId={teamId} isCoach={isCoach} />;
       case "parent_emails": return <ParentEmailSection teamId={teamId} teamMembers={teamMembers} isCoach={isCoach} profile={profile} />;
       case "recruiting_portal": return <RecruitingPortalSettings teamId={teamId} teamName={teamName} teamMembers={teamMembers} isCoach={isCoach} />;
       case "settings": return (
@@ -169,9 +168,38 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
           <BoatManager teamId={teamId} isCoach={isCoach} />
         </div>
       );
-      default: return <TeamOverview {...commonProps} />;
+      case "regattas": return <RegattasSection profile={profile} isCoach={isCoach} />;
+      case "organization": return <AthleticDirectorPanel teamId={teamId} />;
+      // Unknown keys used to fall through to TeamOverview, which hid broken
+      // rows (Athletic Director, Regattas both rendered the overview).
+      default: return (
+        <p className="py-8 text-center text-sm text-muted-foreground">This section is not available.</p>
+      );
     }
   };
+
+  const seasonSelect = seasons.length > 0 && (
+    <Select value={selectedSeasonId} onValueChange={setSelectedSeasonId}>
+      <SelectTrigger className="h-8 text-xs">
+        <SelectValue placeholder="All seasons" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All seasons</SelectItem>
+        {seasons.map((s: any) => (
+          <SelectItem key={s.id} value={s.id}>{s.name}{s.is_active ? " ●" : ""}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  if (embedded) {
+    return (
+      <div className="flex flex-col gap-3 min-w-0">
+        {seasonSelect && <div className="max-w-xs">{seasonSelect}</div>}
+        <div className="min-w-0">{renderSection()}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col md:flex-row gap-4 min-h-[600px]">
@@ -209,7 +237,7 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
                 {Icon && <Icon className="h-4 w-4 shrink-0" />}
                 <span className="truncate flex-1">{item.label}</span>
                 {showBadge && (
-                  <Badge className="h-4 px-1 text-[10px] rounded-full ml-auto">{unreadMessageCount}</Badge>
+                  <Badge className="h-4 px-1 text-xs rounded-full ml-auto">{unreadMessageCount}</Badge>
                 )}
               </button>
             );
@@ -241,14 +269,13 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
           <img
             src={logoUrl || fallbackLogo}
             alt={teamName}
-            className="h-9 w-9 rounded-xl object-cover shrink-0"
-            style={{ boxShadow: `0 0 0 2px ${primaryColor}22` }}
+            className="h-9 w-9 rounded-xl object-cover shrink-0 ring-2 ring-border"
           />
-          <h2 className="text-base font-bold text-foreground truncate" style={{ color: primaryColor }}>{teamName}</h2>
+          <h2 className="text-base font-bold text-foreground truncate">{teamName}</h2>
         </div>
 
         {/* Sticky horizontal tab bar — mobile only */}
-        <div className="md:hidden sticky top-0 z-20 border-b border-white/10 -mx-4 px-0 mb-4" style={{ background: primaryColor }}>
+        <div className="md:hidden sticky top-0 z-20 border-b border-border -mx-4 px-0 mb-4 bg-surface-1">
           <div className="flex overflow-x-auto scrollbar-none">
             {visibleSidebarItems.map((item) => {
               const Icon = ICON_MAP[item.icon];
@@ -261,14 +288,14 @@ const TeamOptimizationDashboard = ({ teamId, teamName, teamMembers, isCoach, isC
                   className={cn(
                     "flex items-center gap-1.5 px-4 py-3 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors relative",
                     isActive
-                      ? "border-white text-white"
-                      : "border-transparent text-white/50 hover:text-white/80"
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-subtle hover:text-foreground"
                   )}
                 >
                   {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
                   {item.label}
                   {showBadge && (
-                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-red-500 rounded-full text-[9px] text-white flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-xs text-background flex items-center justify-center">
                       {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                     </span>
                   )}

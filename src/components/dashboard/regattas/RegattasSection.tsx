@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, Search, Calendar, Users, Clock } from "lucide-react";
+import { Trophy, Search, Calendar, Users, Clock } from "@/lib/icons";
 import RegattaSearch from "./RegattaSearch";
 import MyRegattas from "./MyRegattas";
 import UpcomingRegattas from "./UpcomingRegattas";

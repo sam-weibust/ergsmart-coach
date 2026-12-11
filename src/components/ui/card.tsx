@@ -6,8 +6,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   <div 
     ref={ref} 
     className={cn(
-      // rounded-lg maps to var(--radius); shadow tokens come from DESIGN.md §6
-      "rounded-lg border bg-card text-card-foreground shadow-card transition-all duration-300 hover:shadow-card-hover",
+      // Flat white card with a hairline; no shadow and no hover lift.
+      "rounded-lg border border-border bg-card text-card-foreground",
       className
     )} 
     {...props} 

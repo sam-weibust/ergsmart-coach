@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Users, Star, Search, ExternalLink } from "lucide-react";
+import { MapPin, Users, Star, Search, ExternalLink } from "@/lib/icons";
 
 export default function DirectorySection() {
   const [search, setSearch] = useState("");
@@ -118,7 +118,7 @@ export default function DirectorySection() {
           {featured.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Star className="h-4 w-4 text-[#f59e0b]" fill="currentColor" />
+                <Star className="h-4 w-4 text-warning" fill="currentColor" />
                 <h3 className="font-semibold text-foreground">Featured Programs</h3>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -149,7 +149,7 @@ function ProgramCard({ program, featured }: { program: any; featured?: boolean }
     }`}>
       {featured && (
         <div className="absolute top-3 right-3">
-          <Star className="h-4 w-4 text-[#f59e0b]" fill="currentColor" />
+          <Star className="h-4 w-4 text-warning" fill="currentColor" />
         </div>
       )}
       <CardContent className="p-5 space-y-3">

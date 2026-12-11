@@ -9,10 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   MessageCircle, Users, Flame, Trophy, ChevronRight,
   PenSquare, X, Loader2, Medal, PartyPopper,
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
+import { colors } from "@/lib/design-system";
 
 interface Props {
   navTo: (section: string, sub?: string) => void;
@@ -195,20 +196,20 @@ export function DashboardCommunityFeed({ navTo }: Props) {
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
             <p className="text-base font-bold text-foreground">{stats.members.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
               <Users className="h-2.5 w-2.5" /> Members
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
             <p className="text-base font-bold text-foreground">{stats.postsThisWeek}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
-              <Flame className="h-2.5 w-2.5 text-orange-400" /> Posts this week
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+              <Flame className="h-2.5 w-2.5 text-warning" /> Posts this week
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card px-3 py-2 text-center">
-            <p className="text-[11px] font-bold text-foreground truncate">{stats.topCategory ?? "—"}</p>
-            <p className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
-              <Trophy className="h-2.5 w-2.5 text-amber-500" /> Top category
+            <p className="text-xs font-bold text-foreground truncate">{stats.topCategory ?? "—"}</p>
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+              <Trophy className="h-2.5 w-2.5 text-warning" /> Top category
             </p>
           </div>
         </div>
@@ -305,27 +306,27 @@ export function DashboardCommunityFeed({ navTo }: Props) {
                     >
                       <div
                         className="w-2 h-2 rounded-full mt-1.5 shrink-0"
-                        style={{ backgroundColor: cat?.color || "#3b82f6" }}
+                        style={{ backgroundColor: cat?.color || colors.accent }}
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground truncate">{topic.title}</p>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {author?.username || author?.full_name || "Unknown"}
                           </span>
                           {cat?.name && (
                             <Badge
                               variant="outline"
-                              className="text-[9px] h-3.5 px-1 py-0 border-0 font-medium"
+                              className="text-xs h-3.5 px-1 py-0 border-0 font-medium"
                               style={{ backgroundColor: `${cat.color}20`, color: cat.color }}
                             >
                               {cat.name}
                             </Badge>
                           )}
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             · {topic.reply_count || 0} replies
                           </span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             · {topic.last_post_at
                               ? formatDistanceToNow(new Date(topic.last_post_at), { addSuffix: true })
                               : formatDistanceToNow(new Date(topic.created_at), { addSuffix: true })}
@@ -354,7 +355,7 @@ export function DashboardCommunityFeed({ navTo }: Props) {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <Medal className="h-4 w-4 text-amber-500" />
+                <Medal className="h-4 w-4 text-warning" />
                 Global 2K Leaders
               </h3>
               <button
@@ -366,7 +367,7 @@ export function DashboardCommunityFeed({ navTo }: Props) {
             </div>
             {topLeaders.length === 0 ? (
               <div className="text-center py-6">
-                <Trophy className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+                <Trophy className="h-8 w-8 text-subtle mx-auto mb-2" />
                 <p className="text-xs text-muted-foreground">No verified times yet</p>
                 <button
                   onClick={() => navTo("competition", "leaderboard")}
@@ -384,10 +385,10 @@ export function DashboardCommunityFeed({ navTo }: Props) {
                       key={entry.id}
                       className={`flex items-center gap-3 py-2 px-3 rounded-xl ${
                         i === 0
-                          ? "bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40"
+                          ? "bg-warning/10 border border-warning/30"
                           : i === 1
-                          ? "bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700/40"
-                          : "bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/40"
+                          ? "bg-surface-2 border border-border"
+                          : "bg-warning/10 border border-warning/30"
                       }`}
                     >
                       <span className="text-base shrink-0">{rankLabel(i)}</span>

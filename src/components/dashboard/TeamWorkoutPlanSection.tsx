@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Dumbbell, Utensils, ChevronDown, ChevronUp, Trash2, Upload } from "lucide-react";
+import { Loader2, Dumbbell, ChevronDown, ChevronUp, Trash2, Upload } from "@/lib/icons";
 import { SpreadsheetUpload } from "./SpreadsheetUpload";
 import { GenerationProgress } from "./GenerationProgress";
 import { getSessionUser } from '@/lib/getUser';
@@ -21,10 +21,10 @@ interface TeamWorkoutPlanSectionProps {
 
 const getZoneColor = (zone: string) => {
   switch (zone?.toUpperCase()) {
-    case "UT2": return "bg-green-500/20 text-green-700 border-green-500/30";
-    case "UT1": return "bg-blue-500/20 text-blue-700 border-blue-500/30";
-    case "TR": return "bg-yellow-500/20 text-yellow-700 border-yellow-500/30";
-    case "AT": return "bg-red-500/20 text-red-700 border-red-500/30";
+    case "UT2": return "bg-success/20 text-success border-success/30";
+    case "UT1": return "bg-primary/20 text-foreground border-primary/30";
+    case "TR": return "bg-warning/20 text-warning border-warning/30";
+    case "AT": return "bg-destructive/20 text-foreground border-destructive/30";
     default: return "bg-muted text-muted-foreground";
   }
 };
@@ -186,7 +186,7 @@ export const TeamWorkoutPlanSection = ({ teamId, teamName, profile }: TeamWorkou
         </CardHeader>
         <CardContent className="space-y-4">
           {!isProfileComplete && (
-            <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-sm text-yellow-700 dark:text-yellow-400">
+            <div className="p-3 bg-warning/10 border border-warning/30 rounded-lg text-sm text-warning">
               Complete your profile (weight/height) before generating plans.
             </div>
           )}
@@ -361,12 +361,6 @@ export const TeamWorkoutPlanSection = ({ teamId, teamName, profile }: TeamWorkou
                                           </div>
                                         )}
 
-                                        {day?.mealPlan && (
-                                          <div className="flex items-center gap-2 text-muted-foreground">
-                                            <Utensils className="h-3 w-3" />
-                                            <span>Meal plan included</span>
-                                          </div>
-                                        )}
                                       </div>
                                     )) : (
                                       <div className="text-muted-foreground text-sm">No days</div>

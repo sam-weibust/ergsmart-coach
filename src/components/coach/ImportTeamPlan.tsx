@@ -1,10 +1,9 @@
 import { useRef, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Upload, CheckCircle2, Loader2 } from "lucide-react";
+import { Upload, CheckCircle2, Loader2 } from "@/lib/icons";
 
 interface Props {
   teamId: string;
@@ -24,6 +23,16 @@ const ImportTeamPlan = ({ teamId, coachId }: Props) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
+    // Excel workbooks are binary; read as text they reach the parser as
+    // garbage. Ask for a CSV export instead of importing a broken plan.
+    if (f && /\.(xlsx|xls|numbers)$/i.test(f.name)) {
+      setFile(null);
+      setStep("error");
+      setErrorMsg("Save the sheet as CSV first: in Excel use File > Save As > CSV, in Google Sheets use File > Download > CSV. Then choose that file.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    if (step === "error") { setStep("idle"); setErrorMsg(""); }
     setFile(f);
     if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ""));
   };
@@ -84,14 +93,14 @@ const ImportTeamPlan = ({ teamId, coachId }: Props) => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5" />
-            Import Team Training Plan
+            Import your existing plan
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {step === "done" && result ? (
             <div className="space-y-4">
               <div className="flex flex-col items-center gap-3 py-6">
-                <CheckCircle2 className="h-12 w-12 text-green-500" />
+                <CheckCircle2 className="h-12 w-12 text-success" />
                 <p className="text-lg font-semibold text-center">Plan Imported!</p>
                 <p className="text-sm text-muted-foreground text-center">
                   {result.total_weeks}-week plan created and pushed to {result.athletes_updated} athlete
@@ -110,12 +119,14 @@ const ImportTeamPlan = ({ teamId, coachId }: Props) => {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept=".csv,.xlsx,.xls,.txt"
+                  accept=".csv,.tsv,.txt"
                   onChange={handleFileChange}
                   className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
-                  disabled={step !== "idle"}
+                  disabled={step === "parsing" || step === "personalizing"}
                 />
-                <p className="text-xs text-muted-foreground">Accepts .csv, .xlsx, .xls, .txt</p>
+                <p className="text-xs text-muted-foreground">
+                  Enter the plan you already use. Export it from Excel or Google Sheets as CSV (.csv, .tsv or .txt). Each athlete gets it personalized to their 2K.
+                </p>
               </div>
 
               {/* Title */}
@@ -127,7 +138,7 @@ const ImportTeamPlan = ({ teamId, coachId }: Props) => {
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Spring 2026 Training Block"
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  disabled={step !== "idle"}
+                  disabled={step === "parsing" || step === "personalizing"}
                 />
               </div>
 

@@ -3,14 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Bot, Send, Trash2, Sparkles, AlertTriangle } from "lucide-react";
+import { Bot, Send, Trash2, Sparkles, AlertTriangle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
-      Free During Beta · Elite Team Fall 2026
+      Free for now
     </span>
   );
 }
@@ -168,7 +168,7 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border mb-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-5 w-5 text-purple-500" />
+          <Bot className="h-5 w-5 text-primary" />
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-foreground text-sm">Coach AI — {teamName}</h3>
@@ -186,9 +186,9 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
       </div>
 
       {/* Disclaimer */}
-      <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2 mb-3">
-        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-700 dark:text-amber-400">
+      <div className="flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-lg px-3 py-2 mb-3">
+        <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0 mt-0.5" />
+        <p className="text-xs text-warning">
           AI analysis is based on logged data only. Combine with your coaching judgment.
         </p>
       </div>
@@ -222,15 +222,15 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
             )}
           >
             {msg.role === "assistant" && (
-              <div className="h-7 w-7 rounded-full bg-purple-100 dark:bg-purple-950/40 flex items-center justify-center mr-2 mt-0.5 shrink-0">
-                <Bot className="h-4 w-4 text-purple-600" />
+              <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center mr-2 mt-0.5 shrink-0">
+                <Bot className="h-4 w-4 text-primary" />
               </div>
             )}
             <div
               className={cn(
-                "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+                "max-w-[80%] rounded-xl px-4 py-2.5 text-sm leading-relaxed",
                 msg.role === "user"
-                  ? "bg-primary text-white rounded-br-sm"
+                  ? "bg-primary text-primary-foreground rounded-br-sm"
                   : "bg-muted text-foreground rounded-bl-sm"
               )}
             >

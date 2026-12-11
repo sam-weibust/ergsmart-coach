@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Trophy, Flame, Target, Dumbbell, Timer, Users, Calendar, Zap, Award, Star, Medal } from "lucide-react";
+import { Trophy, Flame, Target, Dumbbell, Timer, Users, Calendar, Zap, Award, Star, Medal } from "@/lib/icons";
 import { StreakFreeze } from "./StreakFreeze";
 import { getSessionUser } from '@/lib/getUser';
 import { getLocalDate } from "@/lib/dateUtils";
@@ -26,20 +26,20 @@ interface Achievement {
 
 const tierColors: Record<TierLevel, string> = {
   none: "bg-muted text-muted-foreground",
-  bronze: "bg-amber-700 text-white",
-  silver: "bg-slate-400 text-white",
-  gold: "bg-yellow-500 text-black",
-  platinum: "bg-cyan-300 text-black",
-  diamond: "bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-white",
+  bronze: "bg-warning text-background",
+  silver: "bg-subtle text-foreground",
+  gold: "bg-warning text-background",
+  platinum: "bg-primary text-background",
+  diamond: "bg-primary text-primary-foreground",
 };
 
 const tierBorderColors: Record<TierLevel, string> = {
   none: "border-muted",
-  bronze: "border-amber-700",
-  silver: "border-slate-400",
-  gold: "border-yellow-500",
-  platinum: "border-cyan-300",
-  diamond: "border-purple-400",
+  bronze: "border-warning",
+  silver: "border-border-strong",
+  gold: "border-warning",
+  platinum: "border-primary/30",
+  diamond: "border-primary",
 };
 
 const getTier = (value: number, tiers: Achievement["tiers"]): { current: TierLevel; next: TierLevel | null; progress: number; nextThreshold: number } => {
@@ -363,7 +363,7 @@ export const AwardsSection = ({ profile }: AwardsSectionProps) => {
                 <Badge className={tierColors.diamond}>{tierCounts.diamond} 💎</Badge>
               )}
               {tierCounts.platinum && (
-                <Badge className={tierColors.platinum}>{tierCounts.platinum} ⭐</Badge>
+                <Badge className={tierColors.platinum}>{tierCounts.platinum}</Badge>
               )}
               {tierCounts.gold && (
                 <Badge className={tierColors.gold}>{tierCounts.gold} 🥇</Badge>

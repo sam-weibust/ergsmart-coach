@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { Bluetooth, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bluetooth, ChevronLeft, ChevronRight } from "@/lib/icons";
 import type { AthleteTabProps } from "./types";
 import { planCurrentWeekIndex, planDayDate } from "@/lib/planDates";
 import { isLiftSession, sessionZone } from "@/lib/planSchema";
@@ -323,7 +323,7 @@ export default function PerformanceTab({ profile }: AthleteTabProps) {
                     key={i}
                     className={cn(
                       "flex flex-1 flex-col items-center gap-1.5 rounded-md py-1",
-                      chip.isToday && "bg-surface-3",
+                      chip.isToday && "bg-accent-subtle",
                     )}
                   >
                     <span className={cn("text-xs", chip.isToday ? "text-foreground" : "text-muted-foreground")}>

@@ -8,8 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { Users, Trophy, TrendingUp, ArrowUp, ArrowDown, Minus, Eye, EyeOff } from "lucide-react";
+import { Users, Trophy, TrendingUp, ArrowUp, ArrowDown, Minus, Eye, EyeOff } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
+import { chart } from "@/lib/design-system";
 
 interface ComparisonSectionProps {
   profile: any;
@@ -368,7 +369,7 @@ export const ComparisonSection = ({ profile }: ComparisonSectionProps) => {
                         <Bar
                           key={u.id}
                           dataKey={u.name}
-                          fill={idx === 0 ? "rgb(var(--primary))" : `hsl(${idx * 60}, 70%, 50%)`}
+                          fill={chart.series[idx % chart.series.length]}
                         />
                       ))}
                     </BarChart>

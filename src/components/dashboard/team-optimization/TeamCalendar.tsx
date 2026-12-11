@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { ChevronLeft, ChevronRight, Wind, Waves, Users, LayoutGrid, List, Save, AlertCircle, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Wind, Waves, Users, LayoutGrid, List, Save, AlertCircle, Plus, X } from "@/lib/icons";
 import { formatSplit, sortSeats } from "./constants";
 import { useToast } from "@/hooks/use-toast";
 import TeamEventModal, { getEventColor, EVENT_TYPES } from "./TeamEventModal";
@@ -48,7 +48,7 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
   const today = new Date();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
+  const { logoUrl, fallbackLogo } = useTeamBranding();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
   const [viewMode, setViewMode] = useState<"month" | "week">("month");
@@ -249,8 +249,7 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
           <img
             src={logoUrl || fallbackLogo}
             alt=""
-            className="h-7 w-7 rounded-lg object-cover shrink-0"
-            style={{ boxShadow: `0 0 0 1.5px ${primaryColor}44` }}
+            className="h-7 w-7 rounded-lg object-cover shrink-0 ring-1 ring-border"
           />
           <Button variant="ghost" size="sm" onClick={prevMonth}><ChevronLeft className="h-4 w-4" /></Button>
           <h2 className="text-lg font-semibold w-44 text-center">{MONTHS[month]} {year}</h2>
@@ -317,28 +316,28 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                   key={i}
                   onClick={() => setSelectedDay(isSelected ? null : dateStr)}
                   className={`group relative rounded-lg p-1 min-h-[48px] sm:min-h-[60px] flex flex-col items-start transition-colors text-left
-                    ${isSelected ? "bg-primary text-primary-foreground" : isToday ? "bg-primary/10 hover:bg-primary/20" : isFuture && (hasPublishedLineup || hasScheduledLineup) ? "bg-blue-50/30 dark:bg-blue-950/20 hover:bg-blue-50/50 dark:hover:bg-blue-950/30" : "hover:bg-muted"}
+                    ${isSelected ? "bg-primary text-primary-foreground" : isToday ? "bg-primary/10 hover:bg-primary/20" : isFuture && (hasPublishedLineup || hasScheduledLineup) ? "bg-primary/6 hover:bg-primary/10" : "hover:bg-muted"}
                   `}
                 >
                   <span className={`text-xs font-medium mb-0.5 ${isToday && !isSelected ? "text-primary" : ""}`}>{day}</span>
                   <div className="flex flex-wrap gap-0.5 mb-0.5">
-                    {hasResults && <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />}
-                    {hasPublishedLineup && !isFuture && <span className="h-1.5 w-1.5 rounded-full bg-green-500" />}
-                    {(hasPublishedLineup || hasScheduledLineup) && isFuture && <span className="h-1.5 w-1.5 rounded-full bg-blue-400 ring-1 ring-blue-400/50" />}
-                    {hasPendingEntry && !hasResults && !isFuture && <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />}
+                    {hasResults && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                    {hasPublishedLineup && !isFuture && <span className="h-1.5 w-1.5 rounded-full bg-success" />}
+                    {(hasPublishedLineup || hasScheduledLineup) && isFuture && <span className="h-1.5 w-1.5 rounded-full bg-primary ring-1 ring-primary/50" />}
+                    {hasPendingEntry && !hasResults && !isFuture && <span className="h-1.5 w-1.5 rounded-full bg-warning" />}
                   </div>
                   {/* Event chips */}
                   {dayEvents.slice(0, 2).map((ev: any) => (
                     <span
                       key={ev.id}
-                      className="block w-full text-[9px] leading-tight px-1 py-0.5 rounded text-white truncate mb-0.5"
-                      style={{ background: getEventColor(ev.event_type) }}
+                      className="block w-full text-xs leading-tight px-1 py-0.5 rounded text-foreground truncate mb-0.5"
+                      style={{ background: getEventColor(ev.event_type) + "33" }}
                     >
                       {ev.title}
                     </span>
                   ))}
                   {dayEvents.length > 2 && (
-                    <span className="text-[9px] text-muted-foreground">+{dayEvents.length - 2} more</span>
+                    <span className="text-xs text-muted-foreground">+{dayEvents.length - 2} more</span>
                   )}
                   {/* Add event button (coaches only) */}
                   {isCoach && (
@@ -355,10 +354,10 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
             })}
           </div>
           <div className="flex gap-3 mt-2 text-xs text-muted-foreground flex-wrap">
-            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-blue-500 inline-block" />On-water session</span>
-            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-green-500 inline-block" />Published lineup</span>
-            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-blue-400 inline-block" />Scheduled</span>
-            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-orange-400 inline-block" />Pending entry</span>
+            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-primary inline-block" />On-water session</span>
+            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />Published lineup</span>
+            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-primary inline-block" />Scheduled</span>
+            <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-warning inline-block" />Pending entry</span>
           </div>
         </CardContent>
       </Card>
@@ -391,13 +390,13 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-sm">{ev.title}</span>
                       <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full text-white font-medium"
-                        style={{ background: getEventColor(ev.event_type) }}
+                        className="text-xs px-1.5 py-0.5 rounded-full text-foreground font-medium"
+                        style={{ background: getEventColor(ev.event_type) + "33" }}
                       >
                         {EVENT_TYPES.find(t => t.value === ev.event_type)?.label ?? ev.event_type}
                       </span>
                       {ev.visible_to?.type === "coaches_only" && (
-                        <span className="text-[10px] text-muted-foreground border border-border rounded-full px-1.5 py-0.5">Coaches Only</span>
+                        <span className="text-xs text-muted-foreground border border-border rounded-full px-1.5 py-0.5">Coaches Only</span>
                       )}
                     </div>
                     {(ev.start_time || ev.location) && (
@@ -420,9 +419,9 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
             <p className="text-sm text-muted-foreground">No practice data for this day.</p>
           )}
           {selectedDay && selectedDay > todayStr && selectedLineups.length > 0 && (
-            <div className="flex items-center gap-2 p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
-              <span className="text-xs text-blue-700 dark:text-blue-300 font-medium">Scheduled practice</span>
-              <span className="text-xs text-blue-600/70 dark:text-blue-400/70">Athletes will be notified when the lineup is published.</span>
+            <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg border border-primary/30">
+              <span className="text-xs text-foreground font-medium">Scheduled practice</span>
+              <span className="text-xs text-foreground">Athletes will be notified when the lineup is published.</span>
             </div>
           )}
 
@@ -454,7 +453,7 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                         <Badge variant="outline" className="text-xs">{lineup.boat_class || ""}</Badge>
                       )}
                       {lineup && !lineup.published_at && selectedDay && selectedDay > todayStr && (
-                        <Badge className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border-0">Scheduled</Badge>
+                        <Badge className="text-xs bg-primary/10 text-foreground border-0">Scheduled</Badge>
                       )}
                       {total > 0 && (
                         <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
@@ -481,7 +480,7 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
 
                     {/* Workout data */}
                     {boatResults.length === 0 && lineup && (
-                      <div className="flex items-center gap-1.5 text-xs text-orange-500">
+                      <div className="flex items-center gap-1.5 text-xs text-warning">
                         <AlertCircle className="h-3 w-3" />
                         <span>Pending — no workout logged yet</span>
                       </div>
@@ -516,7 +515,7 @@ const TeamCalendar = ({ teamId, isCoach, profile, boats = [] }: Props) => {
                                 return (
                                   <span
                                     key={idx}
-                                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${faster ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" : slower ? "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" : "bg-muted"}`}
+                                    className={`text-xs font-mono px-1.5 py-0.5 rounded ${faster ? "bg-success/10 text-success" : slower ? "bg-destructive/10 text-foreground" : "bg-muted"}`}
                                     title={`500m ${idx + 1}`}
                                   >
                                     {formatSplitSec(sp.split_seconds)}

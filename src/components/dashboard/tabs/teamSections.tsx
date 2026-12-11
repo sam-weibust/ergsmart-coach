@@ -1,28 +1,19 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import {
   Collapsible, CollapsibleContent, CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { colors } from "@/lib/design-system";
 import {
-  Loader2, ChevronDown, ChevronUp, ChevronRight, ClipboardList, Users,
-} from "lucide-react";
-import type { AthleteTabProps } from "./types";
-
-import { MessageBoard } from "@/components/dashboard/MessageBoard";
-import RecoveryDashboard from "@/components/dashboard/RecoveryDashboard";
-import MealPlanTab from "@/components/dashboard/MealPlanTab";
-import PracticeDetail from "@/components/dashboard/team-optimization/PracticeDetail";
+  Loader2, ChevronDown, ChevronUp, Users,
+} from "@/lib/icons";
 
 // Lineup seat display order: Cox (0), then 8 down to 1.
-const SEAT_ORDER = [0, 8, 7, 6, 5, 4, 3, 2, 1];
+export const SEAT_ORDER = [0, 8, 7, 6, 5, 4, 3, 2, 1];
 
 // Shared focus ring for the plain <button> elements below (Button.tsx's own
 // cva base carries the same treatment; these are hand-rolled so they need it
@@ -31,7 +22,7 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /** Returns YYYY-MM-DD in the user's local timezone. */
-function localToday(): string {
+export function localToday(): string {
   const d = new Date();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -41,7 +32,7 @@ function localToday(): string {
 
 // ─── STATE A: No team — join by code ─────────────────────────────────────────
 
-function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh: () => Promise<void> }) {
+export function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh: () => Promise<void> }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [code, setCode] = useState("");
@@ -75,6 +66,7 @@ function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh: () => 
       queryClient.invalidateQueries({ queryKey: ["teams", profile?.id] });
       queryClient.invalidateQueries({ queryKey: ["user-team-memberships"] });
       queryClient.invalidateQueries({ queryKey: ["teams-member-only", profile?.id] });
+      queryClient.invalidateQueries({ queryKey: ["global-team-branding"] });
       // Reload the whole shell so it picks up the new team membership.
       await onRefresh();
     },
@@ -102,7 +94,7 @@ function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh: () => 
               if (error) setError(null);
             }}
             onKeyDown={(e) => e.key === "Enter" && join.mutate()}
-            className="text-center text-lg font-mono tracking-widest uppercase"
+            className="text-center text-lg font-mono tracking-wider uppercase"
             autoCapitalize="characters"
           />
           {error && <p className="text-sm text-destructive text-center">{error}</p>}
@@ -125,7 +117,7 @@ function JoinTeamState({ profile, onRefresh }: { profile: any; onRefresh: () => 
 
 // ─── Section 1: Attendance check-in ──────────────────────────────────────────
 
-function AttendanceCard({
+export function AttendanceCard({
   userId, teamId,
 }: { userId: string; teamId: string }) {
   const { toast } = useToast();
@@ -275,7 +267,7 @@ function AttendanceCard({
 
 // ─── Section 2: Today's Workout (read-only) ──────────────────────────────────
 
-function WorkoutCard({ teamId }: { teamId: string }) {
+export function WorkoutCard({ teamId }: { teamId: string }) {
   const today = localToday();
 
   const { data: dailyWorkout } = useQuery({
@@ -356,7 +348,7 @@ function WorkoutCard({ teamId }: { teamId: string }) {
 
 // ─── Section 3: Lineups (published only, own seat highlighted) ────────────────
 
-function LineupCard({
+export function LineupCard({
   teamId, userId,
 }: { teamId: string; userId: string }) {
   const today = localToday();
@@ -441,7 +433,7 @@ function LineupCard({
 
 // ─── Section 4: Roster (collapsed, X of Y confirmed) ─────────────────────────
 
-function RosterCard({ teamId, userId }: { teamId: string; userId: string }) {
+export function RosterCard({ teamId, userId }: { teamId: string; userId: string }) {
   const [open, setOpen] = useState(false);
   const today = localToday();
 
@@ -534,222 +526,10 @@ function RosterCard({ teamId, userId }: { teamId: string; userId: string }) {
   );
 }
 
-// ─── Section 5: Recovery (summary, expands to full dashboard) ─────────────────
-
-function RecoveryCard({ profile }: { profile: any }) {
-  const [open, setOpen] = useState(false);
-  const userId = profile?.id;
-  const today = localToday();
-
-  // Lightweight today-only recovery summary. Mirrors RecoveryDashboard's
-  // component math but kept minimal for the at-a-glance card.
-  const { data: summary, isLoading } = useQuery({
-    queryKey: ["team-tab-recovery", userId, today],
-    queryFn: async () => {
-      if (!userId) return null;
-      const hydrationGoal = profile?.hydration_goal_ml || 2500;
-      const [sleepRes, waterRes] = await Promise.all([
-        (supabase as any).from("sleep_entries").select("duration_hours,quality_score,date")
-          .eq("user_id", userId).eq("date", today).maybeSingle(),
-        (supabase as any).from("water_entries").select("amount_ml,date")
-          .eq("user_id", userId).eq("date", today),
-      ]);
-      const sleep = sleepRes.data;
-      const water = (waterRes.data || []).reduce((s: number, w: any) => s + (w.amount_ml || 0), 0);
-
-      if (!sleep) return { score: null as number | null, summary: "Log sleep to see today's recovery score." };
-
-      const durationScore = Math.min(1, (sleep.duration_hours || 0) / 8) * 0.7;
-      const qualityScore = sleep.quality_score ? (sleep.quality_score / 10) * 0.3 : 0.15;
-      const sleepComponent = (durationScore + qualityScore) * 100;
-      const hydrationComponent = Math.min(100, (water / hydrationGoal) * 100);
-      // 40 sleep / 20 hydration weighting (rest default) → scale to 100.
-      const score = Math.round(sleepComponent * 0.65 + hydrationComponent * 0.35);
-      const label = score >= 75 ? "Good" : score >= 50 ? "Moderate" : "Low";
-      return {
-        score,
-        summary: `${label} — ${(sleep.duration_hours || 0)}h sleep, ${(water / 1000).toFixed(1)}L water today.`,
-      };
-    },
-    enabled: !!userId,
-  });
-
-  const score = summary?.score ?? null;
-  // Same 75/50 thresholds as the label above, just mapped to the design
-  // system's success/warning/danger hex values instead of old ad hoc ones.
-  const scoreColor = score === null ? colors.textTertiary
-    : score >= 75 ? colors.success
-    : score >= 50 ? colors.warning
-    : colors.danger;
-
-  return (
-    <div>
-      <p className="label-caption mb-2">Recovery</p>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn("w-full flex items-center gap-3 text-left rounded", FOCUS_RING)}
-      >
-        <span
-          className="h-12 w-12 rounded-full flex items-center justify-center shrink-0 text-lg font-bold"
-          style={{ background: `${scoreColor}1f`, color: scoreColor }}
-        >
-          {isLoading ? "—" : score ?? "—"}
-        </span>
-        <span className="flex-1 min-w-0 text-sm text-muted-foreground truncate">
-          {summary?.summary || "Track sleep, hydration, and weight."}
-        </span>
-        <ChevronRight className="h-4 w-4 text-subtle shrink-0" strokeWidth={1.5} />
-      </button>
-
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="h-[92vh] overflow-y-auto">
-          <SheetHeader className="mb-4">
-            <SheetTitle>Recovery</SheetTitle>
-          </SheetHeader>
-          <RecoveryDashboard profile={profile} />
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
-}
-
-// ─── Section 6: Nutrition (today calories vs goal, expands to logging) ────────
-
-function NutritionCard({ profile }: { profile: any }) {
-  const [open, setOpen] = useState(false);
-  const userId = profile?.id;
-  const today = localToday();
-
-  // Calorie target — Mifflin-St Jeor, matches MealPlanTab.
-  const calorieTarget = useMemo(() => {
-    if (!profile?.weight) return 2500;
-    const w = Number(profile.weight);
-    const h = profile.height ? Number(profile.height) : 175;
-    const a = profile.age ? Number(profile.age) : 25;
-    const bmr = 10 * w + 6.25 * h - 5 * a + 5;
-    const tdee = Math.round(bmr * 1.7);
-    const dietGoal = profile?.diet_goal || "maintain";
-    if (dietGoal === "cut") return tdee - 400;
-    if (dietGoal === "bulk") return tdee + 400;
-    return tdee;
-  }, [profile]);
-
-  const { data: calories = 0, isLoading } = useQuery({
-    queryKey: ["team-tab-nutrition", userId, today],
-    queryFn: async () => {
-      if (!userId) return 0;
-      // Calories logged today come from meal_plans (meal_date) and food_log (date).
-      const [mealsRes, foodRes] = await Promise.all([
-        (supabase as any).from("meal_plans").select("calories,meal_date").eq("user_id", userId).eq("meal_date", today),
-        (supabase as any).from("food_log").select("calories,date").eq("user_id", userId).eq("date", today),
-      ]);
-      const meals = (mealsRes.data || []).reduce((s: number, m: any) => s + (m.calories || 0), 0);
-      const food = ((foodRes.data as any[]) || []).reduce((s: number, f: any) => s + (f.calories || 0), 0);
-      return meals + food;
-    },
-    enabled: !!userId,
-  });
-
-  const pct = Math.min(100, Math.round((calories / calorieTarget) * 100));
-
-  return (
-    <div>
-      <p className="label-caption mb-2">Nutrition</p>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn("w-full text-left rounded", FOCUS_RING)}
-      >
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-sm text-muted-foreground flex-1">
-            {isLoading ? "—" : `${calories} / ${calorieTarget} cal`}
-          </span>
-          <ChevronRight className="h-4 w-4 text-subtle shrink-0" strokeWidth={1.5} />
-        </div>
-        <Progress value={pct} className="h-2.5" />
-        <p className="text-sm text-muted-foreground mt-1.5">
-          {calories === 0 ? "No meals logged today. Tap to log." : `${pct}% of today's goal`}
-        </p>
-      </button>
-
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="h-[92vh] overflow-y-auto">
-          <SheetHeader className="mb-4">
-            <SheetTitle>Nutrition</SheetTitle>
-          </SheetHeader>
-          <MealPlanTab profile={profile} />
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
-}
-
-// ─── Section 7: Messages (collapsed, preview) ────────────────────────────────
-
-function MessagesCard({
-  teamId, teamName, userId,
-}: { teamId: string; teamName: string | null; userId: string }) {
-  const [open, setOpen] = useState(false);
-
-  const { data: latest } = useQuery({
-    queryKey: ["team-tab-latest-message", teamId],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("team_messages")
-        .select("content, created_at, profile:profiles(full_name, username)")
-        .eq("team_id", teamId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      return data;
-    },
-  });
-
-  const preview = (latest as any)?.content as string | undefined;
-  const author = (latest as any)?.profile?.full_name || (latest as any)?.profile?.username;
-
-  return (
-    <div>
-      <p className="label-caption mb-2">Messages</p>
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "w-full flex items-center justify-between gap-2 py-3 text-left rounded",
-              FOCUS_RING
-            )}
-          >
-            {preview ? (
-              <span className="text-sm text-muted-foreground truncate min-w-0 flex-1">
-                {author ? `${author}: ` : ""}{preview}
-              </span>
-            ) : (
-              <span className="text-sm italic text-subtle truncate min-w-0 flex-1">No messages yet.</span>
-            )}
-            {open
-              ? <ChevronUp className="h-4 w-4 text-subtle shrink-0" strokeWidth={1.5} />
-              : <ChevronDown className="h-4 w-4 text-subtle shrink-0" strokeWidth={1.5} />}
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <div className="pt-3">
-            <MessageBoard
-              teamId={teamId}
-              currentUserId={userId}
-              title={teamName ? `${teamName} Chat` : "Team Chat"}
-            />
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-    </div>
-  );
-}
 
 // ─── Section 8: Regattas (next upcoming + countdown, expands to full list) ────
 
-function RegattasCard({ teamId }: { teamId: string }) {
+export function RegattasCard({ teamId }: { teamId: string }) {
   const [open, setOpen] = useState(false);
   const today = localToday();
 
@@ -822,74 +602,4 @@ function RegattasCard({ teamId }: { teamId: string }) {
       )}
     </div>
   );
-}
-
-// ─── STATE B: On a team ──────────────────────────────────────────────────────
-
-function TeamHome(props: AthleteTabProps) {
-  const { userId, profile, teamId, teamName, isCoxswain } = props;
-  const [logPracticeOpen, setLogPracticeOpen] = useState(false);
-  // teamId is guaranteed non-null in this state.
-  const tid = teamId as string;
-
-  return (
-    <div className="divide-y divide-border">
-      <div className="pb-5">
-        <AttendanceCard userId={userId} teamId={tid} />
-      </div>
-      <div className="py-5">
-        <WorkoutCard teamId={tid} />
-      </div>
-      <div className="py-5">
-        <LineupCard teamId={tid} userId={userId} />
-      </div>
-      <div className="py-5">
-        <RosterCard teamId={tid} userId={userId} />
-      </div>
-      <div className="py-5">
-        <RecoveryCard profile={profile} />
-      </div>
-      <div className="py-5">
-        <NutritionCard profile={profile} />
-      </div>
-      <div className="py-5">
-        <MessagesCard teamId={tid} teamName={teamName} userId={userId} />
-      </div>
-      <div className="py-5">
-        <RegattasCard teamId={tid} />
-      </div>
-
-      {isCoxswain && (
-        <div className="py-5">
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full gap-2"
-            onClick={() => setLogPracticeOpen(true)}
-          >
-            <ClipboardList className="h-4 w-4" strokeWidth={1.5} />
-            Log Practice
-          </Button>
-
-          <Sheet open={logPracticeOpen} onOpenChange={setLogPracticeOpen}>
-            <SheetContent side="bottom" className="h-[92vh] overflow-y-auto">
-              <SheetHeader className="mb-4">
-                <SheetTitle>Log Practice</SheetTitle>
-              </SheetHeader>
-              <PracticeDetail teamId={tid} isCoach={false} profile={profile} seasonId={null} />
-            </SheetContent>
-          </Sheet>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Entry ───────────────────────────────────────────────────────────────────
-
-export default function TeamTab(props: AthleteTabProps) {
-  if (!props.teamId) {
-    return <JoinTeamState profile={props.profile} onRefresh={props.onRefresh} />;
-  }
-  return <TeamHome {...props} />;
 }

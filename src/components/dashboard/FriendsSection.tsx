@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   UserPlus, Check, X, Users, Clock, UserMinus, Ban, Search,
   Mail, Bell, Loader2, Eye, Send, MessageCircle, Activity, ArrowLeft, Dumbbell, Waves
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
@@ -125,7 +125,7 @@ const DmFriendList = ({ friendships, profileId, onSelectFriend }: { friendships:
                   {friendship.friend.full_name || friendship.friend.username || "User"}
                 </p>
                 {lastMsg && (
-                  <span className={`text-[10px] shrink-0 ${isUnread ? "text-primary font-semibold" : "text-muted-foreground"}`}>
+                  <span className={`text-xs shrink-0 ${isUnread ? "text-primary font-semibold" : "text-muted-foreground"}`}>
                     {formatTime(lastMsg.created_at)}
                   </span>
                 )}
@@ -497,7 +497,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <Mail className="h-4 w-4 shrink-0" />
             <span className="hidden sm:inline">Requests</span>
             {(requests.length + sentRequests.length) > 0 && (
-              <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px]">
+              <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
                 {requests.length + sentRequests.length}
               </Badge>
             )}
@@ -516,9 +516,9 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <CardContent>
               {friendships.length === 0 ? (
                 <div className="text-center py-10 space-y-3">
-                  <Users className="h-12 w-12 mx-auto text-muted-foreground/40" />
+                  <Users className="h-12 w-12 mx-auto text-subtle" />
                   <p className="text-muted-foreground">No friends yet</p>
-                  <p className="text-sm text-muted-foreground/70">Use the Find tab to search for friends</p>
+                  <p className="text-sm text-subtle">Use the Find tab to search for friends</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -693,9 +693,9 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             <CardContent>
               {activityFeed.length === 0 ? (
                 <div className="text-center py-10 space-y-3">
-                  <Activity className="h-12 w-12 mx-auto text-muted-foreground/40" />
+                  <Activity className="h-12 w-12 mx-auto text-subtle" />
                   <p className="text-muted-foreground">No recent activity</p>
-                  <p className="text-sm text-muted-foreground/70">Your friends' workouts will show up here</p>
+                  <p className="text-sm text-subtle">Your friends' workouts will show up here</p>
                 </div>
               ) : (
                 <ScrollArea className="h-[500px] pr-2">
@@ -713,7 +713,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 mb-1">
                               <p className="font-semibold text-sm truncate">{friendName}</p>
-                              <span className="text-[10px] text-muted-foreground shrink-0">{timeAgo(item.created_at)}</span>
+                              <span className="text-xs text-muted-foreground shrink-0">{timeAgo(item.created_at)}</span>
                             </div>
                             {isErg ? (
                               <div className="flex items-center gap-2 flex-wrap">

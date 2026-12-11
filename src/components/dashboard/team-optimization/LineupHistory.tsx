@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import {
   ChevronDown, ChevronUp, Ship, TrendingDown, TrendingUp, Minus,
   Target, Video, Zap, Battery, Moon, AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatSplit, sortSeats } from "./constants";
 
 interface Props {
@@ -25,15 +25,15 @@ function formatTime(s: number) {
 
 function RaceReadinessBadge({ score, trend }: { score: number | null; trend: "up" | "down" | "flat" | null }) {
   if (score === null) return null;
-  const color = score >= 75 ? "bg-green-500/20 text-green-700 border-green-300 dark:text-green-400"
-    : score >= 50 ? "bg-yellow-500/20 text-yellow-700 border-yellow-300 dark:text-yellow-400"
-    : "bg-red-500/20 text-red-700 border-red-300 dark:text-red-400";
+  const color = score >= 75 ? "bg-success/20 text-success border-success/30"
+    : score >= 50 ? "bg-warning/20 text-warning border-warning/30"
+    : "bg-destructive/20 text-foreground border-destructive/30";
   return (
     <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-semibold ${color}`}>
       <Target className="h-3 w-3" />
       Race Ready: {Math.round(score)}%
-      {trend === "up" && <TrendingDown className="h-3 w-3 text-green-600" />}
-      {trend === "down" && <TrendingUp className="h-3 w-3 text-red-600" />}
+      {trend === "up" && <TrendingDown className="h-3 w-3 text-success" />}
+      {trend === "down" && <TrendingUp className="h-3 w-3 text-destructive" />}
       {trend === "flat" && <Minus className="h-3 w-3" />}
     </div>
   );
@@ -52,7 +52,7 @@ function WellnessDot({ userId, wellnessMap }: { userId: string; wellnessMap: Rec
       highSoreness ? `High soreness: ${w.soreness}/10` : null,
       poorSleep ? `Sleep: ${w.sleep_hours}h` : null,
     ].filter(Boolean).join(", ")}>
-      <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
+      <AlertTriangle className="h-3 w-3 text-warning shrink-0" />
     </span>
   );
 }
@@ -127,7 +127,7 @@ function VideoCompare({ sessions, teamId }: { sessions: any[]; teamId: string })
             {/* Side-by-side videos */}
             <div className="grid grid-cols-2 gap-2">
               {[{ url: leftUrl, ref: leftRef }, { url: rightUrl, ref: rightRef }].map((v, i) => (
-                <div key={i} className="rounded-lg overflow-hidden bg-black aspect-video flex items-center justify-center">
+                <div key={i} className="rounded-lg overflow-hidden bg-background aspect-video flex items-center justify-center">
                   {v.url ? (
                     <video ref={v.ref} src={v.url} className="w-full h-full object-contain" />
                   ) : (
@@ -513,7 +513,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                 })}
                               </span>
                               {!hasResults && !racePieces.length && (
-                                <Badge variant="outline" className="text-xs text-orange-500 border-orange-500">Pending</Badge>
+                                <Badge variant="outline" className="text-xs text-warning border-warning">Pending</Badge>
                               )}
                               {hasResults && firstResult?.distance_meters && (
                                 <span className="text-xs text-muted-foreground">{firstResult.distance_meters}m</span>
@@ -532,7 +532,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                 </Badge>
                               )}
                               {overallDiff !== null && (
-                                <span className={`text-xs flex items-center gap-0.5 font-medium ${overallDiff < 0 ? "text-green-500" : "text-red-500"}`}>
+                                <span className={`text-xs flex items-center gap-0.5 font-medium ${overallDiff < 0 ? "text-success" : "text-foreground"}`}>
                                   {overallDiff < 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
                                   {Math.abs(overallDiff).toFixed(1)}s/500m
                                 </span>
@@ -577,12 +577,12 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                       const typeLabels: Record<string, string> = { intervals: "Intervals", steady_state: "Steady State", drills: "Drills", race: "Race" };
                                       const typeLabel = typeLabels[p.piece_type] || p.piece_type;
                                       return (
-                                        <div key={p.id} className={`flex items-center gap-2 text-xs px-2 py-1 rounded ${hitTarget === true ? "bg-green-50 dark:bg-green-950/30" : hitTarget === false ? "bg-red-50 dark:bg-red-950/30" : "bg-muted/50"}`}>
+                                        <div key={p.id} className={`flex items-center gap-2 text-xs px-2 py-1 rounded ${hitTarget === true ? "bg-success/10" : hitTarget === false ? "bg-destructive/10" : "bg-muted/50"}`}>
                                           <span className="text-muted-foreground shrink-0">#{p.piece_number}</span>
-                                          <span className="px-1.5 py-0.5 rounded-full bg-muted text-[10px] font-medium shrink-0">{typeLabel}</span>
+                                          <span className="px-1.5 py-0.5 rounded-full bg-muted text-xs font-medium shrink-0">{typeLabel}</span>
                                           {p.distance && <span>{p.distance}m</span>}
                                           {p.average_split_seconds && (
-                                            <span className={`font-mono font-semibold ${hitTarget === true ? "text-green-700 dark:text-green-400" : hitTarget === false ? "text-red-700 dark:text-red-400" : ""}`}>
+                                            <span className={`font-mono font-semibold ${hitTarget === true ? "text-success" : hitTarget === false ? "text-foreground" : ""}`}>
                                               {formatSplit(p.average_split_seconds)}/500m
                                             </span>
                                           )}
@@ -591,8 +591,8 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                               <Target className="h-2.5 w-2.5" />{formatSplit(p.target_split_seconds)}
                                             </span>
                                           )}
-                                          {hitTarget === true && <TrendingDown className="h-3 w-3 text-green-600 ml-auto" />}
-                                          {hitTarget === false && <TrendingUp className="h-3 w-3 text-red-600 ml-auto" />}
+                                          {hitTarget === true && <TrendingDown className="h-3 w-3 text-success ml-auto" />}
+                                          {hitTarget === false && <TrendingUp className="h-3 w-3 text-destructive ml-auto" />}
                                           {p.notes && <span className="text-muted-foreground truncate max-w-[80px]">{p.notes}</span>}
                                         </div>
                                       );
@@ -621,8 +621,8 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                           const cmp = splitComparison[i];
                                           const diff = cmp?.diff ?? null;
                                           const colorClass = diff === null ? "bg-muted"
-                                            : diff < 0 ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
-                                            : diff > 0 ? "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                                            : diff < 0 ? "bg-success/10 text-success"
+                                            : diff > 0 ? "bg-destructive/10 text-foreground"
                                             : "bg-muted";
                                           return (
                                             <div key={i} className="flex flex-col items-center gap-0.5">
@@ -630,7 +630,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                                 {formatSplit(sp.split_seconds)}
                                               </span>
                                               {diff !== null && (
-                                                <span className={`text-[10px] ${diff < 0 ? "text-green-500" : diff > 0 ? "text-red-500" : "text-muted-foreground"}`}>
+                                                <span className={`text-xs ${diff < 0 ? "text-success" : diff > 0 ? "text-foreground" : "text-muted-foreground"}`}>
                                                   {diff < 0 ? "" : "+"}{diff.toFixed(1)}s
                                                 </span>
                                               )}
@@ -642,7 +642,7 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                   )}
 
                                   {overallDiff !== null && (
-                                    <div className={`mt-2 p-2 rounded text-xs font-medium flex items-center gap-1.5 ${overallDiff < 0 ? "bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300" : "bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300"}`}>
+                                    <div className={`mt-2 p-2 rounded text-xs font-medium flex items-center gap-1.5 ${overallDiff < 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-foreground"}`}>
                                       {overallDiff < 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
                                       This lineup is {Math.abs(overallDiff).toFixed(1)}s/500m {overallDiff < 0 ? "faster" : "slower"} than last session
                                     </div>
@@ -656,16 +656,16 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
                                   <p className="text-xs font-medium text-muted-foreground mb-1">Videos</p>
                                   <div className="grid grid-cols-3 gap-1.5">
                                     {session.videos.map((v: any) => (
-                                      <div key={v.id} className="relative rounded overflow-hidden bg-black aspect-video group">
+                                      <div key={v.id} className="relative rounded overflow-hidden bg-background aspect-video group">
                                         {v.signed_url ? (
                                           <video src={v.signed_url} controls className="w-full h-full object-contain" />
                                         ) : (
                                           <div className="flex items-center justify-center h-full">
-                                            <Video className="h-4 w-4 text-white/50" />
+                                            <Video className="h-4 w-4 text-subtle" />
                                           </div>
                                         )}
                                         {v.description && (
-                                          <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[10px] px-1 py-0.5 truncate">
+                                          <div className="absolute bottom-0 left-0 right-0 bg-background/60 text-foreground text-xs px-1 py-0.5 truncate">
                                             {v.description}
                                           </div>
                                         )}
@@ -677,8 +677,8 @@ const LineupHistory = ({ teamId, isCoach, boats }: Props) => {
 
                               {/* Coach notes */}
                               {session.practiceEntry?.coach_notes && (
-                                <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
-                                  <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-0.5">Coach Notes</p>
+                                <div className="p-2 rounded bg-warning/10 border border-warning/30">
+                                  <p className="text-xs font-medium text-warning mb-0.5">Coach Notes</p>
                                   <p className="text-xs">{session.practiceEntry.coach_notes}</p>
                                 </div>
                               )}

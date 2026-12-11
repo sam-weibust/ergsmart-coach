@@ -4,7 +4,7 @@ import { invokeAI } from "@/lib/aiInvoke";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, UtensilsCrossed } from "lucide-react";
+import { Loader2, Sparkles, UtensilsCrossed } from "@/lib/icons";
 
 interface MealPlanSectionProps {
   profile: any;

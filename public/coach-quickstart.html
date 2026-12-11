@@ -5,36 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrewSync Coach Quick Start Guide</title>
   <style>
+    /* Static mirror of src/styles/design-tokens.css (this file is served
+       as-is from public/ and cannot import the app CSS). Keep in sync. */
+    :root {
+      --canvas: #08121F; --surface-1: #0D1929; --surface-2: #132036; --surface-3: #1A2C47;
+      --border: rgba(255,255,255,0.07); --border-strong: rgba(255,255,255,0.14);
+      --text-primary: #FFFFFF; --text-secondary: #8A9FBB; --text-tertiary: #8095B2;
+      --accent: #2272FF; --accent-hover: #3A80FF;
+      --accent-tint: rgba(34,114,255,0.10); --accent-tint-border: rgba(34,114,255,0.30);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f8f9fb;
-      color: #1a202c;
+      background: var(--canvas);
+      color: var(--text-primary);
       line-height: 1.6;
     }
     header {
-      background: #0a1628;
+      background: var(--surface-1);
       padding: 24px 40px;
       display: flex;
       align-items: center;
       gap: 16px;
     }
     header h1 {
-      color: #fff;
+      color: var(--text-primary);
       font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.3px;
     }
     header p {
-      color: rgba(255,255,255,0.5);
+      color: var(--text-tertiary);
       font-size: 14px;
       margin-top: 2px;
     }
     .badge {
       display: inline-block;
-      background: rgba(45,107,228,0.2);
-      border: 1px solid rgba(45,107,228,0.4);
-      color: #7ba7f0;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-tint-border);
+      color: var(--text-primary);
       font-size: 11px;
       font-weight: 700;
       padding: 4px 12px;
@@ -48,8 +57,8 @@
       padding: 0 24px 80px;
     }
     .intro {
-      background: #fff;
-      border: 1px solid #e5e7eb;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 32px 36px;
       margin-bottom: 40px;
@@ -57,17 +66,17 @@
     .intro h2 {
       font-size: 26px;
       font-weight: 900;
-      color: #0a1628;
+      color: var(--text-primary);
       margin-bottom: 12px;
       letter-spacing: -0.02em;
     }
     .intro p {
-      color: #4a5568;
+      color: var(--text-secondary);
       font-size: 15px;
     }
     .step {
-      background: #fff;
-      border: 1px solid #e5e7eb;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 28px 32px;
       margin-bottom: 20px;
@@ -80,8 +89,8 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: #2d6be4;
-      color: #fff;
+      background: var(--accent);
+      color: var(--text-primary);
       font-size: 16px;
       font-weight: 800;
       display: flex;
@@ -91,54 +100,54 @@
     .step-content h3 {
       font-size: 17px;
       font-weight: 700;
-      color: #0a1628;
+      color: var(--text-primary);
       margin-bottom: 8px;
     }
     .step-content p {
-      color: #4a5568;
+      color: var(--text-secondary);
       font-size: 14px;
       margin-bottom: 10px;
     }
     .step-content ul {
       padding-left: 20px;
-      color: #4a5568;
+      color: var(--text-secondary);
       font-size: 14px;
     }
     .step-content ul li {
       margin-bottom: 4px;
     }
     .tip {
-      background: rgba(45,107,228,0.06);
-      border: 1px solid rgba(45,107,228,0.2);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-tint-border);
       border-radius: 10px;
       padding: 14px 18px;
       margin-top: 12px;
       font-size: 13px;
-      color: #2d6be4;
+      color: var(--text-primary);
       font-weight: 500;
     }
     .cta {
       text-align: center;
-      background: #0a1628;
+      background: var(--surface-1);
       border-radius: 16px;
       padding: 48px 36px;
       margin-top: 48px;
     }
     .cta h2 {
-      color: #fff;
+      color: var(--text-primary);
       font-size: 24px;
       font-weight: 900;
       margin-bottom: 12px;
     }
     .cta p {
-      color: rgba(255,255,255,0.6);
+      color: var(--text-secondary);
       font-size: 14px;
       margin-bottom: 24px;
     }
     .cta a {
       display: inline-block;
-      background: #2d6be4;
-      color: #fff;
+      background: var(--accent);
+      color: var(--text-primary);
       text-decoration: none;
       font-weight: 700;
       font-size: 15px;
@@ -146,11 +155,11 @@
       border-radius: 10px;
       transition: background 0.2s;
     }
-    .cta a:hover { background: #2459c7; }
+    .cta a:hover { background: var(--accent-hover); }
     @media print {
-      header { background: #0a1628 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .cta { background: #0a1628 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .step-number { background: #2d6be4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header { background: var(--surface-1) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cta { background: var(--surface-1) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .step-number { background: var(--accent) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .cta a { display: none; }
     }
     @media (max-width: 600px) {

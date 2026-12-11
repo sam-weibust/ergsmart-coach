@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, TrendingUp } from "lucide-react";
+import { Trophy, TrendingUp } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 interface PercentileRankBadgeProps {
@@ -38,8 +38,8 @@ export const PercentileRankBadge = ({ leaderboard }: PercentileRankBadgeProps) =
     return interval;
   };
 
-  const color = percentile >= 75 ? "text-green-600 bg-green-500/10 border-green-500/20" :
-    percentile >= 40 ? "text-yellow-600 bg-yellow-500/10 border-yellow-500/20" :
+  const color = percentile >= 75 ? "text-success bg-success/10 border-success/20" :
+    percentile >= 40 ? "text-warning bg-warning/10 border-warning/20" :
     "text-muted-foreground bg-muted/50 border-border";
 
   return (

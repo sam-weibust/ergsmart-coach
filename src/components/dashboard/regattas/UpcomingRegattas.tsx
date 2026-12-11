@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Calendar, MapPin, CheckCircle2, Plus, Clock } from "lucide-react";
+import { Loader2, Calendar, MapPin, CheckCircle2, Plus, Clock } from "@/lib/icons";
 
 interface Regatta {
   id: string;
@@ -122,7 +122,7 @@ export default function UpcomingRegattas({ profile }: { profile: any }) {
       {/* My schedule */}
       {attending.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">
             My Schedule ({attending.length})
           </h2>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -160,7 +160,7 @@ export default function UpcomingRegattas({ profile }: { profile: any }) {
       {/* All upcoming by month */}
       {Object.entries(grouped).map(([month, monthRegattas]) => (
         <div key={month}>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">{month}</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">{month}</h2>
           <div className="space-y-2">
             {monthRegattas.map((r) => {
               const isAttending = attendingSet.has(r.id);

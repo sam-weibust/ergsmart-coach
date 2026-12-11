@@ -52,7 +52,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
     if (!info || info.distance === 0) return "bg-muted";
     const dist = info.distance;
     const type = info.type?.toLowerCase() || "";
-    if (type.includes("easy") || type.includes("light")) return "bg-blue-400/40";
+    if (type.includes("easy") || type.includes("light")) return "bg-primary/40";
     if (dist >= 10000) return "bg-primary";
     if (dist >= 6000) return "bg-primary/70";
     if (dist >= 3000) return "bg-primary/45";
@@ -89,8 +89,8 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Training Consistency (90 days)</p>
-        <div className="flex items-center gap-1.5 text-xs text-white/40">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Training Consistency (90 days)</p>
+        <div className="flex items-center gap-1.5 text-xs text-subtle">
           <span>Less</span>
           {["bg-muted", "bg-primary/25", "bg-primary/45", "bg-primary/70", "bg-primary"].map(c => (
             <div key={c} className={`w-3 h-3 rounded-sm ${c}`} />
@@ -106,7 +106,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
             const label = monthLabels.find(m => m.weekIndex === wi);
             return (
               <div key={wi} className="flex flex-col gap-px" style={{ minWidth: 12 }}>
-                <span className="text-[9px] text-white/40 whitespace-nowrap">
+                <span className="text-xs text-subtle whitespace-nowrap">
                   {label?.label || ""}
                 </span>
               </div>
@@ -126,7 +126,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
                   <div
                     key={dow}
                     title={cell.info ? `${cell.key}: ${(cell.info.distance / 1000).toFixed(1)}k m` : cell.key}
-                    className={`w-3 h-3 rounded-sm transition-all hover:ring-1 hover:ring-white/30 ${getColor(cell.info)}`}
+                    className={`w-3 h-3 rounded-sm transition-all hover:ring-1 hover:ring-border-strong ${getColor(cell.info)}`}
                   />
                 );
               })}
@@ -139,7 +139,7 @@ export function CalendarHeatmap({ userId }: CalendarHeatmapProps) {
       <div className="flex gap-px mt-1">
         <div className="flex flex-col gap-px mr-1" style={{ minWidth: 16 }}>
           {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-            <span key={i} className="text-[9px] text-white/30 h-3 flex items-center">{i % 2 === 1 ? d : ""}</span>
+            <span key={i} className="text-xs text-subtle h-3 flex items-center">{i % 2 === 1 ? d : ""}</span>
           ))}
         </div>
       </div>

@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TimeInput } from "@/components/ui/TimeInput";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Users } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 function timeStrToSeconds(s: string): number | null {
@@ -190,7 +190,7 @@ const CoxswainErgLogger = ({ assignment, teamId, teamMembers, profile, boats, on
                     Piece {p.piece_number} — {p.piece_type}
                     {p.distance && ` · ${p.distance}m`}
                     {p.target_split_seconds && (
-                      <span className="text-blue-400 ml-2">Target: {formatSplit(p.target_split_seconds)}/500m</span>
+                      <span className="text-foreground ml-2">Target: {formatSplit(p.target_split_seconds)}/500m</span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">

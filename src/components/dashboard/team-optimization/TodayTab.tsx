@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Sun, Cloud, CloudRain, CloudSnow, Wind, MapPin, Users, Ship, Calendar, MessageSquare, Save, Edit2, Loader2, CheckCircle2, Dumbbell, ChevronRight, CalendarDays } from "lucide-react";
+import { Sun, Cloud, CloudRain, CloudSnow, Wind, MapPin, Users, Ship, Calendar, MessageSquare, Save, Edit2, Loader2, CheckCircle2, Dumbbell, ChevronRight, CalendarDays } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 import AthleteErgAssignment from "./AthleteErgAssignment";
 import { getEventColor, EVENT_TYPES } from "./TeamEventModal";
@@ -23,26 +23,26 @@ interface Props {
 }
 
 function weatherLabel(code: number): { label: string; icon: React.ReactNode } {
-  if (code === 0) return { label: "Sunny", icon: <Sun className="h-5 w-5 text-yellow-400" /> };
-  if (code <= 3) return { label: "Partly Cloudy", icon: <Cloud className="h-5 w-5 text-gray-400" /> };
-  if (code <= 48) return { label: "Foggy", icon: <Wind className="h-5 w-5 text-gray-400" /> };
-  if (code <= 67) return { label: "Rainy", icon: <CloudRain className="h-5 w-5 text-blue-400" /> };
-  if (code <= 77) return { label: "Snowy", icon: <CloudSnow className="h-5 w-5 text-blue-400" /> };
-  if (code <= 82) return { label: "Rainy", icon: <CloudRain className="h-5 w-5 text-blue-400" /> };
-  return { label: "Stormy", icon: <CloudRain className="h-5 w-5 text-purple-500" /> };
+  if (code === 0) return { label: "Sunny", icon: <Sun className="h-5 w-5 text-warning" /> };
+  if (code <= 3) return { label: "Partly Cloudy", icon: <Cloud className="h-5 w-5 text-muted-foreground" /> };
+  if (code <= 48) return { label: "Foggy", icon: <Wind className="h-5 w-5 text-muted-foreground" /> };
+  if (code <= 67) return { label: "Rainy", icon: <CloudRain className="h-5 w-5 text-primary" /> };
+  if (code <= 77) return { label: "Snowy", icon: <CloudSnow className="h-5 w-5 text-primary" /> };
+  if (code <= 82) return { label: "Rainy", icon: <CloudRain className="h-5 w-5 text-primary" /> };
+  return { label: "Stormy", icon: <CloudRain className="h-5 w-5 text-primary" /> };
 }
 
 function AttendanceDot({ status }: { status?: string }) {
-  if (status === "yes") return <span className="h-2.5 w-2.5 rounded-full bg-green-500 inline-block shrink-0" title="Confirmed" />;
-  if (status === "no") return <span className="h-2.5 w-2.5 rounded-full bg-red-500 inline-block shrink-0" title="Absent" />;
-  if (status === "maybe") return <span className="h-2.5 w-2.5 rounded-full bg-yellow-400 inline-block shrink-0" title="Maybe" />;
+  if (status === "yes") return <span className="h-2.5 w-2.5 rounded-full bg-success inline-block shrink-0" title="Confirmed" />;
+  if (status === "no") return <span className="h-2.5 w-2.5 rounded-full bg-destructive inline-block shrink-0" title="Absent" />;
+  if (status === "maybe") return <span className="h-2.5 w-2.5 rounded-full bg-warning inline-block shrink-0" title="Maybe" />;
   return <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/40 inline-block shrink-0" title="No response" />;
 }
 
 const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats = [], onNavigate }: Props) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
+  const { logoUrl, fallbackLogo } = useTeamBranding();
   const todayStr = new Date().toISOString().split("T")[0];
   const [editingWorkout, setEditingWorkout] = useState(false);
   const [workoutText, setWorkoutText] = useState("");
@@ -328,8 +328,8 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <img src={logoUrl || fallbackLogo} alt="" className="h-7 w-7 rounded-lg object-cover shrink-0" />
-        <Sun className="h-5 w-5 text-yellow-400" />
-        <h2 className="text-lg font-bold text-foreground" style={{ color: primaryColor }}>Today — {new Date(todayStr + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+        <Sun className="h-5 w-5 text-warning" />
+        <h2 className="text-lg font-bold text-foreground">Today — {new Date(todayStr + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
       </div>
 
       {/* Today's custom events — shown above lineup */}
@@ -341,22 +341,22 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
             return (
               <div
                 key={ev.id}
-                className="flex items-start gap-3 rounded-xl px-4 py-3 text-white"
-                style={{ background: evColor }}
+                className="flex items-start gap-3 rounded-xl px-4 py-3 text-foreground bg-surface-2 border-l-4"
+                style={{ borderLeftColor: evColor }}
               >
-                <CalendarDays className="h-4 w-4 mt-0.5 shrink-0 opacity-90" />
+                <CalendarDays className="h-4 w-4 mt-0.5 shrink-0" style={{ color: evColor }} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-sm">{ev.title}</span>
-                    <span className="text-[10px] bg-white/20 rounded-full px-1.5 py-0.5 font-medium">{evLabel}</span>
+                    <span className="text-xs bg-surface-3 rounded-full px-1.5 py-0.5 font-medium">{evLabel}</span>
                   </div>
                   {(ev.start_time || ev.location) && (
-                    <p className="text-xs text-white/80 mt-0.5">
+                    <p className="text-xs text-foreground mt-0.5">
                       {ev.start_time && <span>{ev.start_time.slice(0,5)}{ev.end_time ? `–${ev.end_time.slice(0,5)}` : ""}</span>}
                       {ev.location && <span> · {ev.location}</span>}
                     </p>
                   )}
-                  {ev.description && <p className="text-xs text-white/70 mt-0.5">{ev.description}</p>}
+                  {ev.description && <p className="text-xs text-muted-foreground mt-0.5">{ev.description}</p>}
                 </div>
               </div>
             );
@@ -410,7 +410,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
               <p className="text-xs text-muted-foreground mt-0.5">Let your coach know you're here today.</p>
             </div>
             {myCheckIn ? (
-              <Badge className="bg-green-500/20 text-green-600 border border-green-500/40 gap-1.5 px-3 py-1.5 text-sm shrink-0">
+              <Badge className="bg-success/20 text-success border border-success/40 gap-1.5 px-3 py-1.5 text-sm shrink-0">
                 <CheckCircle2 className="h-4 w-4" /> Checked In
               </Badge>
             ) : (
@@ -459,7 +459,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-sm font-medium">{item.title}</span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-full text-white font-medium" style={{ background: evColor }}>{evLabel}</span>
+                              <span className="text-xs px-1.5 py-0.5 rounded-full text-foreground font-medium" style={{ background: evColor + "33" }}>{evLabel}</span>
                             </div>
                             <p className="text-xs text-muted-foreground">
                               {new Date(item.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
@@ -474,14 +474,14 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                       const mySeat = Array.isArray(item.seats) && item.seats.find((s: any) => s.user_id === profile?.id);
                       return (
                         <div key={`lu-${item.id}`} className="flex items-start gap-3">
-                          <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
-                            <Ship className="h-3.5 w-3.5 text-blue-500" />
+                          <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                            <Ship className="h-3.5 w-3.5 text-primary" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="text-sm font-medium">{item.name || "Practice"}</span>
                               {mySeat && (
-                                <Badge variant="outline" className="text-[10px]">{mySeat.seat_number === 0 ? "Cox" : `Seat ${mySeat.seat_number}`}</Badge>
+                                <Badge variant="outline" className="text-xs">{mySeat.seat_number === 0 ? "Cox" : `Seat ${mySeat.seat_number}`}</Badge>
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">
@@ -552,16 +552,16 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
           </CardHeader>
           <CardContent className="space-y-1.5">
             {absentMembers.length > 0 && (
-              <div className="mb-2 p-2 rounded bg-red-500/10 border border-red-500/30">
-                <p className="text-xs text-red-600 font-medium mb-1">Absent ({absentMembers.length})</p>
+              <div className="mb-2 p-2 rounded bg-destructive/10 border border-destructive/30">
+                <p className="text-xs text-foreground font-medium mb-1">Absent ({absentMembers.length})</p>
                 {absentMembers.map((m: any) => {
                   const rec = attendanceByUser[m.user_id];
                   return (
-                    <div key={m.id} className="flex items-center gap-2 text-xs text-red-600 py-0.5">
+                    <div key={m.id} className="flex items-center gap-2 text-xs text-foreground py-0.5">
                       <AttendanceDot status="no" />
                       <span>{m.profile?.full_name || m.profile?.username || m.profile?.email?.split("@")[0] || "Unnamed Athlete"}</span>
                       {rec?.responded_at && (
-                        <span className="text-red-500/60 ml-auto">{new Date(rec.responded_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
+                        <span className="text-foreground ml-auto">{new Date(rec.responded_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>
                       )}
                     </div>
                   );
@@ -625,22 +625,22 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                   {(workout.name || workout.boat_class || workout.zone) && (
                     <div className="flex items-center gap-2 flex-wrap">
                       {workout.name && (
-                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{workout.name}</span>
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{workout.name}</span>
                       )}
                       {workout.boat_class && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 font-medium">{workout.boat_class}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-foreground font-medium">{workout.boat_class}</span>
                       )}
                       {workout.zone && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">{workout.zone}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">{workout.zone}</span>
                       )}
                       {workout.duration && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">{workout.duration}</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-medium">{workout.duration}</span>
                       )}
                     </div>
                   )}
                   {workout.warmup && (
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Warmup</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Warmup</p>
                       <p className="text-xs text-muted-foreground whitespace-pre-wrap">{workout.warmup}</p>
                     </div>
                   )}
@@ -652,7 +652,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                   )}
                   {workout.cooldown && (
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-0.5">Cooldown</p>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">Cooldown</p>
                       <p className="text-xs text-muted-foreground whitespace-pre-wrap">{workout.cooldown}</p>
                     </div>
                   )}
@@ -744,23 +744,23 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                           <span className="text-sm font-semibold truncate">{a.title}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full border font-medium ${
-                            status === "completed" ? "bg-green-500/20 text-green-400 border-green-500/30" :
-                            status === "overdue"   ? "bg-red-500/20 text-red-400 border-red-500/30" :
-                            status === "excused"   ? "bg-gray-500/20 text-gray-400 border-gray-500/30" :
-                            "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full border font-medium ${
+                            status === "completed" ? "bg-success/20 text-success border-success/30" :
+                            status === "overdue"   ? "bg-destructive/20 text-foreground border-destructive/30" :
+                            status === "excused"   ? "bg-subtle/20 text-muted-foreground border-border-strong" :
+                            "bg-warning/20 text-warning border-warning/30"
                           }`}>{status}</span>
                         </div>
                         <div className="text-xs text-muted-foreground flex gap-2 flex-wrap">
                           {a.scheduled_date && <span>{a.scheduled_date}</span>}
                           {pieces.length > 0 && <span>{pieces.length} piece{pieces.length !== 1 ? "s" : ""}</span>}
                           {firstTarget && (
-                            <span className="text-blue-400 font-medium">
+                            <span className="text-foreground font-medium">
                               {Math.floor(firstTarget.target_split_seconds / 60)}:{String(firstTarget.target_split_seconds % 60).padStart(2, "0")}/500m
                             </span>
                           )}
                           {a.deadline && (
-                            <span className="text-yellow-400">Due {new Date(a.deadline).toLocaleDateString()}</span>
+                            <span className="text-warning">Due {new Date(a.deadline).toLocaleDateString()}</span>
                           )}
                         </div>
                       </div>

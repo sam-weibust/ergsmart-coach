@@ -8,14 +8,14 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Plus, Trash2, Sparkles } from "lucide-react";
+import { Mail, Plus, Trash2, Sparkles } from "@/lib/icons";
 import { displayName } from "./constants";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
-      Free During Beta · Elite Team Fall 2026
+      Free for now
     </span>
   );
 }
@@ -244,7 +244,7 @@ export default function ParentEmailSection({ teamId, teamMembers, isCoach, profi
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold">{name}</p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${athleteContacts.length > 0 ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${athleteContacts.length > 0 ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>
                     {athleteContacts.length > 0 ? `${athleteContacts.length} contact${athleteContacts.length > 1 ? "s" : ""}` : "No contact"}
                   </span>
                   {isCoach && !isAdding && (
@@ -309,7 +309,7 @@ export default function ParentEmailSection({ teamId, teamMembers, isCoach, profi
               {/* Individual note */}
               {isCoach && athleteContacts.length > 0 && (
                 <div className="pl-2 space-y-1">
-                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider">Coach note for this week</Label>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wider">Coach note for this week</Label>
                   <div className="flex gap-2">
                     <Input
                       placeholder="Optional note to parent..."

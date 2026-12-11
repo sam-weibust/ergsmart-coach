@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { MessageSquare, Loader2, Pin, Trash2, Reply, ChevronDown, ChevronRight } from "lucide-react";
+import { MessageSquare, Loader2, Pin, Trash2, Reply, ChevronDown, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -20,7 +20,7 @@ interface Props {
 
 const CATEGORY_COLORS: Record<string, string> = {
   announcement: "bg-primary text-primary-foreground",
-  lineup: "bg-blue-100 text-blue-800",
+  lineup: "bg-primary/10 text-foreground",
   general: "bg-muted text-muted-foreground",
 };
 

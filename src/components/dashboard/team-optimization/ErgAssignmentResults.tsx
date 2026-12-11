@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
@@ -9,24 +9,25 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
-import { ArrowLeft, Brain, ChevronDown, ChevronUp, Send, Grid3x3 } from "lucide-react";
+import { ArrowLeft, Brain, ChevronDown, ChevronUp, Send, Grid3x3 } from "@/lib/icons";
 import { formatSplit, displayName, getFatigueColor } from "./constants";
+import { chart, colors } from "@/lib/design-system";
 
 const STATUS_COLORS: Record<string, string> = {
-  completed: "bg-green-500/20 text-green-400 border-green-500/30",
-  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  overdue: "bg-red-500/20 text-red-400 border-red-500/30",
-  excused: "bg-gray-500/20 text-gray-400 border-gray-500/30",
+  completed: "bg-success/20 text-success border-success/30",
+  pending: "bg-warning/20 text-warning border-warning/30",
+  overdue: "bg-destructive/20 text-foreground border-destructive/30",
+  excused: "bg-subtle/20 text-muted-foreground border-border-strong",
 };
 
 function splitColor(actual: number | null, target: number | null): string {
   if (!actual || !target) return "text-foreground";
   const diff = actual - target;
-  if (Math.abs(diff) <= 2) return "text-green-400";
-  if (Math.abs(diff) <= 5) return "text-yellow-400";
-  return "text-red-400";
+  if (Math.abs(diff) <= 2) return "text-success";
+  if (Math.abs(diff) <= 5) return "text-warning";
+  return "text-foreground";
 }
 
 interface Props {
@@ -48,7 +49,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
   const [chartFilter, setChartFilter] = useState<"all" | string>("all");
   const [hiddenAthletes, setHiddenAthletes] = useState<Set<string>>(new Set());
 
-  const { data: results = [] } = useQuery({
+  const { data: dbResults = [] } = useQuery({
     queryKey: ["erg-assignment-results", assignment.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -99,6 +100,34 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
     enabled: !!assignment.scheduled_date,
   });
 
+  // Every assigned athlete gets a row, even with no erg_assignment_results
+  // record yet. The builder tries to pre-create "pending" rows, but the table
+  // has no coach INSERT policy, so those writes fail silently and only
+  // athletes who already submitted would show (making 1 of 1 look like 100%).
+  // Rows synthesized here are display-only.
+  const results: any[] = useMemo(() => {
+    const rows = [...(dbResults as any[])];
+    const assignedTo: string[] = Array.isArray(assignment.assigned_to) ? assignment.assigned_to : [];
+    const expected = assignedTo.includes("team")
+      ? teamMembers
+      : teamMembers.filter((m: any) => assignedTo.includes(m.user_id));
+    const absent = new Set(
+      (attendanceData as any[]).filter((a: any) => a.status === "absent").map((a: any) => a.user_id)
+    );
+    for (const m of expected) {
+      if (!rows.some((r: any) => r.athlete_id === m.user_id)) {
+        rows.push({
+          id: `pending-${m.user_id}`,
+          assignment_id: assignment.id,
+          athlete_id: m.user_id,
+          status: absent.has(m.user_id) ? "excused" : "pending",
+          synthetic: true,
+        });
+      }
+    }
+    return rows;
+  }, [dbResults, teamMembers, assignment.id, assignment.assigned_to, attendanceData]);
+
   const excuseAbsentMutation = useMutation({
     mutationFn: async (athleteIds: string[]) => {
       if (athleteIds.length === 0) return;
@@ -119,7 +148,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
       (attendanceData as any[]).filter((a: any) => a.status === "absent").map((a: any) => a.user_id)
     );
     const toExcuse = (results as any[])
-      .filter((r: any) => r.status === "pending" && absentIds.has(r.athlete_id) && !excusedRef.current.has(r.athlete_id))
+      .filter((r: any) => !r.synthetic && r.status === "pending" && absentIds.has(r.athlete_id) && !excusedRef.current.has(r.athlete_id))
       .map((r: any) => r.athlete_id);
     if (toExcuse.length > 0) {
       toExcuse.forEach(id => excusedRef.current.add(id));
@@ -219,7 +248,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
     return point;
   });
 
-  const COLORS = ["#60a5fa","#34d399","#f59e0b","#f87171","#a78bfa","#fb923c","#38bdf8","#4ade80"];
+  const COLORS = chart.series;
 
   return (
     <div className="space-y-4">
@@ -232,7 +261,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
           <h2 className="font-semibold text-base">{assignment.title}</h2>
           <p className="text-xs text-muted-foreground">
             {assignment.scheduled_date} · {completed.length}/{results.length} completed
-            {overdue.length > 0 && <span className="text-red-400 ml-2">{overdue.length} overdue</span>}
+            {overdue.length > 0 && <span className="text-foreground ml-2">{overdue.length} overdue</span>}
           </p>
         </div>
         <Badge variant="outline" className={STATUS_COLORS[assignment.status] || ""}>{assignment.status}</Badge>
@@ -256,7 +285,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                 return (
                   <div key={en.id} className="border border-border rounded p-2 text-center">
                     <div className="text-xl font-bold text-primary">{en.erg_number}</div>
-                    <div className="text-[10px] text-muted-foreground truncate">{displayName(member?.profile)}</div>
+                    <div className="text-xs text-muted-foreground truncate">{displayName(member?.profile)}</div>
                   </div>
                 );
               })}
@@ -286,19 +315,19 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium">{displayName(member?.profile)}</span>
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${STATUS_COLORS[result.status] || ""}`}>
+                        <Badge variant="outline" className={`text-xs px-1.5 py-0 ${STATUS_COLORS[result.status] || ""}`}>
                           {result.status === "excused" && attendance?.status === "absent" ? "Excused — Absent" : result.status}
                         </Badge>
                         {loggedBy && result.logged_by_role === "coxswain" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-blue-500/10 text-blue-400 border-blue-500/20">
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">
                             Logged by {displayName(loggedBy)}
                           </Badge>
                         )}
                         {result.logged_by_role === "athlete" && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-green-500/10 text-green-400 border-green-500/20">Self</Badge>
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-success/10 text-success border-success/20">Self</Badge>
                         )}
                         {result.erg_score_id && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-purple-500/10 text-purple-400 border-purple-500/20">C2 Sync</Badge>
+                          <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/10 text-foreground border-primary/20">C2 Sync</Badge>
                         )}
                       </div>
                     </div>
@@ -308,7 +337,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                       <div className="flex gap-1 shrink-0">
                         <span className={`h-2.5 w-2.5 rounded-full ${getFatigueColor(wellness.energy)}`} title={`Energy: ${wellness.energy}`} />
                         <span className={`h-2.5 w-2.5 rounded-full ${getFatigueColor(10 - (wellness.soreness || 5))}`} title={`Soreness: ${wellness.soreness}`} />
-                        <span className={`h-2.5 w-2.5 rounded-full ${wellness.sleep_hours >= 8 ? "bg-green-500/70" : wellness.sleep_hours >= 6 ? "bg-yellow-400/70" : "bg-red-500/70"}`} title={`Sleep: ${wellness.sleep_hours}h`} />
+                        <span className={`h-2.5 w-2.5 rounded-full ${wellness.sleep_hours >= 8 ? "bg-success/70" : wellness.sleep_hours >= 6 ? "bg-warning/70" : "bg-destructive/70"}`} title={`Sleep: ${wellness.sleep_hours}h`} />
                       </div>
                     )}
 
@@ -338,10 +367,10 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                                   <span className="text-muted-foreground">/ {formatSplit(targetSplit)}</span>
                                 )}
                                 {relativeLabel && (
-                                  <span className="text-blue-400">{relativeLabel}</span>
+                                  <span className="text-foreground">{relativeLabel}</span>
                                 )}
                                 {p.actual_stroke_rate && (
-                                  <span className={`ml-2 ${targetPiece?.target_stroke_rate ? (Math.abs(p.actual_stroke_rate - targetPiece.target_stroke_rate) <= 1 ? "text-green-400" : "text-yellow-400") : ""}`}>
+                                  <span className={`ml-2 ${targetPiece?.target_stroke_rate ? (Math.abs(p.actual_stroke_rate - targetPiece.target_stroke_rate) <= 1 ? "text-success" : "text-warning") : ""}`}>
                                     {p.actual_stroke_rate} spm
                                   </span>
                                 )}
@@ -401,10 +430,10 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                     else next.add(m.user_id);
                     return next;
                   })}
-                  className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                  className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
                     hiddenAthletes.has(m.user_id)
                       ? "border-border text-muted-foreground"
-                      : "border-transparent text-white"
+                      : "border-transparent text-foreground"
                   }`}
                   style={{ backgroundColor: hiddenAthletes.has(m.user_id) ? "transparent" : COLORS[i % COLORS.length] + "40", borderColor: COLORS[i % COLORS.length] }}
                 >
@@ -415,7 +444,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
 
             <ResponsiveContainer width="100%" height={240}>
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                 <XAxis dataKey="piece" label={{ value: "Piece", position: "insideBottom", offset: -2 }} tick={{ fontSize: 11 }} />
                 <YAxis
                   reversed
@@ -440,7 +469,7 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
                 <Line
                   type="monotone"
                   dataKey="average"
-                  stroke="#ffffff"
+                  stroke={colors.textPrimary}
                   strokeWidth={2.5}
                   strokeDasharray="6 3"
                   dot={false}

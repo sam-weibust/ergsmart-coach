@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { edgeFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { Loader2, RefreshCw, SlidersHorizontal } from "@/lib/icons";
 import { AthleteRecruitCard } from "./AthleteRecruitCard";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { RecruitFilterPanel } from "./RecruitFilterPanel";
@@ -235,7 +235,7 @@ export function RecruitDiscoverFeed({ coachId, coachProfile }: Props) {
               <SlidersHorizontal className="h-4 w-4" />
               Filters
               {activeFilterCount > 0 && (
-                <Badge className="h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+                <Badge className="h-4 w-4 p-0 flex items-center justify-center text-xs">
                   {activeFilterCount}
                 </Badge>
               )}

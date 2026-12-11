@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Scale, Droplets, Moon, Sparkles, RefreshCw, Check, TrendingUp,
   TrendingDown, Minus, Loader2, Flame, Target, ChevronRight, AlertCircle, Settings,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Legend, ScatterChart, Scatter
@@ -23,6 +23,7 @@ import {
 import { format, subDays, parseISO, differenceInDays } from "date-fns";
 import { getSessionUser } from '@/lib/getUser';
 import { WhoopSection } from "@/components/dashboard/WhoopSection";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface RecoveryDashboardProps {
   profile: any;
@@ -71,12 +72,12 @@ function dateLabel(dateStr: string): string {
 }
 
 const CHART_COLORS = {
-  primary: "#1A1A2E",
-  green: "#10b981",
-  amber: "#f59e0b",
-  red: "#ef4444",
-  purple: "#8b5cf6",
-  cyan: "#06b6d4",
+  primary: colors.accent,
+  green: colors.success,
+  amber: colors.warning,
+  red: colors.danger,
+  purple: colors.accentHover,
+  cyan: colors.accentHover,
 };
 
 // ── Recovery Score Card ───────────────────────────────────────────────────────
@@ -92,7 +93,7 @@ function RecoveryScoreCard({
   if (loading) return (
     <Card className="border-0 bg-primary">
       <CardContent className="p-6 flex items-center justify-center min-h-[140px]">
-        <Loader2 className="h-6 w-6 text-white/40 animate-spin" />
+        <Loader2 className="h-6 w-6 text-subtle animate-spin" />
       </CardContent>
     </Card>
   );
@@ -100,11 +101,11 @@ function RecoveryScoreCard({
   if (score === null) return (
     <Card className="border-0 bg-primary">
       <CardContent className="p-5 text-center">
-        <AlertCircle className="h-8 w-8 mx-auto mb-2 text-amber-400" />
-        <p className="text-white font-semibold text-sm mb-1">Log today's recovery check-in</p>
-        <p className="text-white/50 text-xs mb-3">Log sleep, water, and weight to see your recovery score</p>
+        <AlertCircle className="h-8 w-8 mx-auto mb-2 text-warning" />
+        <p className="text-foreground font-semibold text-sm mb-1">Log today's recovery check-in</p>
+        <p className="text-subtle text-xs mb-3">Log sleep, water, and weight to see your recovery score</p>
         <Button size="sm" onClick={onLogSleep}
-          className="bg-amber-500 hover:bg-amber-600 text-white border-0 text-xs">
+          className="bg-warning hover:bg-warning/90 text-background border-0 text-xs">
           Log Sleep to Start
         </Button>
       </CardContent>
@@ -112,7 +113,7 @@ function RecoveryScoreCard({
   );
 
   const s = score;
-  const color = s >= 75 ? "#10b981" : s >= 50 ? "#f59e0b" : "#ef4444";
+  const color = s >= 75 ? colors.success : s >= 50 ? colors.warning : colors.danger;
   const label = s >= 75 ? "Good" : s >= 50 ? "Moderate" : "Low";
 
   return (
@@ -120,16 +121,16 @@ function RecoveryScoreCard({
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-white/50 text-xs font-medium uppercase tracking-wide">Recovery Score</p>
+            <p className="text-subtle text-xs font-medium uppercase tracking-wider">Recovery Score</p>
             <div className="flex items-end gap-2 mt-1">
               <span className="text-4xl font-bold" style={{ color }}>{Math.round(s)}</span>
-              <span className="text-white/40 text-lg mb-1">/100</span>
+              <span className="text-subtle text-lg mb-1">/100</span>
               <Badge className="mb-1 border-0 text-xs" style={{ background: color + "33", color }}>{label}</Badge>
             </div>
           </div>
           <div className="relative w-16 h-16">
             <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="3" />
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke={withAlpha(colors.textPrimary, 0.1)} strokeWidth="3" />
               <circle
                 cx="18" cy="18" r="15.9" fill="none"
                 stroke={color} strokeWidth="3"
@@ -148,14 +149,14 @@ function RecoveryScoreCard({
             { label: "Weight", value: components.weight, icon: Scale },
           ].filter(c => c.value >= 0).map(({ label, value, icon: Icon }) => (
             <div key={label} className="text-center">
-              <Icon className="h-3.5 w-3.5 mx-auto mb-1 text-white/40" />
-              <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+              <Icon className="h-3.5 w-3.5 mx-auto mb-1 text-subtle" />
+              <div className="w-full h-1 bg-foreground/10 rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all" style={{
                   width: `${value}%`,
                   background: value >= 75 ? CHART_COLORS.green : value >= 50 ? CHART_COLORS.amber : CHART_COLORS.red
                 }} />
               </div>
-              <p className="text-[10px] text-white/40 mt-1">{label}</p>
+              <p className="text-xs text-subtle mt-1">{label}</p>
             </div>
           ))}
         </div>
@@ -177,13 +178,13 @@ function QuickLogRow({
   return (
     <Card>
       <CardContent className="p-4">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Today's Tracking</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Today's Tracking</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[
-            { label: "Weight", logged: weightLogged, icon: Scale, action: prefs.track_weight ? onLogWeight : null, color: "text-blue-500", enabled: prefs.track_weight },
-            { label: "Water", logged: waterLogged, icon: Droplets, action: prefs.track_water ? onLogWater : null, color: "text-cyan-500", enabled: prefs.track_water },
-            { label: "Sleep", logged: sleepLogged, icon: Moon, action: prefs.track_sleep ? onLogSleep : null, color: "text-purple-500", enabled: prefs.track_sleep },
-            { label: "Calories", logged: caloriesLogged, icon: Flame, color: "text-orange-500", action: null, enabled: prefs.track_calories },
+            { label: "Weight", logged: weightLogged, icon: Scale, action: prefs.track_weight ? onLogWeight : null, color: "text-foreground", enabled: prefs.track_weight },
+            { label: "Water", logged: waterLogged, icon: Droplets, action: prefs.track_water ? onLogWater : null, color: "text-foreground", enabled: prefs.track_water },
+            { label: "Sleep", logged: sleepLogged, icon: Moon, action: prefs.track_sleep ? onLogSleep : null, color: "text-foreground", enabled: prefs.track_sleep },
+            { label: "Calories", logged: caloriesLogged, icon: Flame, color: "text-warning", action: null, enabled: prefs.track_calories },
           ].filter(item => item.enabled).map(({ label, logged, icon: Icon, action, color }) => (
             <button
               key={label}
@@ -191,13 +192,13 @@ function QuickLogRow({
               disabled={!action}
               className={`flex items-center gap-2 p-2.5 rounded-lg border transition-all text-sm font-medium ${
                 logged
-                  ? "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20 text-green-700 dark:text-green-400"
+                  ? "border-success/30 bg-success/10 text-success"
                   : action
                     ? "border-border hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
                     : "border-dashed border-muted opacity-60 cursor-default"
               }`}
             >
-              {logged ? <Check className="h-4 w-4 text-green-500 shrink-0" /> : <Icon className={`h-4 w-4 shrink-0 ${color}`} />}
+              {logged ? <Check className="h-4 w-4 text-success shrink-0" /> : <Icon className={`h-4 w-4 shrink-0 ${color}`} />}
               {label}
             </button>
           ))}
@@ -312,9 +313,9 @@ function WeightTab({ profile }: { profile: any }) {
       </Card>
 
       {trendSummary && (
-        <Card className={`border-l-4 ${trendSummary.includes("plateau") ? "border-l-amber-500 bg-amber-50 dark:bg-amber-900/10" : trendSummary.includes("losing") ? "border-l-blue-500 bg-blue-50 dark:bg-blue-900/10" : "border-l-green-500 bg-green-50 dark:bg-green-900/10"}`}>
+        <Card className={`border-l-4 ${trendSummary.includes("plateau") ? "border-l-warning bg-warning/10" : trendSummary.includes("losing") ? "border-l-primary bg-primary/10" : "border-l-success bg-success/10"}`}>
           <CardContent className="p-3 flex items-center gap-2">
-            {trendSummary.includes("plateau") ? <Minus className="h-4 w-4 text-amber-500 shrink-0" /> : trendSummary.includes("losing") ? <TrendingDown className="h-4 w-4 text-blue-500 shrink-0" /> : <TrendingUp className="h-4 w-4 text-green-500 shrink-0" />}
+            {trendSummary.includes("plateau") ? <Minus className="h-4 w-4 text-warning shrink-0" /> : trendSummary.includes("losing") ? <TrendingDown className="h-4 w-4 text-primary shrink-0" /> : <TrendingUp className="h-4 w-4 text-success shrink-0" />}
             <p className="text-sm">{trendSummary}</p>
           </CardContent>
         </Card>
@@ -338,11 +339,11 @@ function WeightTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chartWithMA} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                 <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                   formatter={(v: number) => [`${v.toFixed(1)} ${unit}`, ""]}
                 />
                 <Line type="monotone" dataKey="value" stroke={CHART_COLORS.primary} strokeWidth={1.5} dot={{ r: 2 }} name="Weight" />
@@ -434,7 +435,7 @@ function WaterTab({ profile }: { profile: any }) {
             </div>
             <div className="relative w-14 h-14">
               <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
-                <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth="3" />
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke={withAlpha(colors.textPrimary, 0.1)} strokeWidth="3" />
                 <circle cx="18" cy="18" r="15.9" fill="none"
                   stroke={todayPct >= 100 ? CHART_COLORS.green : CHART_COLORS.cyan}
                   strokeWidth="3" strokeDasharray={`${todayPct} ${100 - todayPct}`} strokeLinecap="round" />
@@ -483,11 +484,11 @@ function WaterTab({ profile }: { profile: any }) {
         <CardContent className="px-2 pb-4">
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={last7} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <Tooltip
-                contentStyle={{ fontSize: 12, borderRadius: 8, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                 formatter={(v: number) => [`${v}ml`, "Water"]}
               />
               <ReferenceLine y={hydrationGoal} stroke={CHART_COLORS.green} strokeDasharray="4 2" label={{ value: "Goal", position: "right", fontSize: 10 }} />
@@ -608,7 +609,7 @@ function SleepTab({ profile }: { profile: any }) {
             <p className="text-xs text-muted-foreground">7d avg</p>
           </CardContent></Card>
           <Card><CardContent className="p-3 text-center">
-            <p className={`text-lg font-bold ${parseFloat(stats.debt) > 0 ? "text-amber-500" : "text-green-500"}`}>{stats.debt}h</p>
+            <p className={`text-lg font-bold ${parseFloat(stats.debt) > 0 ? "text-warning" : "text-success"}`}>{stats.debt}h</p>
             <p className="text-xs text-muted-foreground">Sleep debt</p>
           </CardContent></Card>
           <Card><CardContent className="p-3 text-center">
@@ -619,9 +620,9 @@ function SleepTab({ profile }: { profile: any }) {
       )}
 
       {parseFloat(stats?.debt || "0") > 3 && (
-        <Card className="border-l-4 border-l-amber-500 bg-amber-50 dark:bg-amber-900/10">
+        <Card className="border-l-4 border-l-warning bg-warning/10">
           <CardContent className="p-3 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
+            <AlertCircle className="h-4 w-4 text-warning shrink-0" />
             <p className="text-sm">Sleep debt is currently {stats?.debt}h this week. Aim for 8 hours tonight to recover.</p>
           </CardContent>
         </Card>
@@ -635,11 +636,11 @@ function SleepTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                 <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={[4, 10]} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                   formatter={(v: number, name: string) => [name === "hours" ? `${v}h` : `${v}/10`, name === "hours" ? "Sleep" : "Quality"]}
                 />
                 <ReferenceLine y={8} stroke={CHART_COLORS.green} strokeDasharray="4 2" label={{ value: "8h", position: "right", fontSize: 10 }} />
@@ -778,24 +779,24 @@ function InsightsTab({ profile }: { profile: any }) {
         <CardContent className="p-5">
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-400" />
-              <p className="text-white font-semibold text-sm">Today's AI Coach Insight</p>
+              <Sparkles className="h-4 w-4 text-warning" />
+              <p className="text-foreground font-semibold text-sm">Today's AI Coach Insight</p>
             </div>
             <Button size="sm" variant="ghost" onClick={() => refreshInsight("daily")} disabled={refreshing}
-              className="h-7 text-white/60 hover:text-white hover:bg-white/10">
+              className="h-7 text-muted-foreground hover:text-foreground hover:bg-foreground/10">
               {refreshing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
             </Button>
           </div>
           {cachedInsight?.content ? (
             <>
-              <p className="text-white/80 text-sm leading-relaxed">{cachedInsight.content}</p>
-              {lastUpdated && <p className="text-white/30 text-[10px] mt-3">Generated {lastUpdated} · {dateLabel(localToday)}</p>}
+              <p className="text-foreground text-sm leading-relaxed">{cachedInsight.content}</p>
+              {lastUpdated && <p className="text-subtle text-xs mt-3">Generated {lastUpdated} · {dateLabel(localToday)}</p>}
             </>
           ) : (
             <div className="text-center py-4">
-              <p className="text-white/40 text-sm mb-3">Generate today's AI coaching insight</p>
+              <p className="text-subtle text-sm mb-3">Generate today's AI coaching insight</p>
               <Button size="sm" onClick={() => refreshInsight("daily")} disabled={refreshing}
-                className="bg-white/10 hover:bg-white/20 text-white border-0">
+                className="bg-foreground/10 hover:bg-foreground/20 text-foreground border-0">
                 {refreshing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
                 Generate Insight
               </Button>
@@ -808,24 +809,24 @@ function InsightsTab({ profile }: { profile: any }) {
         <CardContent className="p-5">
           <div className="flex items-start justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Target className="h-4 w-4 text-blue-400" />
-              <p className="text-white font-semibold text-sm">Weekly Summary</p>
+              <Target className="h-4 w-4 text-primary" />
+              <p className="text-foreground font-semibold text-sm">Weekly Summary</p>
             </div>
             <Button size="sm" variant="ghost" onClick={() => refreshInsight("weekly")} disabled={refreshing}
-              className="h-7 text-white/60 hover:text-white hover:bg-white/10">
+              className="h-7 text-muted-foreground hover:text-foreground hover:bg-foreground/10">
               {refreshing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
             </Button>
           </div>
           {weeklyInsight?.content ? (
             <>
-              <p className="text-white/80 text-sm leading-relaxed">{weeklyInsight.content}</p>
-              <p className="text-white/30 text-[10px] mt-3">Week of {format(parseISO(weekMonday), "MMM d")}</p>
+              <p className="text-foreground text-sm leading-relaxed">{weeklyInsight.content}</p>
+              <p className="text-subtle text-xs mt-3">Week of {format(parseISO(weekMonday), "MMM d")}</p>
             </>
           ) : (
             <div className="text-center py-4">
-              <p className="text-white/40 text-sm mb-3">Generate this week's summary</p>
+              <p className="text-subtle text-sm mb-3">Generate this week's summary</p>
               <Button size="sm" onClick={() => refreshInsight("weekly")} disabled={refreshing}
-                className="bg-white/10 hover:bg-white/20 text-white border-0">
+                className="bg-foreground/10 hover:bg-foreground/20 text-foreground border-0">
                 {refreshing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Target className="h-4 w-4 mr-2" />}
                 Generate Weekly
               </Button>
@@ -842,11 +843,11 @@ function InsightsTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="sleep" name="Sleep" unit="h" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis dataKey="watts" name="Power" unit="W" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                   formatter={(v: number, name: string) => [`${v}${name === "Sleep" ? "h" : "W"}`, name]}
                 />
                 <Scatter data={sleepVsPerf} fill={CHART_COLORS.purple} opacity={0.7} />
@@ -864,11 +865,11 @@ function InsightsTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="water" name="Water" unit="ml" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis dataKey="watts" name="Power" unit="W" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--border-strong)", background: "rgb(var(--surface-3))", boxShadow: "var(--shadow-raised)" }}
                   formatter={(v: number, name: string) => [`${v}${name === "Water" ? "ml" : "W"}`, name]}
                 />
                 <Scatter data={hydrationVsPerf} fill={CHART_COLORS.cyan} opacity={0.7} />
@@ -1174,8 +1175,8 @@ export default function RecoveryDashboard({ profile }: RecoveryDashboardProps) {
 
       {recoveryData?.usingWhoop && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
-          <span className="inline-flex items-center gap-1 text-[#e63946] font-medium">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#e63946] inline-block" />
+          <span className="inline-flex items-center gap-1 text-foreground font-medium">
+            <span className="h-1.5 w-1.5 rounded-full bg-destructive inline-block" />
             Powered by Whoop
           </span>
           <span>— recovery score uses Whoop data (HRV, sleep, resting HR)</span>
@@ -1185,11 +1186,11 @@ export default function RecoveryDashboard({ profile }: RecoveryDashboardProps) {
       {profile?.id && <WhoopSection userId={profile.id} />}
 
       {isAfter9am && !recoveryData?.checkInComplete && !scoreLoading && (
-        <Card className="border-l-4 border-l-amber-500 bg-amber-50 dark:bg-amber-900/10">
+        <Card className="border-l-4 border-l-warning bg-warning/10">
           <CardContent className="p-3 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
+            <AlertCircle className="h-4 w-4 text-warning shrink-0" />
             <p className="text-sm font-medium">Complete today's recovery check-in — log sleep, water, and weight.</p>
-            <Button size="sm" variant="ghost" className="ml-auto text-amber-600 dark:text-amber-400 h-7 text-xs"
+            <Button size="sm" variant="ghost" className="ml-auto text-warning h-7 text-xs"
               onClick={() => { setActiveTab("sleep"); setShowSleepForm(true); }}>
               Start <ChevronRight className="h-3 w-3 ml-0.5" />
             </Button>

@@ -1,11 +1,12 @@
 {
   "name": "CrewSync",
   "short_name": "CrewSync",
+  "description": "The team platform for rowing programs. Workouts, lineups, attendance and team training plans in one place.",
   "icons": [
     { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" }
   ],
-  "theme_color": "#1a1a2e",
-  "background_color": "#ffffff",
+  "theme_color": "#08121F",
+  "background_color": "#08121F",
   "display": "standalone"
 }

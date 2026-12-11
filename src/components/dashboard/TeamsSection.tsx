@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Users } from "lucide-react";
+import { Users } from "@/lib/icons";
 import { TeamBrandingProvider } from "@/context/TeamBrandingContext";
 import AthleteTeamsView from "./team-optimization/AthleteTeamsView";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -60,7 +60,7 @@ const JoinTeamCard = ({ profile, onJoined }: { profile: any; onJoined: () => voi
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
       <Card className="w-full max-w-sm shadow-lg">
         <CardContent className="pt-8 pb-8 flex flex-col items-center gap-5">
-          <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-2xl shadow-sm" />
+          <img src={crewsyncLogo} alt="CrewSync" className="h-16 w-16 rounded-xl shadow-sm" />
           <div className="text-center space-y-1">
             <h2 className="text-xl font-bold text-foreground">Join a Team</h2>
             <p className="text-sm text-muted-foreground">Ask your coach for the team join code.</p>
@@ -74,7 +74,7 @@ const JoinTeamCard = ({ profile, onJoined }: { profile: any; onJoined: () => voi
                 if (error) setError(null);
               }}
               onKeyDown={(e) => e.key === "Enter" && join.mutate()}
-              className="text-center text-lg font-mono tracking-widest uppercase"
+              className="text-center text-lg font-mono tracking-wider uppercase"
               autoCapitalize="characters"
             />
             {error && (

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, AlertTriangle, Download, Shield, CheckCircle2, XCircle, Monitor, Map } from "lucide-react";
+import { Loader2, Mail, Lock, AlertTriangle, Download, Shield, CheckCircle2, XCircle, Monitor, Map } from "@/lib/icons";
 import { useTour } from "@/components/tour/TourContext";
 import {
   AlertDialog,
@@ -33,7 +33,7 @@ function passwordStrength(p: string): { score: number; label: string; color: str
   };
   const score = Object.values(checks).filter(Boolean).length;
   const label = score <= 1 ? "Weak" : score <= 3 ? "Fair" : score === 4 ? "Good" : "Strong";
-  const color = score <= 1 ? "bg-red-500" : score <= 3 ? "bg-yellow-500" : score === 4 ? "bg-blue-500" : "bg-green-500";
+  const color = score <= 1 ? "bg-destructive" : score <= 3 ? "bg-warning" : score === 4 ? "bg-primary" : "bg-success";
   return { score, label, color, checks };
 }
 
@@ -167,7 +167,7 @@ export function AccountSection() {
   };
 
   const CheckRow = ({ ok, label }: { ok: boolean; label: string }) => (
-    <div className={`flex items-center gap-1.5 text-xs ${ok ? "text-green-600" : "text-muted-foreground"}`}>
+    <div className={`flex items-center gap-1.5 text-xs ${ok ? "text-success" : "text-muted-foreground"}`}>
       {ok ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
       {label}
     </div>
@@ -222,7 +222,7 @@ export function AccountSection() {
             <div className="rounded-md border px-3 py-2 text-sm space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-foreground">Current session</span>
-                <span className="text-xs text-green-600 font-medium">Active</span>
+                <span className="text-xs text-success font-medium">Active</span>
               </div>
               <div className="text-xs text-muted-foreground">
                 Last activity: {profile.last_active_at ? new Date(profile.last_active_at as string).toLocaleString() : profile.last_sign_in ? new Date(profile.last_sign_in as string).toLocaleString() : "—"}

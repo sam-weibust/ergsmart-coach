@@ -10,7 +10,7 @@ import {
   Bluetooth, Heart, Activity, Smartphone, CheckCircle2, XCircle,
   Loader2, Zap, Timer, Gauge, RotateCcw, Link, RefreshCw,
   Scan, Radio, WifiOff, AlertTriangle, Construction,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   initBle, listDevices, connectToDevice, startStreaming, disconnectDevice,
   startNotification, isNativePlatform, isWebBluetoothSupported, isMobileWebBrowser,
@@ -350,11 +350,11 @@ const DeviceSection = () => {
 
       {/* Mobile web — Bluetooth not available, direct to native app */}
       {mobileWeb && (
-        <div className="flex items-start gap-3 rounded-lg border border-blue-500/40 bg-blue-500/10 p-4 text-sm text-blue-700 dark:text-blue-400">
+        <div className="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/10 p-4 text-sm text-foreground">
           <Smartphone className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Connect via the iOS app for live erg tracking</p>
-            <p className="mt-0.5 text-blue-600 dark:text-blue-500">
+            <p className="mt-0.5 text-foreground">
               Bluetooth is not available in mobile browsers. Download the CrewSync app to connect your PM5 or heart rate monitor.
             </p>
           </div>
@@ -363,11 +363,11 @@ const DeviceSection = () => {
 
       {/* Browser compatibility warning */}
       {webBtUnsupported && (
-        <div className="flex items-start gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-4 text-sm text-yellow-700 dark:text-yellow-400">
+        <div className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Bluetooth not supported in this browser</p>
-            <p className="mt-0.5 text-yellow-600 dark:text-yellow-500">
+            <p className="mt-0.5 text-warning">
               Safari and Firefox do not support Web Bluetooth. To connect your PM5 or heart rate monitor, please open this page in <strong>Chrome</strong> or <strong>Edge</strong>.
             </p>
           </div>
@@ -376,22 +376,22 @@ const DeviceSection = () => {
 
       {/* iOS Bluetooth off warning */}
       {bleStatus === 'bluetooth_off' && (
-        <div className="flex items-start gap-3 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-4 text-sm text-yellow-700 dark:text-yellow-400">
+        <div className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Bluetooth is off</p>
-            <p className="mt-0.5 text-yellow-600 dark:text-yellow-500">Turn on Bluetooth in Settings to connect your PM5.</p>
+            <p className="mt-0.5 text-warning">Turn on Bluetooth in Settings to connect your PM5.</p>
           </div>
         </div>
       )}
 
       {/* iOS Bluetooth permission denied warning */}
       {bleStatus === 'permission_denied' && (
-        <div className="flex items-start gap-3 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-400">
+        <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Bluetooth permission denied</p>
-            <p className="mt-0.5 text-red-600 dark:text-red-500">Go to <strong>Settings → CrewSync</strong> and enable Bluetooth to connect your PM5.</p>
+            <p className="mt-0.5 text-foreground">Go to <strong>Settings → CrewSync</strong> and enable Bluetooth to connect your PM5.</p>
           </div>
         </div>
       )}
@@ -416,7 +416,7 @@ const DeviceSection = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Heart className="h-5 w-5 text-red-500" />
+            <Heart className="h-5 w-5 text-destructive" />
             Heart Rate Monitor
           </CardTitle>
           <CardDescription>Connect a BLE heart rate strap. Data merges into the PM5 display above.</CardDescription>
@@ -424,10 +424,10 @@ const DeviceSection = () => {
         <CardContent>
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              <div className={`w-2.5 h-2.5 rounded-full ${hrConnected ? "bg-red-500 animate-pulse" : "bg-muted-foreground/40"}`} />
+              <div className={`w-2.5 h-2.5 rounded-full ${hrConnected ? "bg-destructive animate-pulse" : "bg-muted-foreground/40"}`} />
               <span className="font-medium text-sm">{hrConnected ? "HR Monitor" : "Not connected"}</span>
               {hrConnected && heartRate && (
-                <Badge variant="outline" className="border-red-500/40 bg-red-500/10 text-red-600 font-mono">{heartRate} bpm</Badge>
+                <Badge variant="outline" className="border-destructive/40 bg-destructive/10 text-foreground font-mono">{heartRate} bpm</Badge>
               )}
             </div>
             {hrConnected ? (
@@ -453,7 +453,7 @@ const DeviceSection = () => {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              {c2Connected ? <CheckCircle2 className="h-5 w-5 text-green-500" /> : <XCircle className="h-5 w-5 text-muted-foreground" />}
+              {c2Connected ? <CheckCircle2 className="h-5 w-5 text-success" /> : <XCircle className="h-5 w-5 text-muted-foreground" />}
               <div>
                 <p className="font-medium text-sm">{c2Connected ? "Connected" : "Not connected"}</p>
                 {c2Connected && c2LastSync && (
@@ -528,7 +528,7 @@ const DeviceSection = () => {
                   className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-left"
                 >
                   <div className="p-2 bg-primary/10 rounded-lg">
-                    {device.isPM5 ? <Activity className="h-4 w-4 text-primary" /> : <Heart className="h-4 w-4 text-red-500" />}
+                    {device.isPM5 ? <Activity className="h-4 w-4 text-primary" /> : <Heart className="h-4 w-4 text-destructive" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm">{device.name}</p>

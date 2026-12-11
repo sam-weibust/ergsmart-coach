@@ -5,7 +5,7 @@ import { invokeAI } from "@/lib/aiInvoke";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, BarChart3, Activity, Ship, FileText, Loader2, CalendarDays, Brain, RefreshCw } from "lucide-react";
+import { Users, BarChart3, Activity, Ship, FileText, Loader2, CalendarDays, Brain, RefreshCw } from "@/lib/icons";
 import { Leaderboard } from "@/components/dashboard/Leaderboard";
 import { TeamGoals } from "@/components/dashboard/TeamGoals";
 import { TeamWorkoutPlanSection } from "@/components/dashboard/TeamWorkoutPlanSection";

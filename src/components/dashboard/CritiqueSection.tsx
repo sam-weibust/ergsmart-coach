@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   Upload, Video, AlertTriangle, CheckCircle, Target, Dumbbell,
   Loader2, X, History, ChevronDown, ChevronUp, Star, Camera,
-} from "lucide-react";
+} from "@/lib/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
@@ -333,15 +333,15 @@ const CritiqueSection = () => {
   };
 
   const scoreColor = (score: number) =>
-    score >= 6 ? "text-green-600 dark:text-green-400"
-    : score >= 4 ? "text-yellow-600 dark:text-yellow-400"
-    : "text-red-600 dark:text-red-400";
+    score >= 6 ? "text-success"
+    : score >= 4 ? "text-warning"
+    : "text-foreground";
 
   const ratingBar = (rating: number) => (
     <div className="flex items-center gap-2">
       <div className="flex-1 bg-muted rounded-full h-1.5">
         <div
-          className={`h-1.5 rounded-full transition-all ${rating >= 6 ? "bg-green-500" : rating >= 4 ? "bg-yellow-500" : "bg-red-500"}`}
+          className={`h-1.5 rounded-full transition-all ${rating >= 6 ? "bg-success" : rating >= 4 ? "bg-warning" : "bg-destructive"}`}
           style={{ width: `${rating * 10}%` }}
         />
       </div>
@@ -400,14 +400,14 @@ const CritiqueSection = () => {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-500" /> Strengths
+              <CheckCircle className="h-4 w-4 text-success" /> Strengths
             </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
               {c.strengths.map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <span className="text-green-500 mt-0.5">✓</span>{s}
+                  <span className="text-success mt-0.5">✓</span>{s}
                 </li>
               ))}
             </ul>
@@ -419,12 +419,12 @@ const CritiqueSection = () => {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-yellow-500" /> Areas to Improve
+              <AlertTriangle className="h-4 w-4 text-warning" /> Areas to Improve
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {c.issues.map((issue, i) => (
-              <div key={i} className="border-l-2 border-yellow-500/50 pl-3">
+              <div key={i} className="border-l-2 border-warning/50 pl-3">
                 <p className="font-medium text-sm text-foreground">{issue.area}</p>
                 <p className="text-sm text-muted-foreground">{issue.problem}</p>
                 <p className="text-sm text-primary mt-1">→ {issue.fix}</p>
@@ -476,7 +476,7 @@ const CritiqueSection = () => {
 
           {/* Visible error box */}
           {error && (
-            <div className="flex items-start gap-3 rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-red-700 dark:text-red-400">
+            <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-foreground">
               <AlertTriangle className="h-5 w-5 mt-0.5 shrink-0" />
               <div className="flex-1">
                 <p className="font-semibold text-sm mb-1">Analysis Failed</p>
@@ -502,7 +502,7 @@ const CritiqueSection = () => {
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="relative rounded-xl overflow-hidden bg-black">
+              <div className="relative rounded-xl overflow-hidden bg-background">
                 <video ref={videoRef} src={videoUrl} controls className="w-full max-h-[400px] object-contain" />
                 <Button size="icon" variant="destructive" className="absolute top-2 right-2 h-8 w-8" onClick={clearVideo}>
                   <X className="h-4 w-4" />
@@ -551,7 +551,7 @@ const CritiqueSection = () => {
                       key={n}
                       className={`flex-1 text-center text-xs px-1 py-1.5 rounded transition-colors ${
                         active ? "bg-primary/15 text-primary font-semibold"
-                        : done ? "text-green-600 dark:text-green-400"
+                        : done ? "text-success"
                         : "text-muted-foreground"
                       }`}
                     >

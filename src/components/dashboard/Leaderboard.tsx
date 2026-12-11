@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Medal, Award } from "lucide-react";
+import { Trophy, Medal, Award } from "@/lib/icons";
 
 interface LeaderboardProps {
   teamId: string;
@@ -75,11 +75,11 @@ export const Leaderboard = ({ teamId, teamName }: LeaderboardProps) => {
   const getRankIcon = (index: number) => {
     switch (index) {
       case 0:
-        return <Trophy className="h-5 w-5 text-yellow-500" />;
+        return <Trophy className="h-5 w-5 text-warning" />;
       case 1:
-        return <Medal className="h-5 w-5 text-gray-400" />;
+        return <Medal className="h-5 w-5 text-muted-foreground" />;
       case 2:
-        return <Award className="h-5 w-5 text-amber-600" />;
+        return <Award className="h-5 w-5 text-warning" />;
       default:
         return <span className="w-5 text-center font-bold text-muted-foreground">{index + 1}</span>;
     }
@@ -112,7 +112,7 @@ export const Leaderboard = ({ teamId, teamName }: LeaderboardProps) => {
             <div
               key={entry.userId}
               className={`grid grid-cols-5 gap-2 items-center p-2 rounded-lg ${
-                index === 0 ? "bg-yellow-500/10" : index < 3 ? "bg-muted/50" : ""
+                index === 0 ? "bg-warning/10" : index < 3 ? "bg-muted/50" : ""
               }`}
             >
               <div className="col-span-2 flex items-center gap-2">

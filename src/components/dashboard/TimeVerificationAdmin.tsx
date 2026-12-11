@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CheckCircle, XCircle, Eye, Clock, User, ShieldCheck, Loader2 } from "lucide-react";
+import { CheckCircle, XCircle, Eye, Clock, User, ShieldCheck, Loader2 } from "@/lib/icons";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
 
@@ -219,7 +219,7 @@ export const TimeVerificationAdmin = () => {
           </div>
         ) : (
           <div className="text-center py-8 text-muted-foreground">
-            <CheckCircle className="h-12 w-12 mx-auto mb-2 text-green-500" />
+            <CheckCircle className="h-12 w-12 mx-auto mb-2 text-success" />
             <p>No pending submissions to review</p>
           </div>
         )}

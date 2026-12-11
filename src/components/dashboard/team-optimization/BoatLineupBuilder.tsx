@@ -15,7 +15,7 @@ import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useS
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Ship, Loader2, Wand2, Save, GripVertical, Trash2, Send, CheckCircle, XCircle, Clock, HelpCircle, BookTemplate, FolderOpen } from "lucide-react";
+import { Plus, Ship, Loader2, Wand2, Save, GripVertical, Trash2, Send, CheckCircle, XCircle, Clock, HelpCircle, BookTemplate, FolderOpen } from "@/lib/icons";
 import { BOAT_CLASSES, BOAT_SEAT_COUNTS, HAS_COX, displayName, sortSeats } from "./constants";
 
 interface Props {
@@ -36,10 +36,10 @@ interface SeatAssignment {
 }
 
 function AttendanceDot({ status }: { status: string }) {
-  if (status === "yes") return <span className="h-2.5 w-2.5 rounded-full bg-green-500 inline-block" title="Confirmed" />;
-  if (status === "no") return <span className="h-2.5 w-2.5 rounded-full bg-red-500 inline-block" title="Declined" />;
-  if (status === "maybe") return <span className="h-2.5 w-2.5 rounded-full bg-yellow-400 inline-block" title="Maybe" />;
-  return <span className="h-2.5 w-2.5 rounded-full bg-gray-400 inline-block" title="No response" />;
+  if (status === "yes") return <span className="h-2.5 w-2.5 rounded-full bg-success inline-block" title="Confirmed" />;
+  if (status === "no") return <span className="h-2.5 w-2.5 rounded-full bg-destructive inline-block" title="Declined" />;
+  if (status === "maybe") return <span className="h-2.5 w-2.5 rounded-full bg-warning inline-block" title="Maybe" />;
+  return <span className="h-2.5 w-2.5 rounded-full bg-subtle inline-block" title="No response" />;
 }
 
 function SortableSeat({ seat, athletes, coxswains, onAthleteChange }: {
@@ -509,7 +509,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
           <TabsTrigger value="templates">
             Templates
             {templates.length > 0 && (
-              <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-[10px]">{templates.length}</Badge>
+              <Badge variant="secondary" className="ml-1.5 h-4 px-1 text-xs">{templates.length}</Badge>
             )}
           </TabsTrigger>
         </TabsList>
@@ -599,12 +599,12 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
                       <CardTitle className="text-base">{lineup.name}</CardTitle>
                       <CardDescription className="flex items-center gap-2 mt-1 flex-wrap">
                         {lineup.boat_id && boats.find((b: any) => b.id === lineup.boat_id) && (
-                          <Badge className="bg-blue-600 text-white text-xs">{boats.find((b: any) => b.id === lineup.boat_id).name}</Badge>
+                          <Badge className="bg-primary text-primary-foreground text-xs">{boats.find((b: any) => b.id === lineup.boat_id).name}</Badge>
                         )}
                         <Badge variant="outline">{lineup.boat_class}</Badge>
                         <Badge variant={lineup.status === "final" ? "default" : "secondary"}>{lineup.status || "draft"}</Badge>
                         {lineup.ai_suggestion_used && <Badge variant="outline" className="gap-1 text-xs"><Wand2 className="h-3 w-3" />AI</Badge>}
-                        {lineup.published_at && <Badge className="bg-green-600 text-white text-xs">Published</Badge>}
+                        {lineup.published_at && <Badge className="bg-success text-background text-xs">Published</Badge>}
                         {lineup.practice_date && <span className="text-xs text-muted-foreground">{new Date(lineup.practice_date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>}
                       </CardDescription>
                     </div>
@@ -630,10 +630,10 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
                   {showAttendance && (
                     <div className="mb-3 p-2 rounded-lg bg-muted/50 space-y-2">
                       <div className="flex items-center gap-3 text-xs">
-                        <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-green-500" />{confirmed}</span>
-                        <span className="flex items-center gap-1"><XCircle className="h-3 w-3 text-red-500" />{declined}</span>
-                        <span className="flex items-center gap-1"><HelpCircle className="h-3 w-3 text-yellow-500" />{maybe}</span>
-                        <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-gray-400" />{noResp}</span>
+                        <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3 text-success" />{confirmed}</span>
+                        <span className="flex items-center gap-1"><XCircle className="h-3 w-3 text-destructive" />{declined}</span>
+                        <span className="flex items-center gap-1"><HelpCircle className="h-3 w-3 text-warning" />{maybe}</span>
+                        <span className="flex items-center gap-1"><Clock className="h-3 w-3 text-muted-foreground" />{noResp}</span>
                       </div>
                       {/* Per-athlete indicators */}
                       <div className="flex flex-wrap gap-1.5">
@@ -650,19 +650,19 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
                           return (
                             <div key={s.seat_number} className="flex items-center gap-1">
                               <AttendanceDot status={status} />
-                              <span className="text-[11px]">{s.name || "?"}</span>
+                              <span className="text-xs">{s.name || "?"}</span>
                               {isCoach && hasFlag && (
                                 <span
                                   title={[
-                                    lowEnergy ? `⚡ Energy: ${wellness.energy}/10` : null,
-                                    highSoreness ? `💪 Soreness: ${wellness.soreness}/10` : null,
+                                    lowEnergy ? `Energy: ${wellness.energy}/10` : null,
+                                    highSoreness ? `Soreness: ${wellness.soreness}/10` : null,
                                     poorSleep ? `😴 Sleep: ${wellness.sleep_hours}h` : null,
                                   ].filter(Boolean).join(" | ")}
-                                  className="text-amber-500 text-[10px]">⚠</span>
+                                  className="text-warning text-xs">⚠</span>
                               )}
                               {isCoach && (
                                 <select
-                                  className="text-[10px] border rounded px-0.5 py-0 bg-background"
+                                  className="text-xs border rounded px-0.5 py-0 bg-background"
                                   value={status}
                                   onChange={e => overrideAttendance.mutate({ lineupId: lineup.id, userId: s.user_id!, status: e.target.value })}
                                 >
@@ -774,7 +774,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
             )}
 
             {coxswains.length === 0 && HAS_COX[newBoatClass] && (
-              <p className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 rounded p-2">
+              <p className="text-xs text-warning bg-warning/10 rounded p-2">
                 No coxswains on your roster yet. Athletes can mark themselves as coxswains in their profile settings.
               </p>
             )}

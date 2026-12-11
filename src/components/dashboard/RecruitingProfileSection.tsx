@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
   GraduationCap, Loader2, Download, Link2, ExternalLink, Eye, Youtube
-} from "lucide-react";
+} from "@/lib/icons";
 import jsPDF from "jspdf";
 import { getSessionUser } from '@/lib/getUser';
 
@@ -291,11 +291,11 @@ export const RecruitingProfileSection = () => {
   return (
     <div className="space-y-6">
       {/* Status */}
-      <Card className={isRecruiting ? "border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20" : ""}>
+      <Card className={isRecruiting ? "border-success/30 bg-success/10" : ""}>
         <CardContent className="pt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <GraduationCap className={`h-5 w-5 ${isRecruiting ? "text-green-600" : "text-muted-foreground"}`} />
+              <GraduationCap className={`h-5 w-5 ${isRecruiting ? "text-success" : "text-muted-foreground"}`} />
               <div>
                 <p className="font-semibold">{isRecruiting ? "Actively Recruiting" : "Not Actively Recruiting"}</p>
                 <p className="text-xs text-muted-foreground">{isRecruiting ? "Coaches can see your recruiting profile" : "Toggle to show coaches you're available"}</p>
@@ -338,7 +338,7 @@ export const RecruitingProfileSection = () => {
               </Select>
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="flex items-center gap-1.5"><Youtube className="h-3.5 w-3.5 text-red-500" />Highlight Video URL</Label>
+              <Label className="flex items-center gap-1.5"><Youtube className="h-3.5 w-3.5 text-destructive" />Highlight Video URL</Label>
               <Input placeholder="https://youtube.com/watch?v=..." value={highlightVideoUrl} onChange={(e) => setHighlightVideoUrl(e.target.value)} />
             </div>
           </div>

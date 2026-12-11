@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw } from "@/lib/icons";
 import { c2Connect, c2Sync, c2Disconnect } from "@/lib/api";
 import { getSessionUser } from '@/lib/getUser';
 import { Capacitor } from "@capacitor/core";
@@ -223,7 +223,7 @@ export default function Concept2Section() {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-3">
             {c2Connected
-              ? <CheckCircle2 className="h-5 w-5 text-green-500" />
+              ? <CheckCircle2 className="h-5 w-5 text-success" />
               : <XCircle className="h-5 w-5 text-muted-foreground" />}
             <div>
               <div className="flex items-center gap-2">

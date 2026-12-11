@@ -1,0 +1,66 @@
+# Before/after screenshots of the main screens for design pull requests.
+# "before" is main (what's live), "after" is the pushed commit. Supabase is
+# mocked inside the browser, so no secrets or real data are used.
+name: Design screenshots
+on:
+  push:
+    branches: ["design/**"]
+  workflow_dispatch:
+# contents: write only to publish the pictures to the design-screenshots
+# branch (never main), so they can be viewed on GitHub next to each other.
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: after }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: before }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build both
+        run: |
+          for d in before after; do
+            (cd $d && npm ci --legacy-peer-deps --no-audit --no-fund && npm run build)
+          done
+      - name: Install Playwright
+        run: |
+          mkdir shooter && cp after/design-review/shots/shoot.mjs shooter/
+          cd shooter && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.49.1 wait-on@8
+          npx playwright install --with-deps chromium
+      - name: Shoot
+        run: |
+          (cd before && nohup npx vite preview --port 4173 --strictPort > ../before.log 2>&1 &)
+          (cd after && nohup npx vite preview --port 4174 --strictPort > ../after.log 2>&1 &)
+          cd shooter
+          npx wait-on -t 60000 http://localhost:4173 http://localhost:4174
+          node shoot.mjs http://localhost:4173 ../out/before
+          node shoot.mjs http://localhost:4174 ../out/after
+      - name: Publish to the design-screenshots branch
+        env:
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
+        run: |
+          cd out
+          {
+            echo "# Before and after: \`$REF\` at ${SHA::7}"
+            echo
+            echo "Left: main (what is live). Right: this branch. Sample data, Supabase mocked."
+            echo
+            echo "| Before | After |"
+            echo "| --- | --- |"
+            for f in after/*.png; do n=$(basename "$f"); echo "| ![](before/$n) | ![](after/$n) |"; echo "| ${n%.png} | |"; done
+          } > README.md
+          git init -q && git checkout -q -b design-screenshots
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots for $REF at ${SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" design-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-screenshots
+          path: out
+          retention-days: 14

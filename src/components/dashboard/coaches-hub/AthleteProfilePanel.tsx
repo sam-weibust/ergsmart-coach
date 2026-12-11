@@ -11,7 +11,7 @@ import {
 import {
   Heart, Mail, Clipboard, Flag, User, ExternalLink,
   TrendingUp, Loader2, BookmarkPlus,
-} from "lucide-react";
+} from "@/lib/icons";
 import { AthleteProfile, BoardStatus } from "./types";
 import { fmtSeconds, cmToFtIn, kgToLbs } from "./utils";
 
@@ -300,7 +300,7 @@ export function AthleteProfilePanel({ athlete, coachId, coachProfile, onClose, o
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{title}</h4>
+      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{title}</h4>
       {children}
     </div>
   );
@@ -309,7 +309,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-muted/50 rounded-xl p-2.5 text-center">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-sm font-semibold text-foreground">{value}</p>
     </div>
   );

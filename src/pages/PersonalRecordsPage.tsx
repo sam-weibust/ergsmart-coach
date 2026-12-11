@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
-import { Trophy, TrendingUp, Star, ArrowLeft, Share2, Copy, Check } from "lucide-react";
+import { Trophy, TrendingUp, Star, ArrowLeft, Share2, Copy, Check } from "@/lib/icons";
 import { toast } from "sonner";
 import crewsyncLogo from "@/assets/crewsync-logo-icon.jpg";
+import { colors, withAlpha } from "@/lib/design-system";
 
 const DISTANCE_ORDER = ["2k", "5k", "6k", "60min", "30min", "10k"];
 
@@ -121,7 +122,7 @@ export default function PersonalRecordsPage() {
               </Button>
             </div>
             <div className="flex items-center gap-2">
-              <img src={crewsyncLogo} alt="CrewSync" className="h-7 w-7 rounded-lg border border-white/20" />
+              <img src={crewsyncLogo} alt="CrewSync" className="h-7 w-7 rounded-lg border border-border-strong" />
               <span className="text-muted-foreground text-sm">CrewSync</span>
             </div>
           </div>
@@ -132,7 +133,7 @@ export default function PersonalRecordsPage() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl text-foreground flex items-center gap-3">
-                <Trophy className="h-8 w-8 text-[#f59e0b]" />
+                <Trophy className="h-8 w-8 text-warning" />
                 Personal Records
               </h1>
               {profileData?.full_name && (
@@ -151,7 +152,7 @@ export default function PersonalRecordsPage() {
 
           {bestPRs.length === 0 ? (
             <div className="text-center py-24">
-              <Trophy className="h-16 w-16 mx-auto mb-4 text-muted-foreground/40" />
+              <Trophy className="h-16 w-16 mx-auto mb-4 text-subtle" />
               <p className="text-muted-foreground text-lg">No personal records yet</p>
               {isOwnProfile && (
                 <p className="text-muted-foreground text-sm mt-2">Log workouts to start tracking your PRs</p>
@@ -190,7 +191,7 @@ function PRCard({ label, best, history }: { label: string; best: any; history: a
             <p className="font-display text-3xl text-foreground">{fmtTime(best.time_seconds)}</p>
           </div>
           <div className="flex flex-col gap-1 items-end">
-            <Trophy className="h-6 w-6 text-[#f59e0b]" />
+            <Trophy className="h-6 w-6 text-warning" />
             {newPR && (
               <Badge className="text-xs">New!</Badge>
             )}
@@ -201,7 +202,7 @@ function PRCard({ label, best, history }: { label: string; best: any; history: a
           <p className="text-muted-foreground">{new Date(best.set_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
 
           {best.improvement_seconds && best.improvement_seconds > 0 && (
-            <p className="text-green-400 font-semibold text-xs">
+            <p className="text-success font-semibold text-xs">
               {fmtImprovement(best.improvement_seconds)} improvement
             </p>
           )}
@@ -219,7 +220,7 @@ function PRCard({ label, best, history }: { label: string; best: any; history: a
           <div className="mt-3 h-12">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={history.slice().reverse().map((h, i) => ({ i, t: h.time_seconds }))}>
-                <Line type="monotone" dataKey="t" stroke="#1A1A2E" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="t" stroke={colors.accent} strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -253,27 +254,27 @@ function PRTimeline({ label, history }: { label: string; history: any[] }) {
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
-              <XAxis dataKey="date" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="date" tick={{ fill: withAlpha(colors.textPrimary, 0.4), fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis
                 domain={["auto", "auto"]}
                 reversed
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+                tick={{ fill: withAlpha(colors.textPrimary, 0.4), fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={v => fmtTime(v)}
                 width={50}
               />
               <Tooltip
-                contentStyle={{ background: "#FFFFFF", border: "1px solid #E2E1E9", borderRadius: 6, color: "#1A1A2E" }}
+                contentStyle={{ background: colors.surface1, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
                 formatter={(v: any) => [fmtTime(v), label]}
               />
               <Line
                 type="monotone"
                 dataKey="time"
-                stroke="#1A1A2E"
+                stroke={colors.accent}
                 strokeWidth={2.5}
-                dot={{ fill: "#1A1A2E", r: 4, strokeWidth: 0 }}
-                activeDot={{ r: 6, fill: "#f59e0b" }}
+                dot={{ fill: colors.accent, r: 4, strokeWidth: 0 }}
+                activeDot={{ r: 6, fill: colors.warning }}
               />
             </LineChart>
           </ResponsiveContainer>

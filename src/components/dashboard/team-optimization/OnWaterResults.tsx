@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Plus, Waves, Loader2, Lock } from "lucide-react";
+import { Plus, Waves, Loader2, Lock } from "@/lib/icons";
 import { BOAT_CLASSES, formatSplit, displayName } from "./constants";
 
 interface Props {
@@ -406,7 +406,7 @@ const OnWaterResults = ({ teamId, isCoach, profile, teamMembers, seasonId, boats
               <div className="space-y-1 p-3 bg-muted/50 rounded-lg">
                 {publishedLineup ? (
                   <div>
-                    <p className="text-xs font-medium text-green-700 dark:text-green-400 mb-1">
+                    <p className="text-xs font-medium text-success mb-1">
                       Lineup found: {publishedLineup.name} ({lineupAthletes.length} athletes auto-populated)
                     </p>
                     <div className="flex flex-wrap gap-1">

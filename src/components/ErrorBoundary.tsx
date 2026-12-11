@@ -1,7 +1,8 @@
 import { Component, ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@/lib/icons";
+import { colors } from "@/lib/design-system";
 
 interface Props {
   children: ReactNode;
@@ -38,19 +39,19 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
       return (
         <div style={{
-          position: "fixed", inset: 0, background: "#FFFFFF",
+          position: "fixed", inset: 0, background: colors.canvas,
           display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center",
-          gap: 16, padding: 24, color: "#1A1A2E",
+          gap: 16, padding: 24, color: colors.textPrimary,
         }}>
-          <AlertTriangle style={{ width: 40, height: 40, color: "#e24b4a" }} />
+          <AlertTriangle style={{ width: 40, height: 40, color: colors.danger }} />
           <p style={{ fontWeight: 600, fontSize: 16, margin: 0 }}>Something went wrong</p>
-          <p style={{ fontSize: 12, color: "#6B6B7D", fontFamily: "monospace", maxWidth: 360, textAlign: "center", margin: 0 }}>
+          <p style={{ fontSize: 12, color: colors.textSecondary, fontFamily: "monospace", maxWidth: 360, textAlign: "center", margin: 0 }}>
             {this.state.error?.message}
           </p>
           <button
             onClick={() => { this.setState({ hasError: false, error: null, info: "" }); window.location.href = "/"; }}
-            style={{ marginTop: 8, padding: "8px 20px", borderRadius: 8, background: "#1A1A2E", color: "#fff", border: "none", cursor: "pointer", fontSize: 14 }}
+            style={{ marginTop: 8, padding: "8px 20px", borderRadius: 8, background: colors.accent, color: colors.onAccent, border: "none", cursor: "pointer", fontSize: 14 }}
           >
             Reload App
           </button>

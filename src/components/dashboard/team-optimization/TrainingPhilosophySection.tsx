@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, RefreshCw, RotateCcw, CheckCircle2, FileSpreadsheet, Loader2, Brain } from "lucide-react";
+import { Upload, RefreshCw, RotateCcw, CheckCircle2, FileSpreadsheet, Loader2, Brain } from "@/lib/icons";
 import { getSessionUser } from "@/lib/getUser";
 
 interface Props {
@@ -118,7 +118,7 @@ export default function TrainingPhilosophySection({ teamId, isCoach }: Props) {
           {isLoading ? (
             <p className="text-xs text-muted-foreground">Loading…</p>
           ) : philosophy ? (
-            <p className="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+            <p className="text-xs text-success flex items-center gap-1">
               <CheckCircle2 className="h-3 w-3" />
               Custom methodology — last updated {new Date(philosophy.updated_at).toLocaleDateString()}
             </p>
@@ -255,7 +255,7 @@ function PhilCard({ title, value }: { title: string; value: any }) {
 
   return (
     <div className="rounded-lg border bg-background px-3 py-2.5">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{title}</p>
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{title}</p>
       <p className="text-sm text-foreground line-clamp-3">{text}</p>
     </div>
   );

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
   Sun, CalendarDays, Dumbbell, Medal, Users, MessageSquare, MapPin,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTeamBranding } from "@/context/TeamBrandingContext";
@@ -72,10 +72,10 @@ const AthleteRosterTab = ({ teamMembers, profile }: { teamMembers: any[]; profil
                     <span className="text-sm font-medium text-foreground truncate">
                       {p?.full_name || p?.username || "Athlete"}
                     </span>
-                    {isMe && <Badge className="text-[10px] px-1 py-0 h-4 bg-primary text-primary-foreground">You</Badge>}
-                    {isCox && <Badge className="text-[10px] px-1 py-0 h-4 bg-amber-500 text-white">COX</Badge>}
-                    {isCoach && <Badge className="text-[10px] px-1 py-0 h-4 bg-blue-600 text-white">COACH</Badge>}
-                    {!isCox && !isCoach && <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">ATHLETE</Badge>}
+                    {isMe && <Badge className="text-xs px-1 py-0 h-4 bg-primary text-primary-foreground">You</Badge>}
+                    {isCox && <Badge className="text-xs px-1 py-0 h-4 bg-warning text-background">COX</Badge>}
+                    {isCoach && <Badge className="text-xs px-1 py-0 h-4 bg-primary text-primary-foreground">COACH</Badge>}
+                    {!isCox && !isCoach && <Badge variant="outline" className="text-xs px-1 py-0 h-4">ATHLETE</Badge>}
                   </div>
                   {p?.grad_year && (
                     <p className="text-xs text-muted-foreground">Class of {p.grad_year}</p>
@@ -148,7 +148,7 @@ const AthleteRegattasTab = ({ teamId }: { teamId: string }) => {
                       {Array.isArray(r.events) && r.events.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {r.events.map((ev: string, i: number) => (
-                            <Badge key={i} variant="outline" className="text-[10px] px-1.5 py-0">{ev}</Badge>
+                            <Badge key={i} variant="outline" className="text-xs px-1.5 py-0">{ev}</Badge>
                           ))}
                         </div>
                       )}
@@ -200,7 +200,7 @@ const AthleteTeamsView = ({
 }: Props) => {
   const [topTab, setTopTab] = useState<"me" | "team">("me");
   const [activeTab, setActiveTab] = useState("today");
-  const { logoUrl, primaryColor, fallbackLogo } = useTeamBranding();
+  const { logoUrl, fallbackLogo } = useTeamBranding();
   const teamAbbr = getTeamAbbr(teamName);
 
   const { data: unreadCount = 0 } = useQuery({
@@ -267,28 +267,26 @@ const AthleteTeamsView = ({
         <img
           src={logoUrl || fallbackLogo}
           alt={teamName}
-          className="h-9 w-9 rounded-xl object-cover shrink-0"
-          style={{ boxShadow: `0 0 0 2px ${primaryColor}22` }}
+          className="h-9 w-9 rounded-xl object-cover shrink-0 ring-2 ring-border"
         />
         <div>
-          <h2 className="text-base font-bold text-foreground truncate" style={{ color: primaryColor }}>{teamName}</h2>
+          <h2 className="text-base font-bold text-foreground truncate">{teamName}</h2>
           {isCox && <p className="text-xs text-muted-foreground">Coxswain</p>}
         </div>
       </div>
 
       {/* Top-level Me / Team tabs */}
       <div
-        className="sticky top-0 z-30 -mx-4 px-0 mb-0"
-        style={{ background: primaryColor }}
+        className="sticky top-0 z-30 -mx-4 px-0 mb-0 bg-surface-1"
       >
-        <div className="flex border-b border-white/10">
+        <div className="flex border-b border-border">
           <button
             onClick={() => setTopTab("me")}
             className={cn(
               "flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors",
               topTab === "me"
-                ? "border-white text-white"
-                : "border-transparent text-white/50 hover:text-white/80"
+                ? "border-primary text-foreground"
+                : "border-transparent text-subtle hover:text-foreground"
             )}
           >
             Me
@@ -298,8 +296,8 @@ const AthleteTeamsView = ({
             className={cn(
               "flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors",
               topTab === "team"
-                ? "border-white text-white"
-                : "border-transparent text-white/50 hover:text-white/80"
+                ? "border-primary text-foreground"
+                : "border-transparent text-subtle hover:text-foreground"
             )}
           >
             {teamAbbr}
@@ -308,7 +306,7 @@ const AthleteTeamsView = ({
 
         {/* ATHLETE_TABS — only shown in "me" mode */}
         {topTab === "me" && (
-          <div className="flex overflow-x-auto scrollbar-none border-t border-white/10">
+          <div className="flex overflow-x-auto scrollbar-none border-t border-border">
             {ATHLETE_TABS.map(({ key, label, Icon }) => {
               const isActive = activeTab === key;
               const showBadge = key === "messages" && unreadCount > 0;
@@ -319,14 +317,14 @@ const AthleteTeamsView = ({
                   className={cn(
                     "flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors relative",
                     isActive
-                      ? "border-white text-white"
-                      : "border-transparent text-white/50 hover:text-white/80"
+                      ? "border-primary text-foreground"
+                      : "border-transparent text-subtle hover:text-foreground"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   {label}
                   {showBadge && (
-                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-red-500 rounded-full text-[9px] text-white flex items-center justify-center">
+                    <span className="absolute top-1.5 right-1.5 h-3.5 w-3.5 bg-destructive rounded-full text-xs text-background flex items-center justify-center">
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}

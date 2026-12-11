@@ -1,9 +1,10 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, Share2, Copy, Check } from "lucide-react";
+import { Download, Share2, Copy, Check } from "@/lib/icons";
 import { toast } from "sonner";
 import logoSrc from "@/assets/crewsync-logo-icon.jpg";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface WorkoutStats {
   athleteName: string;
@@ -52,13 +53,13 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
 
   // Background — flat navy. The shared graphic stays a navy panel with white
   // ink (the inverse of the app), matching the navy blocks on the marketing site.
-  ctx.fillStyle = "#1A1A2E";
+  ctx.fillStyle = colors.appBar;
   ctx.fillRect(0, 0, W, H);
 
   // Card border
   ctx.save();
   drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 32);
-  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.strokeStyle = withAlpha(colors.onAccent, 0.1);
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -66,7 +67,7 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
   // Top accent line — white, since the accent is inverted on a navy surface
   ctx.save();
   drawRoundedRect(ctx, 48, 48, W - 96, 5, 2.5);
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = colors.onAccent;
   ctx.fill();
   ctx.restore();
 
@@ -81,19 +82,19 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
     ctx.restore();
 
     // Brand
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.onAccent;
     ctx.font = "bold 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText("CrewSync", 178, 185);
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.fillStyle = withAlpha(colors.onAccent, 0.45);
     ctx.font = "26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillText("Rowing Performance", 180, 216);
 
     // Divider
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillStyle = withAlpha(colors.onAccent, 0.08);
     ctx.fillRect(80, 246, W - 160, 1);
 
     // Athlete name
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.onAccent;
     ctx.font = `bold ${stats.athleteName.length > 18 ? 58 : 68}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
     ctx.fillText(stats.athleteName, 80, 330);
 
@@ -103,20 +104,20 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
     ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     const typeW = ctx.measureText(typeText).width + 36;
     drawRoundedRect(ctx, 80, 348, typeW, 42, 21);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.onAccent;
     ctx.fill();
-    ctx.fillStyle = "#1A1A2E";
+    ctx.fillStyle = colors.appBar;
     ctx.fillText(typeText, 98, 375);
     ctx.restore();
 
     // Date (right-aligned)
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.fillStyle = withAlpha(colors.onAccent, 0.45);
     ctx.font = "24px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     const dateW = ctx.measureText(stats.date).width;
     ctx.fillText(stats.date, W - 80 - dateW, 375);
 
     // Divider
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fillStyle = withAlpha(colors.onAccent, 0.08);
     ctx.fillRect(80, 406, W - 160, 1);
 
     // Build stat items — primary and secondary
@@ -153,18 +154,18 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
 
       ctx.save();
       drawRoundedRect(ctx, x, y, primCardW, primCardH, 14);
-      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      ctx.fillStyle = withAlpha(colors.onAccent, 0.07);
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.strokeStyle = withAlpha(colors.onAccent, 0.1);
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillStyle = withAlpha(colors.onAccent, 0.5);
       ctx.font = "18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.fillText(item.label.toUpperCase(), x + 16, y + 34);
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = colors.onAccent;
       const valFontSize = item.value.length > 7 ? 36 : 44;
       ctx.font = `bold ${valFontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
       ctx.fillText(item.value, x + 16, y + 102);
@@ -180,7 +181,7 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
       const secCardH = 110;
 
       // Section label
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      ctx.fillStyle = withAlpha(colors.onAccent, 0.3);
       ctx.font = "18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.fillText("ADDITIONAL METRICS", MARGIN, secStartY - 6);
 
@@ -192,18 +193,18 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
 
         ctx.save();
         drawRoundedRect(ctx, x, y, secCardW, secCardH, 12);
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillStyle = withAlpha(colors.onAccent, 0.08);
         ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.strokeStyle = withAlpha(colors.onAccent, 0.18);
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillStyle = withAlpha(colors.onAccent, 0.45);
         ctx.font = "15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillText(item.label.toUpperCase(), x + 14, y + 28);
 
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = colors.onAccent;
         ctx.font = "bold 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillText(item.value, x + 14, y + 78);
       });
@@ -213,13 +214,13 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
 
       // Notes (if short enough)
       if (stats.notes && stats.notes.length < 80 && afterSec < H - 120) {
-        ctx.fillStyle = "rgba(255,255,255,0.3)";
+        ctx.fillStyle = withAlpha(colors.onAccent, 0.3);
         ctx.font = "italic 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillText(`"${stats.notes}"`, MARGIN, afterSec);
       }
     } else if (stats.notes && stats.notes.length < 80) {
       // No secondary — show notes
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      ctx.fillStyle = withAlpha(colors.onAccent, 0.3);
       ctx.font = "italic 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.fillText(`"${stats.notes}"`, MARGIN, secStartY + 16);
     }
@@ -228,16 +229,16 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
     if (stats.improvement) {
       ctx.save();
       drawRoundedRect(ctx, MARGIN, H - 110, 480, 54, 27);
-      ctx.fillStyle = "rgba(16,185,129,0.2)";
+      ctx.fillStyle = withAlpha(colors.success, 0.2);
       ctx.fill();
-      ctx.fillStyle = "#10b981";
+      ctx.fillStyle = colors.success;
       ctx.font = "bold 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.fillText("▲ " + stats.improvement + " vs previous best", MARGIN + 20, H - 76);
       ctx.restore();
     }
 
     // Watermark
-    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    ctx.fillStyle = withAlpha(colors.onAccent, 0.25);
     ctx.font = "22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     const wm = "crewsync.app";
     ctx.fillText(wm, W - MARGIN - ctx.measureText(wm).width, H - 62);
@@ -246,7 +247,7 @@ function drawCard(canvas: HTMLCanvasElement, stats: WorkoutStats, onDone: () => 
   };
 
   img.onerror = () => {
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.onAccent;
     ctx.font = "bold 48px sans-serif";
     ctx.fillText("CrewSync", 80, 185);
     onDone();
@@ -306,7 +307,7 @@ export function WorkoutShareCard({ open, onClose, stats }: WorkoutShareCardProps
 
         <div className="space-y-4">
           <div className="relative w-full aspect-square rounded-lg overflow-hidden border border-border">
-            <canvas ref={canvasRef} className="w-full h-full object-contain" style={{ background: "#1A1A2E" }} />
+            <canvas ref={canvasRef} className="w-full h-full object-contain" style={{ background: colors.appBar }} />
             {!rendered && (
               <div className="absolute inset-0 flex items-center justify-center bg-muted">
                 <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -323,7 +324,7 @@ export function WorkoutShareCard({ open, onClose, stats }: WorkoutShareCardProps
               {copied ? "Copied!" : "Copy Link"}
             </Button>
           </div>
-          <p className="text-xs text-white/40 text-center">1080×1080px — optimized for Instagram & Twitter</p>
+          <p className="text-xs text-subtle text-center">1080×1080px — optimized for Instagram & Twitter</p>
         </div>
       </DialogContent>
     </Dialog>

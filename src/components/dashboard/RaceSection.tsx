@@ -13,11 +13,12 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import {
-  Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy, Search,
-  Play, LogOut, AlertCircle, Crown, Medal, Swords, CheckCircle2,
-  RotateCcw, Zap, Heart,
-} from "lucide-react";
+  Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy,
+  Play, LogOut, AlertCircle, Crown, Swords, CheckCircle2,
+  RotateCcw,
+} from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
+import { chart } from "@/lib/design-system";
 import { csToInterval } from "@/lib/ergFormat";
 
 // ── BLE UUIDs (Concept2 PM5) ────────────────────────────────────
@@ -77,13 +78,10 @@ interface RaceParticipant {
   avg_split: number | null; avg_spm: number | null; stroke_data: StrokePoint[] | null;
   created_at: string;
 }
-interface QueueEntry {
-  id: string; user_id: string; display_name: string; erg_score_2k: number | null; queued_at: string;
-}
 
-type AppState = "home" | "waiting" | "countdown" | "racing" | "results" | "matchmaking";
+type AppState = "home" | "waiting" | "countdown" | "racing" | "results";
 
-const ATHLETE_COLORS = ["#4ade80","#60a5fa","#f87171","#fbbf24","#a78bfa","#fb923c","#34d399","#e879f9"];
+const ATHLETE_COLORS = chart.series;
 const DISTANCES = [500, 1000, 2000];
 
 // ── Main Component ───────────────────────────────────────────────
@@ -127,13 +125,10 @@ export default function RaceSection() {
   const [showCustom, setShowCustom]     = useState(false);
   const [results, setResults]           = useState<RaceParticipant[]>([]);
   const [mySaved, setMySaved]           = useState(false);
-  const [queueEntries, setQueueEntries] = useState<QueueEntry[]>([]);
 
   const roomRef = useRef<RaceRoom | null>(null);
   const uploadIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const channelRef = useRef<any>(null);
-  const queueChannelRef = useRef<any>(null);
-  const inviteChannelRef = useRef<any>(null);
   const finishedRef = useRef(false);
   const appStateRef = useRef<AppState>("home");
   appStateRef.current = appState;
@@ -339,7 +334,7 @@ export default function RaceSection() {
     if (!ergConnected) {
       toast({
         title: "Connect your erg first",
-        description: "You need a connected Concept2 PM5 to join a race. Go to the Devices tab to connect.",
+        description: "Connect your Concept2 PM5 above to join a race.",
         variant: "destructive",
       });
       return;
@@ -376,117 +371,10 @@ export default function RaceSection() {
     }
   }, [myUserId, myName, my2k, ergConnected, subscribeToRoom, toast]);
 
-  // ── Matchmaking ───────────────────────────────────────────────
-  const joinMatchmaking = useCallback(async () => {
-    if (!myUserId) return;
-    if (!ergConnected) {
-      toast({ title: "Connect your erg first", description: "You need a connected Concept2 PM5 to find a race.", variant: "destructive" });
-      return;
-    }
-    await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-    await (supabase.from("race_queue") as any).insert({ user_id: myUserId, display_name: myName, erg_score_2k: my2k });
-
-    setAppState("matchmaking");
-
-    // Subscribe to queue
-    if (queueChannelRef.current) { try { supabase.removeChannel(queueChannelRef.current); } catch {} }
-    try {
-      queueChannelRef.current = supabase.channel("race_queue_watch")
-      .on("postgres_changes", { event: "*", schema: "public", table: "race_queue" }, async () => {
-        const { data: queue } = await (supabase.from("race_queue") as any).select("*").order("queued_at", { ascending: true });
-        if (!queue || queue.length < 2) { setQueueEntries(queue || []); return; }
-        setQueueEntries(queue);
-
-        // Oldest person in queue is the host
-        const me = queue.find((q: QueueEntry) => q.user_id === myUserId);
-        if (!me) return;
-        const oldest = queue[0];
-        if (oldest.user_id !== myUserId) return; // not my turn to host
-
-        // Find best match
-        const others = queue.filter((q: QueueEntry) => q.user_id !== myUserId);
-        let match = others[0];
-        if (my2k) {
-          const byScore = others.filter((q: QueueEntry) => q.erg_score_2k !== null)
-            .sort((a: QueueEntry, b: QueueEntry) => Math.abs((a.erg_score_2k || 0) - my2k) - Math.abs((b.erg_score_2k || 0) - my2k));
-          if (byScore.length > 0) match = byScore[0];
-        }
-        if (!match) return;
-
-        // Create room with 2000m default
-        const code = generateRoomCode();
-        const { data: newRoom, error } = await (supabase.from("race_rooms") as any).insert({
-          room_code: code, creator_id: myUserId, distance: 2000, status: "lobby",
-        }).select().single();
-        if (error) return;
-
-        await (supabase.from("race_participants") as any).insert([
-          { room_id: newRoom.id, user_id: myUserId, display_name: myName, erg_score_2k: my2k, current_distance: 0 },
-          { room_id: newRoom.id, user_id: match.user_id, display_name: match.display_name, erg_score_2k: match.erg_score_2k, current_distance: 0 },
-        ]);
-
-        // Remove both from queue
-        await (supabase.from("race_queue") as any).delete().in("user_id", [myUserId, match.user_id]);
-
-        setRoom(newRoom);
-        roomRef.current = newRoom;
-        const { data: parts } = await (supabase.from("race_participants") as any).select("*").eq("room_id", newRoom.id);
-        setParticipants(parts || []);
-        subscribeToRoom(newRoom.id);
-        setAppState("waiting");
-        finishedRef.current = false;
-        strokesRef.current = [];
-        toast({ title: "Match found!", description: `Racing against ${match.display_name}` });
-      })
-      .subscribe();
-    } catch (e) {
-      queueChannelRef.current = null;
-      console.warn("[Realtime] race queue subscription failed, continuing without matchmaking:", e);
-    }
-
-    // Subscribe to race_participants for invitation
-    if (inviteChannelRef.current) { try { supabase.removeChannel(inviteChannelRef.current); } catch {} }
-    try {
-      inviteChannelRef.current = supabase.channel(`race_invite_${myUserId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "race_participants", filter: `user_id=eq.${myUserId}` },
-        async (payload: any) => {
-          if (appStateRef.current !== "matchmaking") return;
-          const roomId = payload.new.room_id;
-          const { data: invRoom } = await (supabase.from("race_rooms") as any).select("*").eq("id", roomId).maybeSingle();
-          if (!invRoom) return;
-          // Remove from queue
-          await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-          setRoom(invRoom);
-          roomRef.current = invRoom;
-          const { data: parts } = await (supabase.from("race_participants") as any).select("*").eq("room_id", roomId);
-          setParticipants(parts || []);
-          subscribeToRoom(roomId);
-          setAppState("waiting");
-          finishedRef.current = false;
-          strokesRef.current = [];
-          toast({ title: "Match found!", description: "You've been added to a race!" });
-          if (queueChannelRef.current) { try { supabase.removeChannel(queueChannelRef.current); } catch {} queueChannelRef.current = null; }
-          if (inviteChannelRef.current) { try { supabase.removeChannel(inviteChannelRef.current); } catch {} inviteChannelRef.current = null; }
-        })
-      .subscribe();
-    } catch (e) {
-      inviteChannelRef.current = null;
-      console.warn("[Realtime] race invite subscription failed, continuing without matchmaking invites:", e);
-    }
-  }, [myUserId, myName, my2k, ergConnected, subscribeToRoom, toast]);
-
-  const leaveMatchmaking = useCallback(async () => {
-    if (myUserId) await (supabase.from("race_queue") as any).delete().eq("user_id", myUserId);
-    if (queueChannelRef.current) { supabase.removeChannel(queueChannelRef.current); queueChannelRef.current = null; }
-    if (inviteChannelRef.current) { supabase.removeChannel(inviteChannelRef.current); inviteChannelRef.current = null; }
-    setAppState("home");
-    setQueueEntries([]);
-  }, [myUserId]);
-
   // ── Start race (creator) ──────────────────────────────────────
   const startRace = useCallback(async () => {
     if (!room || !myUserId || room.creator_id !== myUserId) return;
-    if (participants.length < 2) { toast({ title: "Need at least 2 athletes", description: "Share your room code to invite others.", variant: "destructive" }); return; }
+    if (participants.length < 2) { toast({ title: "Need at least 2 teammates", description: "Share your room code with your teammates.", variant: "destructive" }); return; }
     await (supabase.from("race_rooms") as any).update({ status: "countdown" }).eq("id", room.id);
   }, [room, myUserId, participants.length, toast]);
 
@@ -612,8 +500,6 @@ export default function RaceSection() {
   useEffect(() => {
     return () => {
       if (channelRef.current) { supabase.removeChannel(channelRef.current); channelRef.current = null; }
-      if (queueChannelRef.current) { supabase.removeChannel(queueChannelRef.current); queueChannelRef.current = null; }
-      if (inviteChannelRef.current) { supabase.removeChannel(inviteChannelRef.current); inviteChannelRef.current = null; }
       if (uploadIntervalRef.current) { clearInterval(uploadIntervalRef.current); uploadIntervalRef.current = null; }
     };
   }, []);
@@ -650,8 +536,8 @@ export default function RaceSection() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <p className="text-muted-foreground text-lg mb-4 uppercase tracking-widest">Race starts in</p>
-          <div className="text-[12rem] font-black tabular-nums leading-none text-foreground drop-shadow-2xl">
+          <p className="text-muted-foreground text-lg mb-4 uppercase tracking-wider">Race starts in</p>
+          <div className="text-[12rem] font-bold tabular-nums leading-none text-foreground drop-shadow-overlay">
             {countdown > 0 ? countdown : <span className="text-[rgb(var(--success))]">GO!</span>}
           </div>
           <p className="text-muted-foreground mt-6">{room?.distance}m — {participants.length} athletes</p>
@@ -675,11 +561,11 @@ export default function RaceSection() {
           <div className="flex items-center gap-3">
             <Swords className="h-5 w-5 text-[rgb(var(--success))]" />
             <span className="font-bold">{raceDist}m Race</span>
-            <Badge variant="outline" className="text-[rgb(var(--success))] border-green-400/50 text-xs">{participants.length} athletes</Badge>
+            <Badge variant="outline" className="text-[rgb(var(--success))] border-success/50 text-xs">{participants.length} athletes</Badge>
           </div>
           <div className="flex items-center gap-2">
             {(iFinished || allFinished) && (
-              <Button size="sm" className="h-7 text-xs bg-green-600 hover:bg-green-700" onClick={showResultsNow}>
+              <Button size="sm" className="h-7 text-xs bg-success hover:bg-success/90" onClick={showResultsNow}>
                 <Flag className="h-3 w-3 mr-1" /> Results
               </Button>
             )}
@@ -717,9 +603,9 @@ export default function RaceSection() {
                   </span>
 
                   {/* Name */}
-                  <span className={`font-semibold text-sm flex-1 ${isMe ? "text-green-300" : "text-foreground"}`}>
+                  <span className={`font-semibold text-sm flex-1 ${isMe ? "text-success" : "text-foreground"}`}>
                     {p.display_name}
-                    {isMe && <span className="ml-1 text-xs text-green-500">(you)</span>}
+                    {isMe && <span className="ml-1 text-xs text-success">(you)</span>}
                     {finished && <span className="ml-1 text-xs text-[rgb(var(--warning))]">✓ Finished</span>}
                   </span>
 
@@ -746,7 +632,7 @@ export default function RaceSection() {
                     className={`h-full rounded-full transition-all duration-500 ${
                       finished ? "bg-[rgb(var(--warning))]" :
                       isLeader ? "bg-[rgb(var(--success))]" :
-                      isMe ? "bg-blue-400" : "bg-gray-500"
+                      isMe ? "bg-primary" : "bg-subtle"
                     }`}
                     style={{ width: `${progress}%` }}
                   />
@@ -768,7 +654,7 @@ export default function RaceSection() {
               { label: "Time",  value: fmtTime(bleDataRef.current.elapsedTime) },
             ].map(s => (
               <div key={s.label}>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{s.label}</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wider">{s.label}</div>
                 <div className="font-mono font-bold text-[rgb(var(--success))] text-lg leading-tight">{s.value}</div>
               </div>
             ))}
@@ -817,8 +703,8 @@ export default function RaceSection() {
                     {isDNF ? "—" : rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : <span className="text-muted-foreground text-sm font-bold">{rank}</span>}
                   </div>
                   <div className="flex-1">
-                    <div className={`font-semibold ${isMe ? "text-green-300" : "text-foreground"}`}>
-                      {p.display_name} {isMe && <span className="text-xs text-green-500">(you)</span>}
+                    <div className={`font-semibold ${isMe ? "text-success" : "text-foreground"}`}>
+                      {p.display_name} {isMe && <span className="text-xs text-success">(you)</span>}
                     </div>
                     {isDNF ? (
                       <div className="text-xs text-muted-foreground">Did not finish</div>
@@ -840,26 +726,26 @@ export default function RaceSection() {
               <h3 className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Race Replay — Split over Distance</h3>
               <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={replayData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                   <XAxis
                     dataKey="dist"
                     type="number"
                     domain={["dataMin", "dataMax"]}
                     tickFormatter={v => `${v}m`}
-                    tick={{ fill: "#6b7280", fontSize: 10 }}
-                    axisLine={{ stroke: "#374151" }}
+                    tick={{ fill: chart.axis, fontSize: 10 }}
+                    axisLine={{ stroke: chart.axisLine }}
                     tickLine={false}
                   />
                   <YAxis
                     reversed
                     tickFormatter={v => fmtPace(v)}
-                    tick={{ fill: "#6b7280", fontSize: 10 }}
-                    axisLine={{ stroke: "#374151" }}
+                    tick={{ fill: chart.axis, fontSize: 10 }}
+                    axisLine={{ stroke: chart.axisLine }}
                     tickLine={false}
                     width={48}
                   />
                   <Tooltip
-                    contentStyle={{ background: "#111827", border: "1px solid #374151", borderRadius: 8, fontSize: 11 }}
+                    contentStyle={{ background: chart.tooltipBg, border: `1px solid ${chart.tooltipBorder}`, borderRadius: 8, fontSize: 11 }}
                     labelFormatter={v => `${v}m`}
                     formatter={(val: any, key: string) => {
                       const p = results.find(r => r.user_id === key);
@@ -896,40 +782,6 @@ export default function RaceSection() {
     );
   }
 
-  // ── Matchmaking screen ────────────────────────────────────────
-  if (appState === "matchmaking") {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-8">
-        <div className="text-center space-y-6 max-w-md w-full">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-full border-4 border-blue-500/30 border-t-blue-400 animate-spin mx-auto" />
-            <Search className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-8 text-blue-400" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold mb-2">Finding a Race…</h2>
-            <p className="text-muted-foreground text-sm">Matching you with athletes of similar ability</p>
-            {my2k && <p className="text-blue-400 text-xs mt-1 font-mono">Your 2k benchmark: {fmtPace(my2k)}/500m</p>}
-          </div>
-          {queueEntries.length > 0 && (
-            <div className="bg-muted rounded-lg border border-border p-4 text-left">
-              <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider">{queueEntries.length} in queue</p>
-              {queueEntries.map(q => (
-                <div key={q.user_id} className={`flex items-center gap-2 py-1.5 text-sm ${q.user_id === myUserId ? "text-blue-300 font-semibold" : "text-muted-foreground"}`}>
-                  <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                  {q.display_name} {q.user_id === myUserId && "(you)"}
-                  {q.erg_score_2k && <span className="text-muted-foreground text-xs ml-auto font-mono">{fmtPace(q.erg_score_2k)}</span>}
-                </div>
-              ))}
-            </div>
-          )}
-          <Button variant="outline" className="border-border text-muted-foreground hover:text-foreground" onClick={leaveMatchmaking}>
-            <LogOut className="h-4 w-4 mr-2" /> Cancel
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   // ── Waiting lobby ─────────────────────────────────────────────
   if (appState === "waiting" && room) {
     const isCreator = room.creator_id === myUserId;
@@ -939,7 +791,7 @@ export default function RaceSection() {
       <div className="min-h-screen bg-background text-foreground flex flex-col">
         <div className="flex items-center justify-between px-4 py-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-blue-400" />
+            <Users className="h-5 w-5 text-primary" />
             <span className="font-bold">Race Lobby</span>
           </div>
           <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive text-xs" onClick={leaveRoom}>
@@ -950,9 +802,9 @@ export default function RaceSection() {
         <div className="flex-1 p-4 space-y-4">
           {/* Room code */}
           <div className="bg-muted border border-border rounded-lg p-5 text-center">
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Room Code</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Room Code</p>
             <div className="flex items-center justify-center gap-3">
-              <span className="text-4xl font-black tracking-[0.2em] font-mono text-foreground">{room.room_code}</span>
+              <span className="text-4xl font-bold tracking-wider font-mono text-foreground">{room.room_code}</span>
               <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-foreground h-8 w-8 p-0" onClick={() => {
                 navigator.clipboard.writeText(room.room_code);
                 toast({ title: "Copied!", description: room.room_code });
@@ -960,8 +812,8 @@ export default function RaceSection() {
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Share this code with up to {8 - participants.length} more athletes</p>
-            <Badge className="mt-2 bg-blue-900/50 text-blue-300 border-blue-700/50">{room.distance}m</Badge>
+            <p className="text-xs text-muted-foreground mt-2">Share this code with up to {8 - participants.length} more teammates</p>
+            <Badge className="mt-2 bg-primary/20 text-foreground border-primary/50">{room.distance}m</Badge>
           </div>
 
           {/* Participants */}
@@ -972,12 +824,12 @@ export default function RaceSection() {
                 <div key={p.user_id} className={`flex items-center gap-3 p-3 rounded-lg border ${
                   p.user_id === myUserId ? "border-[rgb(var(--success))]/40 bg-[rgb(var(--success))]/10" : "border-border bg-muted/50"
                 }`}>
-                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold" style={{ color: ATHLETE_COLORS[idx % ATHLETE_COLORS.length] }}>
+                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-foreground" style={{ boxShadow: `inset 0 0 0 2px ${ATHLETE_COLORS[idx % ATHLETE_COLORS.length]}` }}>
                     {p.display_name.charAt(0).toUpperCase()}
                   </div>
-                  <span className={`flex-1 text-sm font-medium ${p.user_id === myUserId ? "text-green-300" : "text-foreground"}`}>
+                  <span className={`flex-1 text-sm font-medium ${p.user_id === myUserId ? "text-success" : "text-foreground"}`}>
                     {p.display_name}
-                    {p.user_id === room.creator_id && <span className="ml-1.5 text-[10px] text-[rgb(var(--warning))] bg-[rgb(var(--warning))]/10 px-1.5 py-0.5 rounded">HOST</span>}
+                    {p.user_id === room.creator_id && <span className="ml-1.5 text-xs text-[rgb(var(--warning))] bg-[rgb(var(--warning))]/10 px-1.5 py-0.5 rounded">HOST</span>}
                     {p.user_id === myUserId && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
                   </span>
                   {p.erg_score_2k && <span className="text-xs text-muted-foreground font-mono">{fmtPace(p.erg_score_2k)}</span>}
@@ -994,7 +846,7 @@ export default function RaceSection() {
                 <p className="text-xs text-muted-foreground text-center">Waiting for at least 1 more athlete to join…</p>
               )}
               <Button
-                className="w-full h-12 text-base font-bold bg-green-600 hover:bg-green-700 disabled:opacity-40"
+                className="w-full h-12 text-base font-bold bg-success hover:bg-success/90 disabled:opacity-40"
                 disabled={!canStart}
                 onClick={startRace}
               >
@@ -1017,20 +869,20 @@ export default function RaceSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gradient flex items-center gap-2">
-            <Swords className="h-6 w-6 text-primary" /> Head-to-Head Racing
+            <Swords className="h-6 w-6 text-primary" /> Race Your Teammates
           </h1>
-          <p className="text-muted-foreground text-sm mt-0.5">Race live against 2–8 athletes from anywhere</p>
+          <p className="text-muted-foreground text-sm mt-0.5">Live head-to-head erg pieces with 2–8 teammates, in the same room or across town</p>
         </div>
       </div>
 
       {/* BLE Connection */}
-      <Card className={`border ${ergConnected ? "border-[rgb(var(--success))]/40 bg-green-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+      <Card className={`border ${ergConnected ? "border-[rgb(var(--success))]/40 bg-success/5" : "border-warning/40 bg-warning/5"}`}>
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className={`w-3 h-3 rounded-full ${ergConnected ? "bg-[rgb(var(--success))] animate-pulse" : "bg-amber-400"}`} />
+              <div className={`w-3 h-3 rounded-full ${ergConnected ? "bg-[rgb(var(--success))] animate-pulse" : "bg-warning"}`} />
               <div>
-                <p className={`font-semibold text-sm ${ergConnected ? "text-green-600 dark:text-[rgb(var(--success))]" : "text-amber-600 dark:text-amber-400"}`}>
+                <p className={`font-semibold text-sm ${ergConnected ? "text-success" : "text-warning"}`}>
                   {ergConnected ? "Erg Connected — Ready to Race" : "Erg Not Connected"}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -1058,8 +910,8 @@ export default function RaceSection() {
         </CardContent>
       </Card>
 
-      {/* Three action cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Create / join action cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Create Race */}
         <Card className="border-border shadow-card hover:shadow-md transition-shadow">
           <CardHeader className="pb-3">
@@ -1068,7 +920,7 @@ export default function RaceSection() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Set the distance and get a shareable room code. Others join with the code.</p>
+            <p className="text-xs text-muted-foreground">Set the distance and get a room code. Share it with your teammates so they can join.</p>
             <div>
               <p className="text-xs font-medium text-foreground mb-2">Distance</p>
               <div className="flex gap-2 flex-wrap">
@@ -1117,7 +969,7 @@ export default function RaceSection() {
               <Flag className="h-4 w-4 mr-2" /> Create Room
             </Button>
             {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+              <p className="text-xs text-warning flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> Connect your erg first
               </p>
             )}
@@ -1128,66 +980,28 @@ export default function RaceSection() {
         <Card className="border-border shadow-card hover:shadow-md transition-shadow">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-500" /> Join a Race
+              <Users className="h-5 w-5 text-primary" /> Join a Race
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Enter the 6-character room code shared by the race creator.</p>
+            <p className="text-xs text-muted-foreground">Enter the 6-character room code a teammate shared with you.</p>
             <Input
               placeholder="Room code, e.g. ABC123"
               value={joinCode}
               onChange={e => setJoinCode(e.target.value.toUpperCase())}
               onKeyDown={e => e.key === "Enter" && joinCode.length >= 4 && joinRoom(joinCode)}
-              className="font-mono tracking-widest uppercase text-center text-base h-11"
+              className="font-mono tracking-wider uppercase text-center text-base h-11"
               maxLength={6}
             />
             <Button
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-primary hover:bg-primary/90"
               disabled={joinCode.length < 4 || !ergConnected}
               onClick={() => joinRoom(joinCode)}
             >
               <ChevronRightIcon /> Join Room
             </Button>
             {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertCircle className="h-3 w-3" /> Connect your erg first
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Find a Race */}
-        <Card className="border-border shadow-card hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Search className="h-5 w-5 text-purple-500" /> Find a Race
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-xs text-muted-foreground">Join the matchmaking queue and get paired with athletes of similar ability.</p>
-            {my2k ? (
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Zap className="h-4 w-4 text-primary shrink-0" />
-                <div>
-                  <p className="text-xs font-medium">Your 2k benchmark</p>
-                  <p className="text-xs text-muted-foreground font-mono">{fmtPace(my2k)}/500m avg split</p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                <Timer className="h-4 w-4 text-muted-foreground shrink-0" />
-                <p className="text-xs text-muted-foreground">Log a 2000m workout to enable score-based matching</p>
-              </div>
-            )}
-            <Button
-              className="w-full bg-purple-600 hover:bg-purple-700"
-              onClick={joinMatchmaking}
-              disabled={!ergConnected}
-            >
-              <Search className="h-4 w-4 mr-2" /> Find a Race
-            </Button>
-            {!ergConnected && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+              <p className="text-xs text-warning flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> Connect your erg first
               </p>
             )}
@@ -1200,7 +1014,7 @@ export default function RaceSection() {
         <CardContent className="p-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             {[
-              { icon: Users, label: "2–8 athletes", sub: "per race" },
+              { icon: Users, label: "2–8 teammates", sub: "per race" },
               { icon: Timer, label: "Live sync", sub: "Supabase realtime" },
               { icon: Bluetooth, label: "PM5 required", sub: "Concept2 BLE" },
               { icon: Trophy, label: "Results saved", sub: "to your profile" },
@@ -1208,7 +1022,7 @@ export default function RaceSection() {
               <div key={label} className="space-y-1">
                 <Icon className="h-5 w-5 text-primary mx-auto" />
                 <p className="text-xs font-semibold text-foreground">{label}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             ))}
           </div>

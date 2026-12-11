@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, BookOpen, LogOut, Settings } from "lucide-react";
+import { User, Mail, BookOpen, LogOut, Settings } from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 import { getSessionUser } from "@/lib/getUser";
 

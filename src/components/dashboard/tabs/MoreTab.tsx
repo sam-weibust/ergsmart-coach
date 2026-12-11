@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import {
   Trophy, GraduationCap, Link2, Bluetooth, Award, Medal, Utensils, Swords,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import type { AthleteTabProps } from "./types";
 
 import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection";
@@ -52,9 +52,8 @@ const MORE_TITLES: Record<MoreId, string> = {
   h2h: "H2H Racing",
 };
 
-export default function MoreTab({ profile, teamColor }: AthleteTabProps) {
+export default function MoreTab({ profile }: AthleteTabProps) {
   const [detail, setDetail] = useState<MoreId | null>(null);
-  const accent = teamColor || "#1A1A2E";
 
   return (
     <div className="p-4 pb-28 space-y-4">
@@ -74,8 +73,8 @@ export default function MoreTab({ profile, teamColor }: AthleteTabProps) {
               onClick={() => setDetail(item.id)}
               className="rounded-xl border border-border bg-card p-3 text-left active:scale-[0.97] transition-transform flex flex-col gap-2 min-h-[96px]"
             >
-              <div className="rounded-lg p-2 w-fit" style={{ background: `${accent}1a` }}>
-                <Icon className="h-5 w-5" style={{ color: accent }} />
+              <div className="rounded-lg p-2 w-fit bg-primary/10">
+                <Icon className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <div className="text-sm font-semibold leading-tight">{item.label}</div>

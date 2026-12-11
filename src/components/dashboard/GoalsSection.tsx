@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/lib/icons";
 
 interface GoalsSectionProps {
   profile: any;
@@ -109,8 +109,8 @@ const GoalsSection = ({ profile }: GoalsSectionProps) => {
     return (
       <div className="space-y-1 mt-2">
         <Progress value={progress.percent} className="h-2" />
-        <p className={`text-xs font-medium ${progress.reached ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`}>
-          {progress.reached ? "Goal reached! 🎉" : `${progress.delta.toFixed(1)}s to go`}
+        <p className={`text-xs font-medium ${progress.reached ? "text-success" : "text-muted-foreground"}`}>
+          {progress.reached ? "Goal reached" : `${progress.delta.toFixed(1)}s to go`}
         </p>
       </div>
     );

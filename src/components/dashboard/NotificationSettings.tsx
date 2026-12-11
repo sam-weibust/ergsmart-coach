@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2 } from "@/lib/icons";
 import { EmailNotificationSettings } from "./EmailNotificationSettings";
 import { getSessionUser } from "@/lib/getUser";
 
@@ -13,12 +13,9 @@ const PREF_ITEMS = [
   { key: "training_reminders", label: "Training reminders", description: "Re-engagement notifications when you haven't trained in 7+ days" },
   { key: "lineup_published", label: "Lineup published", description: "When a coach posts your boat lineup" },
   { key: "practice_reminder", label: "Practice reminders", description: "Morning reminder on practice days" },
-  { key: "direct_message", label: "Direct messages", description: "When a coach sends you a private message" },
+  { key: "direct_message", label: "Direct messages", description: "When a coach or teammate messages you" },
   { key: "team_board_post", label: "Team board posts", description: "When a coach posts to the team board" },
   { key: "personal_best", label: "Personal bests", description: "When you set a new erg PR" },
-  { key: "whoop_low_recovery", label: "Low recovery alerts", description: "When your WHOOP recovery is below 33" },
-  { key: "weekly_challenge", label: "Weekly challenge", description: "New weekly challenge announcements" },
-  { key: "friend_request", label: "Friend requests", description: "Connection requests and acceptances" },
 ];
 
 const DEFAULT_PREFS: Record<string, boolean> = {

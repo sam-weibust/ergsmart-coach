@@ -1,14 +1,10 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
-import { Medal, Loader2, Share2, TrendingUp, TrendingDown, Minus, Copy } from "lucide-react";
+import { Medal, Loader2, TrendingUp, TrendingDown, Minus } from "@/lib/icons";
 import { displayName } from "./constants";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface Props {
   teamId: string;
@@ -18,7 +14,7 @@ interface Props {
   profile: any;
 }
 
-const MEDAL_COLORS = ["text-yellow-500", "text-slate-400", "text-amber-600"];
+const MEDAL_COLORS = ["text-warning", "text-muted-foreground", "text-warning"];
 const MEDAL_ICONS = ["🥇", "🥈", "🥉"];
 
 function formatTime2k(seconds: number | null): string {
@@ -28,12 +24,9 @@ function formatTime2k(seconds: number | null): string {
   return `${m}:${s.padStart(4, "0")}`;
 }
 
-const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }: Props) => {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
+// Public share links were removed: no route renders a shared leaderboard.
+const TeamErgLeaderboard = ({ teamId, teamMembers }: Props) => {
   const [testType, setTestType] = useState("2k");
-  const [shareOpen, setShareOpen] = useState(false);
-  const [shareToken, setShareToken] = useState<string | null>(null);
 
   const allAthletes = teamMembers.map((m: any) => m.profile || m).filter(Boolean);
 
@@ -82,27 +75,7 @@ const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }:
     return "flat";
   }
 
-  const createShare = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase
-        .from("leaderboard_shares")
-        .insert({ team_id: teamId, created_by: profile.id })
-        .select("token")
-        .single();
-      if (error) throw error;
-      return data.token as string;
-    },
-    onSuccess: (token) => {
-      setShareToken(token);
-      setShareOpen(true);
-      queryClient.invalidateQueries({ queryKey: ["leaderboard-shares", teamId] });
-    },
-    onError: (e: Error) => toast({ title: "Error creating share link", description: e.message, variant: "destructive" }),
-  });
-
   if (isLoading) return <div className="flex items-center justify-center p-8"><Loader2 className="animate-spin h-6 w-6" /></div>;
-
-  const shareUrl = shareToken ? `${window.location.origin}/leaderboard/${shareToken}` : "";
 
   return (
     <div className="space-y-6">
@@ -120,12 +93,6 @@ const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }:
               <SelectItem value="60min">60min</SelectItem>
             </SelectContent>
           </Select>
-          {isCoach && (
-            <Button size="sm" variant="outline" className="gap-2" onClick={() => createShare.mutate()} disabled={createShare.isPending}>
-              {createShare.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
-              Share
-            </Button>
-          )}
         </div>
       </div>
 
@@ -133,7 +100,7 @@ const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }:
       {ranked.length >= 1 && (
         <div className="grid grid-cols-3 gap-3">
           {ranked.slice(0, 3).map((entry, i) => (
-            <Card key={entry.athlete.id} className={i === 0 ? "border-yellow-300 ring-1 ring-yellow-300/50" : ""}>
+            <Card key={entry.athlete.id} className={i === 0 ? "border-warning/30 ring-1 ring-warning/50" : ""}>
               <CardContent className="p-4 text-center">
                 <div className="text-3xl mb-1">{MEDAL_ICONS[i]}</div>
                 <p className="text-sm font-bold truncate">{displayName(entry.athlete)}</p>
@@ -197,7 +164,7 @@ const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }:
                           {entry.score.watts_per_kg ? parseFloat(String(entry.score.watts_per_kg)).toFixed(2) : "—"}
                         </td>
                         <td className="py-2 px-2 text-center">
-                          {trend === "up" && <TrendingUp className="h-4 w-4 text-green-500 inline" />}
+                          {trend === "up" && <TrendingUp className="h-4 w-4 text-success inline" />}
                           {trend === "down" && <TrendingDown className="h-4 w-4 text-destructive inline" />}
                           {trend === "flat" && <Minus className="h-4 w-4 text-muted-foreground inline" />}
                         </td>
@@ -218,21 +185,6 @@ const TeamErgLeaderboard = ({ teamId, teamName, teamMembers, isCoach, profile }:
         </CardContent>
       </Card>
 
-      {/* Share modal */}
-      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Share Leaderboard</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Share this link for read-only access to the leaderboard:</p>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 text-xs bg-muted rounded p-2 break-all">{shareUrl}</code>
-              <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(shareUrl); toast({ title: "Link copied!" }); }}>
-                <Copy className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

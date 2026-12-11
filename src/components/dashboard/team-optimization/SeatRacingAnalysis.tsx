@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, ArrowLeftRight, Loader2, Wand2, Trash2 } from "lucide-react";
+import { Plus, ArrowLeftRight, Loader2, Wand2, Trash2 } from "@/lib/icons";
 import { BOAT_CLASSES } from "./constants";
 
 interface Props {

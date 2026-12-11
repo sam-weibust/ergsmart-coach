@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Camera, User, Save } from "lucide-react";
+import { Loader2, Camera, User, Save } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 const kgToLbs = (kg: number) => Math.round(kg * 2.20462);
@@ -521,23 +521,8 @@ export function ProfileEditPanel({ open, onClose }: ProfileEditPanelProps) {
                   <Label className="text-xs">Strength Training</Label>
                   <Switch checked={enableStrengthTraining} onCheckedChange={setEnableStrengthTraining} />
                 </div>
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs">Meal Plans</Label>
-                  <Switch checked={enableMealPlans} onCheckedChange={setEnableMealPlans} />
-                </div>
-                {enableMealPlans && (
-                  <div className="space-y-1">
-                    <Label className="text-xs">Diet Goal</Label>
-                    <Select value={dietGoal} onValueChange={setDietGoal}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cut">Cut (Lose Fat)</SelectItem>
-                        <SelectItem value="maintain">Maintain</SelectItem>
-                        <SelectItem value="bulk">Bulk (Build Muscle)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+                {/* Meal plans and diet goal were cut in the team-first rework.
+                    The stored values are still loaded and saved unchanged. */}
               </div>
             </>
           )}

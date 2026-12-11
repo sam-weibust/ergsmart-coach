@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Star, User } from "lucide-react";
+import { TrendingUp, Star, User } from "@/lib/icons";
 import { AthleteProfile } from "./types";
 import { fmtSeconds, cmToFtIn, kgToLbs } from "./utils";
 
@@ -35,8 +35,8 @@ export function AthleteRecruitCard({ athlete, onClick }: Props) {
                 <Badge
                   variant="secondary"
                   className={`text-xs shrink-0 ${
-                    score >= 80 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
-                    score >= 60 ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" :
+                    score >= 80 ? "bg-success/10 text-success" :
+                    score >= 60 ? "bg-primary/10 text-foreground" :
                     "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -87,7 +87,7 @@ export function AthleteRecruitCard({ athlete, onClick }: Props) {
 function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-muted/50 rounded-lg py-1.5 px-1">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-xs font-semibold text-foreground">{value}</p>
     </div>
   );

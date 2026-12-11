@@ -320,13 +320,13 @@ export default function MeTab(props: AthleteTabProps) {
       : 0;
 
   return (
-    <div className="divide-y divide-border pb-24">
+    <div className="space-y-3 pb-24">
       {/* 1 ── Profile header ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-4 px-4 py-5">
+      <div className="panel flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Avatar className="h-12 w-12 shrink-0">
             <AvatarImage src={avatarUrl} />
-            <AvatarFallback className="bg-surface-2 text-foreground text-lg font-semibold">
+            <AvatarFallback className="bg-accent-subtle text-primary text-lg font-semibold">
               {name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -348,14 +348,14 @@ export default function MeTab(props: AthleteTabProps) {
       </div>
 
       {/* 2 ── Stats strip ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-3 divide-x divide-border px-4 py-5">
+      <div className="panel grid grid-cols-3 divide-x divide-border">
         <StatItem label="Total Meters" value={ergLoading ? "—" : totalKm ? `${totalKm}k` : "0k"} />
         <StatItem label="Total Workouts" value={ergLoading ? "—" : ergStats?.totalWorkouts ?? 0} />
         <StatItem label="Current Streak" value={ergLoading ? "—" : streak} />
       </div>
 
       {/* 3 ── Recovery ───────────────────────────────────────────────────── */}
-      <div className="px-4 py-5">
+      <div className="panel">
         <h2 className="label-caption mb-3">Recovery</h2>
         {recoveryLoading ? (
           <div className="flex items-center gap-4">
@@ -375,7 +375,7 @@ export default function MeTab(props: AthleteTabProps) {
       </div>
 
       {/* 4 ── Nutrition ──────────────────────────────────────────────────── */}
-      <div className="px-4 py-5">
+      <div className="panel">
         <h2 className="label-caption mb-3">Nutrition</h2>
         <div className="flex items-baseline justify-between mb-2">
           <div className="flex items-baseline gap-1">
@@ -392,7 +392,7 @@ export default function MeTab(props: AthleteTabProps) {
           </div>
           <span className="text-sm text-muted-foreground">{nutritionLoading ? "—" : `${calPct}%`}</span>
         </div>
-        <div className="h-2 w-full rounded-full bg-surface-2 overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-sunken overflow-hidden">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${calPct}%` }} />
         </div>
         <div className="flex justify-between text-sm text-muted-foreground pt-3">
@@ -403,7 +403,7 @@ export default function MeTab(props: AthleteTabProps) {
       </div>
 
       {/* 5 ── Workout history ────────────────────────────────────────────── */}
-      <div className="px-4 py-5">
+      <div className="panel">
         <h2 className="label-caption mb-3">Workout History</h2>
         {recentLoading ? (
           <div>

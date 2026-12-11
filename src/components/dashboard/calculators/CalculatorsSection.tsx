@@ -45,8 +45,9 @@ import {
   RotateCcw,
   Square,
   Play,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Capacitor } from "@capacitor/core";
+import { colors, withAlpha } from "@/lib/design-system";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -448,10 +449,10 @@ function TwokPredictor({ prefill }: { prefill: PrefillData }) {
 
   const confidenceColor =
     (result?.confidence ?? 0) >= 75
-      ? "text-green-600"
+      ? "text-success"
       : (result?.confidence ?? 0) >= 50
-      ? "text-yellow-600"
-      : "text-red-500";
+      ? "text-warning"
+      : "text-foreground";
 
   return (
     <Card className="shadow-card border-border">
@@ -624,16 +625,16 @@ function TwokPredictor({ prefill }: { prefill: PrefillData }) {
                   {result.predicted_time}
                 </div>
               </div>
-              <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4 text-center">
+              <div className="bg-success/5 border border-success/20 rounded-xl p-4 text-center">
                 <div className="text-xs text-muted-foreground mb-1">Best Case</div>
-                <div className="font-mono font-bold text-xl text-green-600">
+                <div className="font-mono font-bold text-xl text-success">
                   {result.realistic_range.best}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">everything goes right</div>
               </div>
-              <div className="bg-orange-500/5 border border-orange-500/20 rounded-xl p-4 text-center">
+              <div className="bg-warning/5 border border-warning/20 rounded-xl p-4 text-center">
                 <div className="text-xs text-muted-foreground mb-1">Conservative</div>
-                <div className="font-mono font-bold text-xl text-orange-600">
+                <div className="font-mono font-bold text-xl text-warning">
                   {result.realistic_range.realistic}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">safely achievable</div>
@@ -660,26 +661,26 @@ function TwokPredictor({ prefill }: { prefill: PrefillData }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-success uppercase tracking-wider mb-2">
                   Factors Helping
                 </p>
                 <ul className="space-y-1.5">
                   {result.helping_factors.map((f, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-4 w-4 text-success shrink-0 mt-0.5" />
                       {f}
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <p className="text-xs font-semibold text-orange-600 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-warning uppercase tracking-wider mb-2">
                   Limiting Factors
                 </p>
                 <ul className="space-y-1.5">
                   {result.limiting_factors.map((f, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <AlertTriangle className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
+                      <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                       {f}
                     </li>
                   ))}
@@ -695,8 +696,8 @@ function TwokPredictor({ prefill }: { prefill: PrefillData }) {
             </div>
 
             {result.honest_note && (
-              <div className="flex items-start gap-2 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-sm">
-                <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-3 bg-warning/10 border border-warning/20 rounded-xl text-sm">
+                <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                 <p>{result.honest_note}</p>
               </div>
             )}
@@ -824,7 +825,7 @@ function WeightAdjCalc({ prefill }: { prefill: PrefillData }) {
                 <div className="text-xs text-muted-foreground mb-1">Time Change</div>
                 <div
                   className={`font-mono font-bold text-xl ${
-                    result.timeDiff.startsWith("-") ? "text-green-600" : "text-red-500"
+                    result.timeDiff.startsWith("-") ? "text-success" : "text-foreground"
                   }`}
                 >
                   {result.timeDiff}
@@ -839,7 +840,7 @@ function WeightAdjCalc({ prefill }: { prefill: PrefillData }) {
                 <div className="font-mono font-bold text-xl">{result.adjWatts}W</div>
                 <div
                   className={`text-xs mt-0.5 ${
-                    result.wattsDiff > 0 ? "text-green-600" : "text-red-500"
+                    result.wattsDiff > 0 ? "text-success" : "text-foreground"
                   }`}
                 >
                   {result.wattsDiff > 0 ? "+" : ""}
@@ -848,7 +849,7 @@ function WeightAdjCalc({ prefill }: { prefill: PrefillData }) {
               </div>
             </div>
 
-            <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-sm text-muted-foreground">
+            <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-sm text-muted-foreground">
               <strong className="text-foreground">Important:</strong> This formula assumes weight change
               is fat, not muscle. Losing muscle will reduce watts more than predicted.
               Gaining muscle mass may actually improve performance beyond what's shown.
@@ -1065,7 +1066,7 @@ const ZONES = [
     label: "Utilization 2",
     pctLow: 0,
     pctHigh: 65,
-    color: "bg-blue-500/10 text-blue-700 border-blue-500/20",
+    color: "bg-primary/10 text-foreground border-primary/20",
     description: "Long aerobic base building — develops fat metabolism and aerobic capacity at very low intensity",
   },
   {
@@ -1074,7 +1075,7 @@ const ZONES = [
     label: "Utilization 1",
     pctLow: 65,
     pctHigh: 75,
-    color: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20",
+    color: "bg-primary/10 text-foreground border-primary/20",
     description: "Core aerobic development — builds aerobic power and lactate clearance efficiency",
   },
   {
@@ -1083,7 +1084,7 @@ const ZONES = [
     label: "Aerobic Threshold",
     pctLow: 75,
     pctHigh: 85,
-    color: "bg-green-500/10 text-green-700 border-green-500/20",
+    color: "bg-success/10 text-success border-success/20",
     description: "Aerobic threshold work — improves sustainable lactate threshold pace",
   },
   {
@@ -1092,7 +1093,7 @@ const ZONES = [
     label: "Transportation",
     pctLow: 85,
     pctHigh: 95,
-    color: "bg-yellow-500/10 text-yellow-700 border-yellow-500/20",
+    color: "bg-warning/10 text-warning border-warning/20",
     description: "Threshold training — develops the aerobic-anaerobic transition and race pace endurance",
   },
   {
@@ -1101,7 +1102,7 @@ const ZONES = [
     label: "Anaerobic",
     pctLow: 95,
     pctHigh: 100,
-    color: "bg-orange-500/10 text-orange-700 border-orange-500/20",
+    color: "bg-warning/10 text-warning border-warning/20",
     description: "Race pace and above — develops anaerobic capacity and race sharpness",
   },
   {
@@ -1110,7 +1111,7 @@ const ZONES = [
     label: "Sprint",
     pctLow: 100,
     pctHigh: 120,
-    color: "bg-red-500/10 text-red-700 border-red-500/20",
+    color: "bg-destructive/10 text-foreground border-destructive/20",
     description: "Sprint and power work — develops peak power and neuromuscular efficiency",
   },
 ];
@@ -1362,20 +1363,20 @@ function StrokeRateCalc({ prefill }: { prefill: PrefillData }) {
               <div
                 className={`rounded-xl p-3 text-center border ${
                   result.assessmentType === "good"
-                    ? "bg-green-500/10 border-green-500/20"
+                    ? "bg-success/10 border-success/20"
                     : result.assessmentType === "high"
-                    ? "bg-orange-500/10 border-orange-500/20"
-                    : "bg-blue-500/10 border-blue-500/20"
+                    ? "bg-warning/10 border-warning/20"
+                    : "bg-primary/10 border-primary/20"
                 }`}
               >
                 <div className="text-xs text-muted-foreground mb-1">Rating</div>
                 <div
                   className={`font-bold text-lg ${
                     result.assessmentType === "good"
-                      ? "text-green-600"
+                      ? "text-success"
                       : result.assessmentType === "high"
-                      ? "text-orange-600"
-                      : "text-blue-600"
+                      ? "text-warning"
+                      : "text-foreground"
                   }`}
                 >
                   {result.assessmentType === "good"
@@ -1390,10 +1391,10 @@ function StrokeRateCalc({ prefill }: { prefill: PrefillData }) {
             <div
               className={`p-3 rounded-xl border text-sm ${
                 result.assessmentType === "good"
-                  ? "bg-green-500/10 border-green-500/20 text-green-800"
+                  ? "bg-success/10 border-success/20 text-success"
                   : result.assessmentType === "high"
-                  ? "bg-orange-500/10 border-orange-500/20 text-orange-800"
-                  : "bg-blue-500/10 border-blue-500/20 text-blue-800"
+                  ? "bg-warning/10 border-warning/20 text-warning"
+                  : "bg-primary/10 border-primary/20 text-foreground"
               }`}
             >
               {result.assessment}
@@ -1684,7 +1685,7 @@ function ErgEquivalency({ prefill }: { prefill: PrefillData }) {
               </Table>
             </div>
 
-            <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-sm text-muted-foreground">
+            <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-sm text-muted-foreground">
               <strong className="text-foreground">Note:</strong> These conversions are approximate
               effort equivalencies. SkiErg is estimated at ~16% more demanding per watt due to
               upper-body-only mechanics. BikeErg is estimated ~12% easier due to additional muscle
@@ -1715,20 +1716,20 @@ function ErgEquivalency({ prefill }: { prefill: PrefillData }) {
 // ─── 9. W/kg Ratio ────────────────────────────────────────────────────────────
 
 const WKG_LEVELS_M = [
-  { label: "Elite / National", min: 6.0, color: "text-purple-600" },
-  { label: "D1 College", min: 5.2, max: 6.0, color: "text-blue-600" },
-  { label: "D2 College", min: 4.7, max: 5.2, color: "text-cyan-600" },
-  { label: "D3 College", min: 4.2, max: 4.7, color: "text-green-600" },
-  { label: "Competitive Club", min: 3.5, max: 4.2, color: "text-yellow-600" },
+  { label: "Elite / National", min: 6.0, color: "text-foreground" },
+  { label: "D1 College", min: 5.2, max: 6.0, color: "text-foreground" },
+  { label: "D2 College", min: 4.7, max: 5.2, color: "text-foreground" },
+  { label: "D3 College", min: 4.2, max: 4.7, color: "text-success" },
+  { label: "Competitive Club", min: 3.5, max: 4.2, color: "text-warning" },
   { label: "Recreational", max: 3.5, color: "text-muted-foreground" },
 ];
 
 const WKG_LEVELS_F = [
-  { label: "Elite / National", min: 5.0, color: "text-purple-600" },
-  { label: "D1 College", min: 4.2, max: 5.0, color: "text-blue-600" },
-  { label: "D2 College", min: 3.8, max: 4.2, color: "text-cyan-600" },
-  { label: "D3 College", min: 3.3, max: 3.8, color: "text-green-600" },
-  { label: "Competitive Club", min: 2.7, max: 3.3, color: "text-yellow-600" },
+  { label: "Elite / National", min: 5.0, color: "text-foreground" },
+  { label: "D1 College", min: 4.2, max: 5.0, color: "text-foreground" },
+  { label: "D2 College", min: 3.8, max: 4.2, color: "text-foreground" },
+  { label: "D3 College", min: 3.3, max: 3.8, color: "text-success" },
+  { label: "Competitive Club", min: 2.7, max: 3.3, color: "text-warning" },
   { label: "Recreational", max: 2.7, color: "text-muted-foreground" },
 ];
 
@@ -2116,9 +2117,9 @@ function ImprovementTimeline({ prefill }: { prefill: PrefillData }) {
             </div>
 
             {!result.is_realistic && (
-              <div className="flex items-start gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm">
-                <AlertTriangle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
-                <p className="text-red-700">
+              <div className="flex items-start gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl text-sm">
+                <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                <p className="text-foreground">
                   <strong>Heads up:</strong> This goal may be very challenging to achieve. See the
                   honest assessment below.
                 </p>
@@ -2156,8 +2157,8 @@ function ImprovementTimeline({ prefill }: { prefill: PrefillData }) {
             )}
 
             {result.required_volume_increase && (
-              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-                <p className="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-1">
+              <div className="p-3 bg-primary/10 border border-primary/20 rounded-xl">
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wider mb-1">
                   Volume Recommendation
                 </p>
                 <p className="text-sm">{result.required_volume_increase}</p>
@@ -2315,18 +2316,18 @@ function StrokeWatch() {
   // Rate color relative to target
   const target = parseInt(targetRate);
   const rateColor = (() => {
-    if (!rate || !target || isNaN(target)) return "text-white";
+    if (!rate || !target || isNaN(target)) return "text-foreground";
     const diff = Math.abs(rate - target);
-    if (diff <= 1) return "text-green-400";
-    if (diff <= 2) return "text-yellow-400";
-    return "text-red-400";
+    if (diff <= 1) return "text-success";
+    if (diff <= 2) return "text-warning";
+    return "text-foreground";
   })();
 
   return (
-    <div className="flex flex-col h-[calc(100vh-180px)] min-h-[500px] bg-primary rounded-2xl overflow-hidden select-none">
+    <div className="flex flex-col h-[calc(100vh-180px)] min-h-[500px] bg-primary rounded-xl overflow-hidden select-none">
       {/* Top bar: timer + target */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
-        <div className="font-mono text-3xl font-bold text-white tracking-widest">
+        <div className="font-mono text-3xl font-bold text-foreground tracking-wider">
           {fmtElapsed(elapsed)}
         </div>
         <div className="flex items-center gap-2">
@@ -2336,10 +2337,10 @@ function StrokeWatch() {
             placeholder="Target"
             value={targetRate}
             onChange={e => setTargetRate(e.target.value)}
-            className="w-20 h-9 bg-white/10 border border-white/20 rounded-lg px-2 text-white text-sm text-center placeholder:text-white/40 focus:outline-none focus:border-white/50"
+            className="w-20 h-9 bg-foreground/10 border border-border-strong rounded-lg px-2 text-foreground text-sm text-center placeholder:text-subtle focus:outline-none focus:border-border-strong"
             style={{ fontSize: "16px" }}
           />
-          <span className="text-white/40 text-xs">spm</span>
+          <span className="text-subtle text-xs">spm</span>
         </div>
       </div>
 
@@ -2348,7 +2349,7 @@ function StrokeWatch() {
         {taps.length > 0 && (
           <button
             onClick={handleStartStop}
-            className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white/10 text-white text-sm font-medium active:bg-white/20 transition-colors"
+            className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-foreground/10 text-foreground text-sm font-medium active:bg-foreground/20 transition-colors"
           >
             {running ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             {running ? "Pause" : "Resume"}
@@ -2356,7 +2357,7 @@ function StrokeWatch() {
         )}
         <button
           onClick={handleReset}
-          className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-white/10 text-white text-sm font-medium active:bg-white/20 transition-colors"
+          className="flex items-center gap-1.5 h-9 px-3 rounded-lg bg-foreground/10 text-foreground text-sm font-medium active:bg-foreground/20 transition-colors"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
@@ -2366,19 +2367,19 @@ function StrokeWatch() {
       {/* STROKE button — takes up most of the vertical space */}
       <button
         onPointerDown={handleStroke}
-        className="flex-1 mx-4 rounded-2xl flex items-center justify-center transition-colors active:scale-[0.99] cursor-pointer touch-manipulation"
+        className="flex-1 mx-4 rounded-xl flex items-center justify-center transition-colors active:scale-[0.99] cursor-pointer touch-manipulation"
         style={{
           minHeight: 250,
           // Monochrome flash: the panel is navy, so brightness carries the
           // feedback (a second navy would be invisible against it).
-          backgroundColor: flash ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.06)",
-          border: "3px solid rgba(255,255,255,0.15)",
+          backgroundColor: flash ? withAlpha(colors.textPrimary, 0.28) : withAlpha(colors.textPrimary, 0.06),
+          border: "3px solid var(--border-strong)",
           transition: flash ? "none" : "background-color 0.15s ease",
           WebkitTapHighlightColor: "transparent",
         }}
       >
         <span
-          className="font-bold text-white pointer-events-none"
+          className="font-bold text-foreground pointer-events-none"
           style={{ fontSize: 52, letterSpacing: "0.04em" }}
         >
           STROKE
@@ -2387,10 +2388,10 @@ function StrokeWatch() {
 
       {/* Rate display */}
       <div className="shrink-0 px-4 pt-4 pb-2 text-center">
-        <div className={`font-black tabular-nums leading-none ${rateColor}`} style={{ fontSize: 80 }}>
+        <div className={`font-bold tabular-nums leading-none ${rateColor}`} style={{ fontSize: 80 }}>
           {rate !== null ? rate : "—"}
         </div>
-        <div className="text-white/50 text-sm font-medium mt-1">spm</div>
+        <div className="text-subtle text-sm font-medium mt-1">spm</div>
         {target && rate && !isNaN(target) && (
           <div className={`text-xs mt-0.5 ${rateColor}`}>
             {rate === target ? "On target" : `${rate > target ? "+" : ""}${rate - target} spm`}
@@ -2401,10 +2402,10 @@ function StrokeWatch() {
       {/* Interval history */}
       {intervals.length > 0 && (
         <div className="shrink-0 px-4 pb-4">
-          <div className="text-white/30 text-[10px] uppercase tracking-wider mb-1.5">Last intervals (s)</div>
+          <div className="text-subtle text-xs uppercase tracking-wider mb-1.5">Last intervals (s)</div>
           <div className="flex flex-wrap gap-1.5">
             {intervals.map((iv, i) => (
-              <span key={i} className="text-xs font-mono bg-white/10 text-white/70 px-2 py-0.5 rounded-md">
+              <span key={i} className="text-xs font-mono bg-foreground/10 text-muted-foreground px-2 py-0.5 rounded-md">
                 {iv.toFixed(2)}
               </span>
             ))}
@@ -2413,7 +2414,7 @@ function StrokeWatch() {
       )}
 
       {taps.length === 0 && (
-        <div className="shrink-0 pb-4 text-center text-white/30 text-xs">
+        <div className="shrink-0 pb-4 text-center text-subtle text-xs">
           Tap STROKE at every catch or finish to begin
         </div>
       )}
@@ -2668,7 +2669,7 @@ export function CalculatorsSection({
                     onClick={() => setActiveCalc(c.id)}
                     className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                       isActive
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground hover:bg-muted/80"
                     }`}
                   >

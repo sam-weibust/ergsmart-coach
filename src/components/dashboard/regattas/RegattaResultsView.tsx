@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trophy, Clock, Users, RefreshCw, CheckCircle2, Search } from "lucide-react";
+import { Loader2, Trophy, Clock, Users, RefreshCw, CheckCircle2, Search } from "@/lib/icons";
 
 interface Regatta {
   id: string;
@@ -300,15 +300,15 @@ export default function RegattaResultsView({ regatta, profile, onClose }: Props)
               {filteredWithSearch.map((race) => (
                 <div key={race.id} className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {race.event_name || race.race_name || "Event"}
                     </h3>
-                    {race.boat_class && <Badge variant="outline" className="text-[10px] h-4">{race.boat_class}</Badge>}
-                    {race.gender && <Badge variant="outline" className="text-[10px] h-4 capitalize">{race.gender}</Badge>}
+                    {race.boat_class && <Badge variant="outline" className="text-xs h-4">{race.boat_class}</Badge>}
+                    {race.gender && <Badge variant="outline" className="text-xs h-4 capitalize">{race.gender}</Badge>}
                     {race.round && race.round !== "other" && (
-                      <Badge variant="outline" className="text-[10px] h-4 capitalize">{race.round}</Badge>
+                      <Badge variant="outline" className="text-xs h-4 capitalize">{race.round}</Badge>
                     )}
-                    {race.scheduled_time && <span className="text-[10px] text-muted-foreground">{race.scheduled_time}</span>}
+                    {race.scheduled_time && <span className="text-xs text-muted-foreground">{race.scheduled_time}</span>}
                   </div>
                   <div className="border rounded-lg overflow-hidden">
                     {race.entries.map((entry) => {
@@ -341,9 +341,9 @@ export default function RegattaResultsView({ regatta, profile, onClose }: Props)
                                   <Clock className="h-2.5 w-2.5" />{entry.finish_time}
                                 </span>
                                 {entry.delta && entry.delta !== "+0:00.0" && (
-                                  <span className="text-[10px] text-muted-foreground/70">{entry.delta}</span>
+                                  <span className="text-xs text-subtle">{entry.delta}</span>
                                 )}
-                                {entry.split && <span className="text-[10px] text-muted-foreground/70 block">{entry.split}/500m</span>}
+                                {entry.split && <span className="text-xs text-subtle block">{entry.split}/500m</span>}
                               </div>
                             )}
                             {isClaimed ? (

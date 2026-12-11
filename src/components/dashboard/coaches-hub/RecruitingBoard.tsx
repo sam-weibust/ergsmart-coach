@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, User, ChevronDown } from "lucide-react";
+import { Loader2, User, ChevronDown } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { AthleteProfile, BoardStatus } from "./types";
@@ -12,11 +12,11 @@ import { fmtSeconds } from "./utils";
 
 const COLUMNS: { id: BoardStatus; label: string; color: string }[] = [
   { id: "watching", label: "Watching", color: "bg-muted" },
-  { id: "contacted", label: "Contacted", color: "bg-blue-100 dark:bg-blue-900/30" },
-  { id: "interested", label: "Interested", color: "bg-yellow-100 dark:bg-yellow-900/30" },
-  { id: "offered", label: "Offered", color: "bg-orange-100 dark:bg-orange-900/30" },
-  { id: "committed", label: "Committed", color: "bg-green-100 dark:bg-green-900/30" },
-  { id: "not_a_fit", label: "Not a Fit", color: "bg-red-100 dark:bg-red-900/30" },
+  { id: "contacted", label: "Contacted", color: "bg-primary/10" },
+  { id: "interested", label: "Interested", color: "bg-warning/10" },
+  { id: "offered", label: "Offered", color: "bg-warning/10" },
+  { id: "committed", label: "Committed", color: "bg-success/10" },
+  { id: "not_a_fit", label: "Not a Fit", color: "bg-destructive/10" },
 ];
 
 interface Props {
@@ -221,7 +221,7 @@ function BoardCard({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold truncate">{name}</p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ap?.grad_year ? `'${String(ap.grad_year).slice(2)}` : ""}{" "}
             {ap?.best_2k ? fmtSeconds(ap.best_2k.time_seconds) : ""}
           </p>
@@ -229,7 +229,7 @@ function BoardCard({
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); setNotesOpen(!notesOpen); }}
-        className="mt-1.5 flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+        className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
       >
         <ChevronDown className={`h-3 w-3 transition-transform ${notesOpen ? "rotate-180" : ""}`} />
         {entry.notes ? "Notes" : "Add notes"}

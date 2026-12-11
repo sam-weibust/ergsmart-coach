@@ -11,7 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Trophy, Loader2, Wand2, Save, Download, AlertTriangle } from "lucide-react";
+import { Trophy, Loader2, Wand2, Save, Download, AlertTriangle } from "@/lib/icons";
 import { BOAT_CLASSES, displayName, sortSeats } from "./constants";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";

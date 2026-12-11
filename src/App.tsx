@@ -16,14 +16,13 @@ import CoachPage from "./pages/CoachPage";
 import Auth from "./pages/Auth";
 import AthleteProfile from "./pages/AthleteProfile";
 import Concept2Callback from "./pages/Concept2Callback";
-import WhoopCallback from "./pages/WhoopCallback";
 import DirectoryPage from "./pages/DirectoryPage";
-import PersonalRecordsPage from "./pages/PersonalRecordsPage";
+import TodayRedirect from "./components/routing/TodayRedirect";
+import { getRoleHomePath } from "./components/routing/roleHome";
 import NotFound from "./pages/NotFound";
 import RegattaPage from "./pages/RegattaPage";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
-import LeaderboardPage from "./pages/LeaderboardPage";
 import PricingPage from "./pages/PricingPage";
 import Coaches from "./pages/Coaches";
 import TeamPortalPage from "./pages/TeamPortalPage";
@@ -35,6 +34,7 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import { c2Callback, whoopCallback } from "@/lib/api";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { colors } from "@/lib/design-system";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -50,13 +50,38 @@ const queryClient = new QueryClient({
 
 const isNative = Capacitor.isNativePlatform();
 
+// Routes for features removed in the team-first rework. Old links redirect to Today instead of 404ing.
+const RETIRED_PATHS = [
+  "/leaderboard",
+  "/auth/whoop/callback",
+  "/athlete/:username/prs",
+  "/calculators",
+  "/live",
+  "/live-erg",
+  "/nutrition",
+  "/recovery",
+  "/predictor",
+  "/whoop",
+  "/compare",
+  "/chat",
+  "/ai",
+  "/critique",
+  "/h2h",
+  "/friends",
+  "/community",
+  "/challenges",
+  "/achievements",
+  "/meal-plan",
+  "/wellness",
+];
+
 function Splash() {
   return (
     <div
       style={{
         position: "fixed",
         inset: 0,
-        background: "#FFFFFF",
+        background: colors.canvas,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -66,7 +91,7 @@ function Splash() {
       <img
         src={crewsyncLogo}
         alt="CrewSync"
-        style={{ width: 96, height: 96, borderRadius: 20, boxShadow: "0 .25rem 1.25rem 0 rgba(0,0,0,.2)" }}
+        style={{ width: 96, height: 96, borderRadius: 20, boxShadow: "var(--shadow-raised)" }}
       />
     </div>
   );
@@ -179,7 +204,7 @@ function AppRouter() {
     const isCallbackPath = window.location.pathname.startsWith("/auth/") && window.location.pathname.endsWith("/callback");
 
     // Public routes that should never auto-redirect to dashboard, even when logged in.
-    const PUBLIC_PREFIXES = ["/team/", "/recruit/", "/athlete/", "/leaderboard", "/pricing", "/privacy", "/terms", "/directory", "/coaches"];
+    const PUBLIC_PREFIXES = ["/team/", "/recruit/", "/athlete/", "/pricing", "/privacy", "/terms", "/directory", "/coaches"];
     const isPublicPath = PUBLIC_PREFIXES.some(p => window.location.pathname.startsWith(p));
 
     // Check 30-day inactivity — force re-auth if last_active_at is stale.
@@ -200,12 +225,7 @@ function AppRouter() {
       // covers OAuth and email-confirm sign-ins, which never return to Auth.tsx.
       const next = consumeAuthNext();
       if (next) return next;
-      try {
-        const { data: p } = await supabase.from("profiles").select("user_type, role").eq("id", userId).maybeSingle();
-        const role = (p as any)?.user_type || (p as any)?.role;
-        if (role === "coach" || role === "head_coach") return "/teams/today";
-      } catch {}
-      return "/dashboard";
+      return getRoleHomePath(userId);
     };
 
     // Fast session check — reads from localStorage, resolves in <50ms typically.
@@ -265,14 +285,15 @@ function AppRouter() {
           does not satisfy. */}
       <Route path="/auth/signup" element={<Auth defaultTab="signup" />} />
       <Route path="/athlete/:username" element={<AthleteProfile />} />
-      <Route path="/athlete/:username/prs" element={<PersonalRecordsPage />} />
       <Route path="/directory" element={<DirectoryPage />} />
       <Route path="/auth/concept2/callback" element={<Concept2Callback />} />
-      <Route path="/auth/whoop/callback" element={<WhoopCallback />} />
       <Route path="/regatta/:id" element={<RegattaPage />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
-      <Route path="/leaderboard" element={<LeaderboardPage />} />
+      {/* Retired individual/social routes: send old links to the role-based Today view. */}
+      {RETIRED_PATHS.map((path) => (
+        <Route key={path} path={path} element={<TodayRedirect />} />
+      ))}
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/coaches" element={<Coaches />} />
       <Route path="/team/:slug" element={<TeamPortalPage />} />

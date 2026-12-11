@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
-import { Loader2, Wand2, Download, ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
+import { Loader2, Wand2, Download, ChevronDown, ChevronRight, RefreshCw } from "@/lib/icons";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ function renderSessionBlock(session: any, label?: string) {
   if (!hasContent) return null;
   return (
     <div className={cn("space-y-1 text-xs", label ? "mt-2 pt-2 border-t border-dashed border-border/60 opacity-75" : "")}>
-      {label && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{label}</p>}
+      {label && <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{label}</p>}
       {SESSION_FIELDS.map(({ key, label: fieldLabel }) => (
         <div key={key} className="flex gap-2">
           <span className="text-muted-foreground font-medium w-16 shrink-0">{fieldLabel}:</span>
@@ -319,7 +319,7 @@ const TeamTrainingPlanSection = ({ teamId, teamName, isCoach }: Props) => {
                           >
                             <div className="flex items-center gap-2 mb-2">
                               <p className="text-sm font-semibold">{day.day || `Day ${di + 1}`}</p>
-                              {isRest && <Badge className="text-xs bg-green-100 text-green-800 border-green-200">Rest Day</Badge>}
+                              {isRest && <Badge className="text-xs bg-success/10 text-success border-success/30">Rest Day</Badge>}
                             </div>
                             {renderSessionBlock(day.required)}
                             {day.optional && renderSessionBlock(day.optional, `Optional — ${day.optional.type || "UT2"}`)}

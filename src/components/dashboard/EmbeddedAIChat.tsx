@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Trash2, ChevronDown } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trash2, ChevronDown } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 import { getSessionUser } from '@/lib/getUser';
 import { edgeFetch } from "@/lib/api";
@@ -154,7 +154,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
   return (
     <div className="flex flex-col h-full bg-card border border-border rounded-xl overflow-hidden" style={{ touchAction: "manipulation" }}>
       {/* AI Disclaimer */}
-      <div className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-800 text-[10px] text-blue-700 dark:text-blue-400 text-center">
+      <div className="px-3 py-1.5 bg-primary/10 border-b border-primary/30 text-xs text-foreground text-center">
         AI-generated advice only. Consult a qualified coach. Not responsible for injuries.
       </div>
       {/* Header */}
@@ -164,18 +164,18 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
             <Sparkles className="h-3.5 w-3.5 text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">AI Coach</p>
-            <p className="text-[10px] text-white/50">Powered by Claude</p>
+            <p className="text-sm font-semibold text-foreground">AI Coach</p>
+            <p className="text-xs text-subtle">Powered by Claude</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
-            <Button onClick={clearHistory} variant="ghost" size="icon" className="h-7 w-7 text-white/50 hover:text-white hover:bg-white/10">
+            <Button onClick={clearHistory} variant="ghost" size="icon" className="h-7 w-7 text-subtle hover:text-foreground hover:bg-foreground/10">
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           )}
           {collapsible && (
-            <Button onClick={() => setCollapsed(!collapsed)} variant="ghost" size="icon" className="h-7 w-7 text-white/50 hover:text-white hover:bg-white/10">
+            <Button onClick={() => setCollapsed(!collapsed)} variant="ghost" size="icon" className="h-7 w-7 text-subtle hover:text-foreground hover:bg-foreground/10">
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} />
             </Button>
           )}
@@ -209,9 +209,9 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
                         <Bot className="h-3 w-3 text-primary" />
                       </div>
                     )}
-                    <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                    <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
                       {msg.role === "assistant" ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none text-xs leading-relaxed">
+                        <div className="prose prose-sm prose-invert max-w-none text-xs leading-relaxed">
                           <ReactMarkdown>{msg.content}</ReactMarkdown>
                         </div>
                       ) : (
@@ -230,7 +230,7 @@ const EmbeddedAIChat = ({ greeting, collapsible = false }: EmbeddedAIChatProps) 
                     <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <Bot className="h-3 w-3 text-primary" />
                     </div>
-                    <div className="bg-muted rounded-2xl px-3 py-2">
+                    <div className="bg-muted rounded-xl px-3 py-2">
                       <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                     </div>
                   </div>

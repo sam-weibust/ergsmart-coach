@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, Wind, Waves, TrendingUp, TrendingDown } from "lucide-react";
+import { ChevronDown, ChevronUp, Wind, Waves, TrendingUp, TrendingDown } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 interface Props {
@@ -118,7 +118,7 @@ const WorkoutHistory = ({ teamId, isCoach, profile, teamMembers, boats = [] }: P
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {delta !== null && (
-                      <span className={`text-xs flex items-center gap-0.5 font-medium ${delta < 0 ? "text-green-600" : "text-red-500"}`}>
+                      <span className={`text-xs flex items-center gap-0.5 font-medium ${delta < 0 ? "text-success" : "text-foreground"}`}>
                         {delta < 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                         {Math.abs(delta).toFixed(1)}s/500m {delta < 0 ? "faster" : "slower"}
                       </span>
@@ -169,12 +169,12 @@ const WorkoutHistory = ({ teamId, isCoach, profile, teamMembers, boats = [] }: P
                           return (
                             <div
                               key={i}
-                              className={`p-2 rounded-lg text-xs text-center ${faster ? "bg-green-100 dark:bg-green-900/30" : slower ? "bg-red-100 dark:bg-red-900/30" : "bg-muted/50"}`}
+                              className={`p-2 rounded-lg text-xs text-center ${faster ? "bg-success/10" : slower ? "bg-destructive/10" : "bg-muted/50"}`}
                             >
                               <p className="text-muted-foreground mb-0.5">{(i + 1) * 500}m</p>
                               <p className="font-mono font-medium">{formatSplitSec(sp.split_seconds)}</p>
                               {diff !== null && (
-                                <p className={`text-[10px] mt-0.5 ${faster ? "text-green-700 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                                <p className={`text-xs mt-0.5 ${faster ? "text-success" : "text-foreground"}`}>
                                   {diff < 0 ? "▲" : "▼"} {Math.abs(diff).toFixed(1)}s
                                 </p>
                               )}
@@ -187,7 +187,7 @@ const WorkoutHistory = ({ teamId, isCoach, profile, teamMembers, boats = [] }: P
 
                   {/* Lineup comparison summary */}
                   {delta !== null && prev && (
-                    <div className={`text-xs p-2 rounded-lg ${delta < 0 ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300" : "bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300"}`}>
+                    <div className={`text-xs p-2 rounded-lg ${delta < 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-foreground"}`}>
                       This lineup is <strong>{Math.abs(delta).toFixed(1)}s/500m {delta < 0 ? "faster" : "slower"}</strong> than last time ({new Date(prev.result_date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}).
                     </div>
                   )}

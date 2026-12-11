@@ -6,13 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Globe, Palette, Sparkles } from "lucide-react";
+import { Upload, Globe, Palette, Sparkles } from "@/lib/icons";
+import { colors } from "@/lib/design-system";
 
 function BetaBadge() {
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full font-semibold">
+    <span className="inline-flex items-center gap-1 text-xs bg-warning/10 text-warning border border-warning/30 px-2 py-0.5 rounded-full font-semibold">
       <Sparkles className="h-2.5 w-2.5" />
-      Free During Beta · Elite Team Fall 2026
+      Free for now
     </span>
   );
 }
@@ -40,7 +41,7 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
         .eq("id", teamId)
         .maybeSingle();
       if (data) {
-        setColorInput(data.primary_color || "#1A1A2E");
+        setColorInput(data.primary_color || colors.accent);
         setSlugInput(data.slug || "");
         setDescInput(data.portal_description || "");
       }
@@ -102,7 +103,7 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
 
   if (isLoading) return <div className="text-sm text-muted-foreground p-4">Loading…</div>;
 
-  const color = colorInput || "#1A1A2E";
+  const color = colorInput || colors.accent;
 
   return (
     <div className="space-y-6">
@@ -114,21 +115,22 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
         <BetaBadge />
       </div>
 
-      {/* Preview strip */}
+      {/* Preview strip: the team color is shown only as a stripe (data-driven
+          swatch), never behind text, so any chosen color stays readable. */}
       <div
-        className="rounded-xl p-4 flex items-center gap-3"
-        style={{ background: color }}
+        className="rounded-xl p-4 flex items-center gap-3 bg-surface-2 border-l-4"
+        style={{ borderLeftColor: color }}
       >
         {team?.logo_url ? (
-          <img src={team.logo_url} alt="Team logo" className="h-12 w-12 rounded-lg object-cover bg-white" />
+          <img src={team.logo_url} alt="Team logo" className="h-12 w-12 rounded-lg object-cover bg-surface-2" />
         ) : (
-          <div className="h-12 w-12 rounded-lg bg-white/20 flex items-center justify-center text-white text-xl font-black">
+          <div className="h-12 w-12 rounded-lg bg-foreground/20 flex items-center justify-center text-foreground text-xl font-bold">
             {team?.name?.[0] || "T"}
           </div>
         )}
         <div>
-          <p className="text-white font-bold text-base">{team?.name}</p>
-          <p className="text-white/60 text-xs">Team portal preview</p>
+          <p className="text-foreground font-bold text-base">{team?.name}</p>
+          <p className="text-muted-foreground text-xs">Team portal preview</p>
         </div>
       </div>
 
@@ -186,7 +188,7 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
               value={colorInput}
               disabled={!isCoach}
               onChange={(e) => setColorInput(e.target.value)}
-              placeholder="#1A1A2E"
+              placeholder="#RRGGBB"
               className="w-32 font-mono text-sm"
             />
             <Button
@@ -197,7 +199,7 @@ export default function TeamBrandingSection({ teamId, isCoach }: Props) {
               Save Color
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Applied to team header, lineup cards, leaderboard, and message board</p>
+          <p className="text-xs text-muted-foreground">Shown as a stripe under the team header and on the public team portal</p>
         </div>
 
         {/* Slug / portal URL */}

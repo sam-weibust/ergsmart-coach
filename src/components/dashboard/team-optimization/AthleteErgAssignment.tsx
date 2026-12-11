@@ -13,10 +13,11 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import {
-  ArrowLeft, Clock, Target, Dumbbell, Bluetooth, ClipboardList,
+  ArrowLeft, Clock, Target, Dumbbell, ClipboardList,
   CheckCircle2, ChevronDown, ChevronUp
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatSplit } from "./constants";
+import { chart, colors } from "@/lib/design-system";
 
 function secondsToStr(s: number | null | undefined): string {
   if (!s) return "";
@@ -189,12 +190,6 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
     setPieceEntries(prev => prev.map((e, i) => i === idx ? { ...e, [field]: value } : e));
   };
 
-  const launchPM5 = () => {
-    window.dispatchEvent(new CustomEvent("navigate_to_live_erg", {
-      detail: { assignmentId: assignment.id, pieces: assignment.pieces || [] },
-    }));
-  };
-
   // ── Success screen ─────────────────────────────────────────────────────────
   if (view === "success") {
     return (
@@ -205,8 +200,8 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
           </button>
         </div>
         <div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
-          <div className="h-16 w-16 rounded-full bg-green-500/20 flex items-center justify-center">
-            <CheckCircle2 className="h-8 w-8 text-green-400" />
+          <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
+            <CheckCircle2 className="h-8 w-8 text-success" />
           </div>
           <div>
             <h2 className="text-lg font-bold">Workout Logged!</h2>
@@ -281,9 +276,9 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
                               const type = target.target_split_type ?? "exact";
                               if (type === "relative_2k" && my2kPaceSeconds === null) {
                                 const off = target.target_split_offset_seconds ?? 0;
-                                return <span className="text-yellow-400 ml-1 font-normal">{off >= 0 ? `2K + ${off}s` : `2K − ${Math.abs(off)}s`}</span>;
+                                return <span className="text-warning ml-1 font-normal">{off >= 0 ? `2K + ${off}s` : `2K − ${Math.abs(off)}s`}</span>;
                               }
-                              if (seconds) return <span className="text-blue-400 ml-1 font-normal">target: {formatSplit(seconds)}{label ? ` (${label})` : ""}</span>;
+                              if (seconds) return <span className="text-foreground ml-1 font-normal">target: {formatSplit(seconds)}{label ? ` (${label})` : ""}</span>;
                               return null;
                             })()}
                           </Label>
@@ -296,7 +291,7 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
                           <Label className="text-xs mb-1.5 block">
                             Stroke Rate
                             {target?.target_stroke_rate && (
-                              <span className="text-blue-400 ml-1 font-normal">
+                              <span className="text-foreground ml-1 font-normal">
                                 target: {target.target_stroke_rate}
                               </span>
                             )}
@@ -386,10 +381,10 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
         </div>
         {!resultLoading && myResult && (
           <Badge variant="outline" className={
-            completed ? "bg-green-500/20 text-green-400 border-green-500/30" :
-            myResult.status === "overdue" ? "bg-red-500/20 text-red-400 border-red-500/30" :
-            excused ? "bg-gray-500/20 text-gray-400 border-gray-500/30" :
-            "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+            completed ? "bg-success/20 text-success border-success/30" :
+            myResult.status === "overdue" ? "bg-destructive/20 text-foreground border-destructive/30" :
+            excused ? "bg-subtle/20 text-muted-foreground border-border-strong" :
+            "bg-warning/20 text-warning border-warning/30"
           }>
             {excused ? "Excused" : myResult.status}
           </Badge>
@@ -406,9 +401,9 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
 
       {/* Deadline */}
       {assignment.deadline && !completed && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-          <Clock className="h-4 w-4 text-yellow-400 shrink-0" />
-          <span className="text-sm text-yellow-400">{deadlineCountdown(assignment.deadline)}</span>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-warning/10 border border-warning/20">
+          <Clock className="h-4 w-4 text-warning shrink-0" />
+          <span className="text-sm text-warning">{deadlineCountdown(assignment.deadline)}</span>
         </div>
       )}
 
@@ -440,7 +435,7 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
                   const hasNoRecord = type === "relative_2k" && my2kPaceSeconds === null;
                   if (hasNoRecord) {
                     return (
-                      <div className="text-xs text-yellow-400">
+                      <div className="text-xs text-warning">
                         <span className="font-medium">
                           {(p.target_split_offset_seconds ?? 0) >= 0
                             ? `2K + ${p.target_split_offset_seconds ?? 0}s`
@@ -452,14 +447,14 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
                   }
                   if (!seconds) return null;
                   return (
-                    <div className="flex items-center gap-1.5 text-blue-400 text-xs font-medium">
+                    <div className="flex items-center gap-1.5 text-foreground text-xs font-medium">
                       <Target className="h-3.5 w-3.5 shrink-0" />
                       <span>Target {formatSplit(seconds)} /500m{label ? ` (${label})` : ""}</span>
                     </div>
                   );
                 })()}
                 {p.target_stroke_rate && (
-                  <div className="text-blue-400 text-xs font-medium">SR: {p.target_stroke_rate} spm</div>
+                  <div className="text-foreground text-xs font-medium">SR: {p.target_stroke_rate} spm</div>
                 )}
                 {p.rest_seconds && (
                   <div className="text-muted-foreground text-xs">Rest: {secondsToStr(p.rest_seconds)}</div>
@@ -471,32 +466,23 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
         ))}
       </div>
 
-      {/* Log buttons — only if not completed/excused */}
+      {/* Log button — only if not completed/excused. PM5 logging is hidden:
+          it never recorded against the assignment. Manual entry is the supported path. */}
       {!completed && !excused && (
         <div className="space-y-3 pt-2">
-          <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wide">Log This Workout</p>
-          <div className="flex gap-3">
-            <Button
-              className="flex-1 min-h-[52px] text-sm font-semibold flex-col gap-1 h-auto py-3"
-              onClick={launchPM5}
-            >
-              <Bluetooth className="h-5 w-5" />
-              <span>Log with PM5</span>
-            </Button>
-            <Button
-              variant="outline"
-              className="flex-1 min-h-[52px] text-sm font-semibold flex-col gap-1 h-auto py-3"
-              onClick={() => setView("log_manual")}
-            >
-              <ClipboardList className="h-5 w-5" />
-              <span>Log Manually</span>
-            </Button>
-          </div>
+          <p className="text-xs text-muted-foreground text-center font-medium uppercase tracking-wider">Log This Workout</p>
+          <Button
+            className="w-full min-h-[52px] text-sm font-semibold gap-2"
+            onClick={() => setView("log_manual")}
+          >
+            <ClipboardList className="h-5 w-5" />
+            <span>Enter Your Results</span>
+          </Button>
         </div>
       )}
 
       {excused && (
-        <div className="flex items-center gap-2 px-3 py-3 rounded-lg bg-gray-500/10 border border-gray-500/20 text-sm text-gray-400">
+        <div className="flex items-center gap-2 px-3 py-3 rounded-lg bg-subtle/10 border border-border-strong text-sm text-muted-foreground">
           This workout is marked as excused.
         </div>
       )}
@@ -518,7 +504,7 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
                   {target && (() => {
                     const { seconds, label } = resolveTarget(target);
                     if (!seconds) return null;
-                    return <span className="text-blue-400 text-xs">target: {formatSplit(seconds)}{label ? ` (${label})` : ""}</span>;
+                    return <span className="text-foreground text-xs">target: {formatSplit(seconds)}{label ? ` (${label})` : ""}</span>;
                   })()}
                   {avgRow && (
                     <span className="text-muted-foreground text-xs ml-auto">avg: {formatSplit(Number(avgRow.avg_split_seconds))}</span>
@@ -531,14 +517,14 @@ export default function AthleteErgAssignment({ assignment, profile, onBack }: Pr
           {chartData.some(d => d.mine !== null) && (
             <ResponsiveContainer width="100%" height={180}>
               <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 4, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                 <XAxis dataKey="piece" tick={{ fontSize: 10 }} label={{ value: "Piece", position: "insideBottom", offset: -2, fontSize: 10 }} />
                 <YAxis reversed tickFormatter={formatSplit} tick={{ fontSize: 9 }} width={48} />
                 <Tooltip formatter={(v: any) => formatSplit(v)} labelFormatter={(l) => `Piece ${l}`} />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
-                <Line type="monotone" dataKey="mine" stroke="#60a5fa" strokeWidth={2} dot={{ r: 3 }} name="You" connectNulls />
+                <Line type="monotone" dataKey="mine" stroke={chart.primary} strokeWidth={2} dot={{ r: 3 }} name="You" connectNulls />
                 {teamAverage.length > 0 && (
-                  <Line type="monotone" dataKey="avg" stroke="#ffffff80" strokeWidth={2} strokeDasharray="5 3" dot={false} name="Team Avg" connectNulls />
+                  <Line type="monotone" dataKey="avg" stroke={colors.textSecondary} strokeWidth={2} strokeDasharray="5 3" dot={false} name="Team Avg" connectNulls />
                 )}
               </LineChart>
             </ResponsiveContainer>

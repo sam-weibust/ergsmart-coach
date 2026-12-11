@@ -24,8 +24,10 @@ export interface AthleteTabProps {
   /** Active team display name, or null when not on a team. */
   teamName: string | null;
   /**
-   * Team primary color hex (e.g. "#1A1A2E"). Falls back to the CrewSync default
-   * color when the athlete has no team. Use for active states / accents.
+   * Team primary color hex, as stored by the coach. Falls back to the design
+   * system accent when the athlete has no team. Data only: never use it as a
+   * text, icon, or UI-chrome color (it can be too dark to see on the dark
+   * theme). Active states use the accent token (text-primary / bg-primary).
    */
   teamColor: string;
   /** True when this user is a coxswain (drives Team-tab "Log Practice" button etc). */

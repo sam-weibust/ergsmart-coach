@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Calendar, MapPin, Trophy, Search, Users, Flag, Download } from "lucide-react";
+import { Loader2, Calendar, MapPin, Trophy, Search, Users, Flag, Download } from "@/lib/icons";
 
 interface Regatta {
   id: string;
@@ -217,7 +217,7 @@ export default function RecentRegattas({ profile }: { profile: any }) {
                         </span>
                       )}
                       {races === 0 && entries === 0 && (
-                        <span className="text-muted-foreground/60 italic text-xs">Results not yet imported</span>
+                        <span className="text-subtle italic text-xs">Results not yet imported</span>
                       )}
                     </div>
                     {races === 0 && entries === 0 && (

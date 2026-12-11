@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trash2 } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 import { getSessionUser } from '@/lib/getUser';
 import { edgeFetch } from "@/lib/api";
@@ -253,14 +253,14 @@ const AskSection = () => {
                     )}
 
                     <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                      className={`max-w-[80%] rounded-xl px-4 py-3 ${
                         msg.role === "user"
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted"
                       }`}
                     >
                       {msg.role === "assistant" ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none">
+                        <div className="prose prose-sm prose-invert max-w-none">
                           <ReactMarkdown>{msg.content}</ReactMarkdown>
                         </div>
                       ) : (
@@ -284,7 +284,7 @@ const AskSection = () => {
                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                         <Bot className="h-4 w-4 text-primary" />
                       </div>
-                      <div className="bg-muted rounded-2xl px-4 py-3">
+                      <div className="bg-muted rounded-xl px-4 py-3">
                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                       </div>
                     </div>

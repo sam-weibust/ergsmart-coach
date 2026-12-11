@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { csToInterval, parseSplitInput } from "@/lib/ergFormat";
-import { Loader2, Plus, Trash2, Layers } from "lucide-react";
+import { Loader2, Plus, Trash2, Layers } from "@/lib/icons";
 
 interface MultiPieceSessionProps {
   profile: any;

@@ -1,11 +1,11 @@
 {
   "name": "CrewSync",
   "short_name": "CrewSync",
-  "description": "Train. Race. Recruit.",
+  "description": "The team platform for rowing programs. Workouts, lineups, attendance and team training plans in one place.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1a1a2e",
+  "background_color": "#08121F",
+  "theme_color": "#08121F",
   "orientation": "portrait",
   "icons": [
     {
@@ -27,21 +27,21 @@
       "sizes": "1290x2796",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Dashboard with erg stats and recovery score"
+      "label": "Coach Today view with the workout, lineups and attendance"
     },
     {
       "src": "/screenshots/live-erg.png",
       "sizes": "1290x2796",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Live PM5 tracking with force curves"
+      "label": "Team erg assignments and results"
     },
     {
       "src": "/screenshots/racing.png",
       "sizes": "1290x2796",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Head-to-head erg racing"
+      "label": "Team head-to-head racing on PM5s"
     }
   ],
   "categories": ["sports", "health"],

@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo, useCallback } from "react";
 import {
   PAD, buildIdealCurve, drawCurve, drawGrid, computeStats,
 } from "@/lib/forceCurveDraw";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface ForceCurveCanvasProps {
   currentCurve: number[];
@@ -37,8 +38,8 @@ function PeakForceSparkline({ allCurves }: { allCurves: number[][] }) {
 
     // Gradient fill
     const grad = ctx.createLinearGradient(0, padT, 0, padT + iH);
-    grad.addColorStop(0, "rgba(59,130,246,0.3)");
-    grad.addColorStop(1, "rgba(59,130,246,0)");
+    grad.addColorStop(0, withAlpha(colors.accent, 0.3));
+    grad.addColorStop(1, withAlpha(colors.accent, 0));
 
     ctx.beginPath();
     peaks.forEach((p, i) => {
@@ -54,7 +55,7 @@ function PeakForceSparkline({ allCurves }: { allCurves: number[][] }) {
 
     // Line
     ctx.beginPath();
-    ctx.strokeStyle = "#1A1A2E";
+    ctx.strokeStyle = colors.accent;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     peaks.forEach((p, i) => {
@@ -70,7 +71,7 @@ function PeakForceSparkline({ allCurves }: { allCurves: number[][] }) {
 
   return (
     <div className="px-4 pb-3">
-      <p className="text-[9px] text-muted-foreground uppercase tracking-widest mb-1">
+      <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
         Peak Force / Stroke — {allCurves.length} strokes
       </p>
       <canvas ref={canvasRef} width={600} height={48} className="w-full h-12 rounded" />
@@ -123,17 +124,17 @@ export default function ForceCurveCanvas({
     ctx.scale(dpr, dpr);
 
     // Background
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = colors.surface1;
     ctx.fillRect(0, 0, W, H);
 
     drawGrid(ctx, W, H, Math.round(maxN));
 
     // Ideal bell (muted gray dashed)
-    drawCurve(ctx, W, H, idealCurve, maxN, "#C9C9D4", 1.5, 0.7, true, [4, 4]);
+    drawCurve(ctx, W, H, idealCurve, maxN, colors.textSecondary, 1.5, 0.7, true, [4, 4]);
 
     // Session average (white dashed)
     if (avgCurve) {
-      drawCurve(ctx, W, H, avgCurve, maxN, "#8B8B9E", 1.5, 0.6, true, [6, 3]);
+      drawCurve(ctx, W, H, avgCurve, maxN, colors.textTertiary, 1.5, 0.6, true, [6, 3]);
     }
 
     // Previous stroke (blue 30% opacity)
@@ -146,20 +147,20 @@ export default function ForceCurveCanvas({
             return prevCurve[lo] + (prevCurve[hi] - prevCurve[lo]) * (t - lo);
           })
         : prevCurve;
-      drawCurve(ctx, W, H, resampled, maxN, "#1A1A2E", 2, 0.3);
+      drawCurve(ctx, W, H, resampled, maxN, colors.accent, 2, 0.3);
     }
 
     // Current stroke (bright blue solid)
-    drawCurve(ctx, W, H, currentCurve, maxN, "#1A1A2E", 2.5, 1);
+    drawCurve(ctx, W, H, currentCurve, maxN, colors.accent, 2.5, 1);
 
     // Legend
     const legendItems = [
-      { color: "#1A1A2E", alpha: 1, dash: false, label: "Current" },
-      { color: "#1A1A2E", alpha: 0.3, dash: false, label: "Previous" },
-      { color: "#8B8B9E", alpha: 0.6, dash: true, label: "Avg" },
-      { color: "#C9C9D4", alpha: 0.7, dash: true, label: "Ideal" },
+      { color: colors.accent, alpha: 1, dash: false, label: "Current" },
+      { color: colors.accent, alpha: 0.3, dash: false, label: "Previous" },
+      { color: colors.textTertiary, alpha: 0.6, dash: true, label: "Avg" },
+      { color: colors.textSecondary, alpha: 0.7, dash: true, label: "Ideal" },
     ];
-    ctx.font = "9px 'Inter', system-ui, sans-serif";
+    ctx.font = "9px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {
@@ -173,7 +174,7 @@ export default function ForceCurveCanvas({
       ctx.lineTo(lx + 16, PAD.top + 8);
       ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "#6B6B7D";
+      ctx.fillStyle = colors.textTertiary;
       ctx.fillText(item.label, lx + 20, PAD.top + 12);
       lx += 60;
     }
@@ -208,10 +209,10 @@ export default function ForceCurveCanvas({
   const stats = useMemo(() => computeStats(currentCurve, driveTime, recoveryTime), [currentCurve, driveTime, recoveryTime]);
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden" style={{ background: "#FFFFFF" }}>
+    <div className="rounded-lg border border-border overflow-hidden" style={{ background: colors.surface1 }}>
       {/* Header */}
       <div className="px-4 pt-3 pb-1 flex items-center justify-between">
-        <span className="text-xs text-muted-foreground uppercase tracking-widest">Force Curve</span>
+        <span className="text-xs text-muted-foreground uppercase tracking-wider">Force Curve</span>
         <span className="text-xs text-muted-foreground font-mono">{strokeCount} stroke{strokeCount !== 1 ? "s" : ""}</span>
       </div>
 
@@ -224,31 +225,31 @@ export default function ForceCurveCanvas({
 
       {/* Metrics row */}
       {stats && (
-        <div className="grid grid-cols-5 gap-px" style={{ background: "#E2E1E9" }}>
-          <div className="px-3 py-2.5 text-center" style={{ background: "#FFFFFF" }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
+        <div className="grid grid-cols-5 gap-px" style={{ background: colors.border }}>
+          <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
             <p className="text-sm font-bold text-foreground font-mono">{stats.peakForce}N</p>
           </div>
-          <div className="px-3 py-2.5 text-center" style={{ background: "#FFFFFF" }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Time to Peak</p>
+          <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Time to Peak</p>
             <p className="text-sm font-bold text-foreground font-mono">
               {stats.timeToPeak != null ? `${stats.timeToPeak}ms` : "--"}
             </p>
           </div>
-          <div className="px-3 py-2.5 text-center" style={{ background: "#FFFFFF" }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Drive Efficiency</p>
+          <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Drive Efficiency</p>
             <p className="text-sm font-bold text-foreground font-mono">{stats.driveEfficiency}%</p>
           </div>
-          <div className="px-3 py-2.5 text-center" style={{ background: "#FFFFFF" }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
+          <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
             <p className={`text-sm font-bold font-mono ${stats.smoothness >= 7 ? "text-[rgb(var(--success))]" : stats.smoothness >= 5 ? "text-[rgb(var(--warning))]" : "text-destructive"}`}>
               {stats.smoothness}/10
             </p>
           </div>
-          <div className="px-3 py-2.5 text-center" style={{ background: "#FFFFFF" }}>
-            <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Catch Slip</p>
+          <div className="px-3 py-2.5 text-center" style={{ background: colors.surface1 }}>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Catch Slip</p>
             {stats.catchSlip ? (
-              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-destructive/10 text-destructive border border-destructive/30">
+              <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-destructive/10 text-destructive border border-destructive/30">
                 SLIP
               </span>
             ) : (

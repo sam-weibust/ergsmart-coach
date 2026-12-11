@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { TimeInput } from "@/components/ui/TimeInput";
 import { useToast } from "@/hooks/use-toast";
-import { X, Plus, GripVertical, ChevronUp, ChevronDown, Dumbbell } from "lucide-react";
+import { X, Plus, GripVertical, ChevronUp, ChevronDown, Dumbbell } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 const PIECE_TYPES = ["Steady State", "Intervals", "Test", "Rate Work", "Custom"] as const;
@@ -335,7 +335,7 @@ const ErgWorkoutBuilder = ({ teamId, teamMembers, profile, boats, onClose, editA
                         </Label>
                         <button
                           onClick={() => updatePiece(idx, "use_distance", !piece.use_distance)}
-                          className="text-[10px] text-primary underline"
+                          className="text-xs text-primary underline"
                         >
                           {piece.use_distance ? "→ Time" : "→ Distance"}
                         </button>
@@ -357,7 +357,7 @@ const ErgWorkoutBuilder = ({ teamId, teamMembers, profile, boats, onClose, editA
                     <div className="col-span-2">
                       <div className="flex items-center gap-2 mb-1.5">
                         <Label className="text-xs">Target Split /500m</Label>
-                        <div className="flex rounded overflow-hidden border border-input text-[10px] ml-auto">
+                        <div className="flex rounded overflow-hidden border border-input text-xs ml-auto">
                           {(["exact", "relative_2k"] as const).map(mode => (
                             <button
                               key={mode}
@@ -417,7 +417,7 @@ const ErgWorkoutBuilder = ({ teamId, teamMembers, profile, boats, onClose, editA
                         </div>
                       )}
                       {piece.target_split_type === "relative_2k" && piece.target_split_offset_seconds !== null && (
-                        <p className="text-[10px] text-muted-foreground mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                           {piece.target_split_offset_seconds > 0
                             ? `2K + ${piece.target_split_offset_seconds}s (slower than 2K pace)`
                             : piece.target_split_offset_seconds < 0

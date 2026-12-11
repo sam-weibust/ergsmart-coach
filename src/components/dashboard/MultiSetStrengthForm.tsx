@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Trash2, Sparkles, Dumbbell } from "lucide-react";
+import { Loader2, Plus, Trash2, Sparkles, Dumbbell } from "@/lib/icons";
 import { WorkoutFeedback } from "./WorkoutFeedback";
 
 interface Exercise {

@@ -1,4 +1,5 @@
 import { useRef, useEffect, useMemo, useState, useCallback } from "react";
+import { colors, withAlpha } from "@/lib/design-system";
 
 interface ForceCurvePostWorkoutProps {
   forceCurves: number[][];
@@ -58,14 +59,14 @@ function drawCurveOnCanvas(
 function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, maxN: number) {
   const iW = W - PAD.left - PAD.right;
   const iH = H - PAD.top - PAD.bottom;
-  ctx.strokeStyle = "#1e2d45";
+  ctx.strokeStyle = colors.borderStrong;
   ctx.lineWidth = 1;
 
   for (let i = 0; i <= 4; i++) {
     const y = PAD.top + (iH * i) / 4;
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + iW, y); ctx.stroke();
-    ctx.fillStyle = "#4b6080";
-    ctx.font = "10px 'Inter', system-ui, sans-serif";
+    ctx.fillStyle = colors.textTertiary;
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(`${Math.round(maxN * (1 - i / 4))}N`, PAD.left - 6, y + 3.5);
   }
@@ -73,13 +74,13 @@ function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, m
   for (const pct of xTicks) {
     const x = PAD.left + (iW * pct) / 100;
     ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, PAD.top + iH); ctx.stroke();
-    ctx.fillStyle = "#4b6080";
-    ctx.font = "10px 'Inter', system-ui, sans-serif";
+    ctx.fillStyle = colors.textTertiary;
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${pct}%`, x, PAD.top + iH + 16);
   }
-  ctx.fillStyle = "#6B6B7D";
-  ctx.font = "10px 'Inter', system-ui, sans-serif";
+  ctx.fillStyle = colors.textTertiary;
+  ctx.font = "10px 'Archivo', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Drive Phase", PAD.left + iW / 2, H - 4);
   ctx.save();
@@ -138,46 +139,46 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(dpr, dpr);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = colors.surface1;
     ctx.fillRect(0, 0, W, H);
 
     drawGridOnCanvas(ctx, W, H, Math.round(maxN));
 
     // Ideal (gray dashed)
-    drawCurveOnCanvas(ctx, W, H, idealCurve, maxN, "#C9C9D4", 1.5, 0.6, true, [4, 4]);
+    drawCurveOnCanvas(ctx, W, H, idealCurve, maxN, colors.textSecondary, 1.5, 0.6, true, [4, 4]);
 
     // Average (white dashed)
-    drawCurveOnCanvas(ctx, W, H, avgCurve, maxN, "#8B8B9E", 2, 0.7, true, [6, 3]);
+    drawCurveOnCanvas(ctx, W, H, avgCurve, maxN, colors.textTertiary, 2, 0.7, true, [6, 3]);
 
     // Worst stroke (red)
     if (normalized[worstIdx]) {
-      drawCurveOnCanvas(ctx, W, H, normalized[worstIdx], maxN, "#ef4444", 2, 0.8);
+      drawCurveOnCanvas(ctx, W, H, normalized[worstIdx], maxN, colors.danger, 2, 0.8);
     }
 
     // Best stroke (gold)
     if (normalized[bestIdx]) {
-      drawCurveOnCanvas(ctx, W, H, normalized[bestIdx], maxN, "#f59e0b", 2, 0.9);
+      drawCurveOnCanvas(ctx, W, H, normalized[bestIdx], maxN, colors.warning, 2, 0.9);
     }
 
     // Selected stroke (bright blue if not best/worst, else highlight)
     const isBest = scrubIdx === bestIdx;
     const isWorst = scrubIdx === worstIdx;
     if (!isBest && !isWorst && normalized[scrubIdx]) {
-      drawCurveOnCanvas(ctx, W, H, normalized[scrubIdx], maxN, "#1A1A2E", 2.5, 1);
+      drawCurveOnCanvas(ctx, W, H, normalized[scrubIdx], maxN, colors.accent, 2.5, 1);
     } else if (normalized[scrubIdx]) {
       // Draw selection indicator as thicker outline
-      const color = isBest ? "#f59e0b" : "#ef4444";
+      const color = isBest ? colors.warning : colors.danger;
       drawCurveOnCanvas(ctx, W, H, normalized[scrubIdx], maxN, color, 3, 1);
     }
 
     // Legend
     const legendItems = [
-      { color: "#1A1A2E", dash: false, label: "Selected" },
-      { color: "#f59e0b", dash: false, label: "Best" },
-      { color: "#ef4444", dash: false, label: "Worst" },
-      { color: "#8B8B9E", dash: true, label: "Avg" },
+      { color: colors.accent, dash: false, label: "Selected" },
+      { color: colors.warning, dash: false, label: "Best" },
+      { color: colors.danger, dash: false, label: "Worst" },
+      { color: colors.textTertiary, dash: true, label: "Avg" },
     ];
-    ctx.font = "9px 'Inter', system-ui, sans-serif";
+    ctx.font = "9px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {
@@ -191,7 +192,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
       ctx.lineTo(lx + 16, PAD.top + 8);
       ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "#6B6B7D";
+      ctx.fillStyle = colors.textTertiary;
       ctx.fillText(item.label, lx + 20, PAD.top + 12);
       lx += 58;
     }
@@ -238,13 +239,13 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
     // Background selected highlight
     const sx = pL + (scrubIdx / (peaks.length - 1)) * iW;
-    ctx.fillStyle = "rgba(59,130,246,0.15)";
+    ctx.fillStyle = withAlpha(colors.accent, 0.15);
     ctx.fillRect(sx - 2, pT, 4, iH);
 
     // Gradient fill
     const grad = ctx.createLinearGradient(0, pT, 0, pT + iH);
-    grad.addColorStop(0, "rgba(59,130,246,0.25)");
-    grad.addColorStop(1, "rgba(59,130,246,0)");
+    grad.addColorStop(0, withAlpha(colors.accent, 0.25));
+    grad.addColorStop(1, withAlpha(colors.accent, 0));
     ctx.beginPath();
     peaks.forEach((p, i) => {
       const x = pL + (i / (peaks.length - 1)) * iW;
@@ -259,7 +260,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
     // Line
     ctx.beginPath();
-    ctx.strokeStyle = "#1A1A2E";
+    ctx.strokeStyle = colors.accent;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
     peaks.forEach((p, i) => {
@@ -277,7 +278,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
       if (i === bestIdx || i === worstIdx || i === scrubIdx) {
         ctx.beginPath();
         ctx.arc(x, y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = i === bestIdx ? "#f59e0b" : i === worstIdx ? "#ef4444" : "#ffffff";
+        ctx.fillStyle = i === bestIdx ? colors.warning : i === worstIdx ? colors.danger : colors.accent;
         ctx.fill();
       }
     });
@@ -302,10 +303,10 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
         Force Curve Analysis — {forceCurves.length} strokes
       </p>
-      <div className="rounded-lg border border-border overflow-hidden" style={{ background: "#FFFFFF" }}>
+      <div className="rounded-lg border border-border overflow-hidden" style={{ background: colors.surface1 }}>
         {/* Main chart */}
         <canvas
           ref={canvasRef}
@@ -315,25 +316,25 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
 
         {/* Stroke stats */}
         {selectedStats && (
-          <div className="grid grid-cols-4 gap-px" style={{ background: "#E2E1E9" }}>
-            <div className="px-3 py-2 text-center" style={{ background: "#FFFFFF" }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Stroke</p>
+          <div className="grid grid-cols-4 gap-px" style={{ background: colors.border }}>
+            <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Stroke</p>
               <p className="text-sm font-bold font-mono" style={{
-                color: selectedStats.tag === "Best" ? "#f59e0b" : selectedStats.tag === "Worst" ? "#ef4444" : "#ffffff"
+                color: selectedStats.tag === "Best" ? colors.warning : selectedStats.tag === "Worst" ? colors.danger : colors.textSecondary
               }}>
                 {scrubIdx + 1}{selectedStats.tag ? ` · ${selectedStats.tag}` : ""}
               </p>
             </div>
-            <div className="px-3 py-2 text-center" style={{ background: "#FFFFFF" }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
+            <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Peak Force</p>
               <p className="text-sm font-bold text-foreground font-mono">{selectedStats.peak}N</p>
             </div>
-            <div className="px-3 py-2 text-center" style={{ background: "#FFFFFF" }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Efficiency</p>
+            <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Efficiency</p>
               <p className="text-sm font-bold text-foreground font-mono">{selectedStats.eff}%</p>
             </div>
-            <div className="px-3 py-2 text-center" style={{ background: "#FFFFFF" }}>
-              <p className="text-[9px] text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
+            <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Smoothness</p>
               <p className={`text-sm font-bold font-mono ${selectedStats.smooth >= 7 ? "text-[rgb(var(--success))]" : selectedStats.smooth >= 5 ? "text-[rgb(var(--warning))]" : "text-destructive"}`}>
                 {selectedStats.smooth}/10
               </p>
@@ -342,8 +343,8 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
         )}
 
         {/* Sparkline + scrubber */}
-        <div className="px-4 pb-4 pt-3" style={{ background: "#FFFFFF" }}>
-          <p className="text-[9px] text-muted-foreground uppercase tracking-widest mb-2">
+        <div className="px-4 pb-4 pt-3" style={{ background: colors.surface1 }}>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
             Peak Force Per Stroke — drag to scrub
           </p>
           <canvas
@@ -364,19 +365,19 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
                 max={forceCurves.length - 1}
                 value={scrubIdx}
                 onChange={e => setScrubIdx(Number(e.target.value))}
-                className="flex-1 accent-blue-500"
+                className="flex-1 accent-primary"
                 style={{ height: 4 }}
               />
               <div className="flex gap-2 shrink-0">
                 <button
                   onClick={() => setScrubIdx(bestIdx)}
-                  className="text-[10px] px-2 py-0.5 rounded border border-yellow-700/40 text-[rgb(var(--warning))] hover:bg-yellow-900/30 transition-colors"
+                  className="text-xs px-2 py-0.5 rounded border border-warning/40 text-[rgb(var(--warning))] hover:bg-warning/20 transition-colors"
                 >
                   Best
                 </button>
                 <button
                   onClick={() => setScrubIdx(worstIdx)}
-                  className="text-[10px] px-2 py-0.5 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+                  className="text-xs px-2 py-0.5 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
                 >
                   Worst
                 </button>

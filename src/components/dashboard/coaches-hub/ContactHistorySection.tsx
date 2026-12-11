@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Mail, User } from "lucide-react";
+import { Loader2, Mail, User } from "@/lib/icons";
 
 interface Props {
   coachId: string;
@@ -9,8 +9,8 @@ interface Props {
 
 const STATUS_COLORS: Record<string, string> = {
   sent: "bg-muted text-muted-foreground",
-  replied: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  no_response: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+  replied: "bg-success/10 text-success",
+  no_response: "bg-destructive/10 text-foreground",
 };
 
 export function ContactHistorySection({ coachId }: Props) {
@@ -69,10 +69,10 @@ export function ContactHistorySection({ coachId }: Props) {
             {contact.subject && <p className="text-xs text-muted-foreground truncate">{contact.subject}</p>}
           </div>
           <div className="text-right shrink-0 space-y-1">
-            <Badge className={`text-[10px] ${STATUS_COLORS[contact.status] ?? "bg-muted"}`}>
+            <Badge className={`text-xs ${STATUS_COLORS[contact.status] ?? "bg-muted"}`}>
               {contact.status?.replace("_", " ") ?? "sent"}
             </Badge>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {new Date(contact.contacted_at).toLocaleDateString()}
             </p>
           </div>

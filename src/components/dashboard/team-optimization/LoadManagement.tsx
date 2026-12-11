@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Activity, Loader2, Wand2, AlertTriangle } from "lucide-react";
+import { Plus, Activity, Loader2, Wand2, AlertTriangle } from "@/lib/icons";
 import { getFatigueColor, displayName } from "./constants";
 import { cn } from "@/lib/utils";
 
@@ -255,7 +255,7 @@ const LoadManagement = ({ teamId, teamMembers, isCoach, profile }: Props) => {
                       return (
                         <td key={week} className="text-center py-1.5 px-1">
                           <div
-                            className={cn("rounded mx-auto w-8 h-7 flex items-center justify-center text-white font-bold text-xs", getFatigueColor(fatigue))}
+                            className={cn("rounded mx-auto w-8 h-7 flex items-center justify-center text-foreground font-bold text-xs", getFatigueColor(fatigue))}
                             title={fatigue != null ? `Fatigue: ${fatigue}, ${((log?.total_meters ?? 0) / 1000).toFixed(0)}km` : "No data"}
                           >
                             {fatigue ?? "—"}
@@ -306,7 +306,7 @@ const LoadManagement = ({ teamId, teamMembers, isCoach, profile }: Props) => {
                         <td className="py-2 px-2 text-right">{log.erg_meters ? (log.erg_meters / 1000).toFixed(0) : 0}</td>
                         <td className="py-2 px-2 text-right">{log.on_water_meters ? (log.on_water_meters / 1000).toFixed(0) : 0}</td>
                         <td className="py-2 px-2 text-center">
-                          <span className={cn("inline-flex items-center justify-center rounded w-7 h-6 text-xs font-bold text-white", getFatigueColor(log.fatigue_score))}>
+                          <span className={cn("inline-flex items-center justify-center rounded w-7 h-6 text-xs font-bold text-foreground", getFatigueColor(log.fatigue_score))}>
                             {log.fatigue_score ?? "—"}
                           </span>
                         </td>

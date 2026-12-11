@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trophy, Calendar, MapPin, Users, Clock, Search, CheckCircle2 } from "lucide-react";
+import { Loader2, Trophy, Calendar, MapPin, Users, Clock, Search, CheckCircle2 } from "@/lib/icons";
 
 interface Entry {
   id: string;
@@ -368,10 +368,10 @@ export default function RegattaPage() {
                                   <Clock className="h-2.5 w-2.5" />{entry.finish_time}
                                 </span>
                                 {entry.delta && entry.delta !== "+0:00.0" && (
-                                  <span className="text-[10px] text-muted-foreground/70 block">{entry.delta}</span>
+                                  <span className="text-xs text-subtle block">{entry.delta}</span>
                                 )}
                                 {entry.split && (
-                                  <span className="text-[10px] text-muted-foreground/70 block">{entry.split}/500m</span>
+                                  <span className="text-xs text-subtle block">{entry.split}/500m</span>
                                 )}
                               </div>
                             )}

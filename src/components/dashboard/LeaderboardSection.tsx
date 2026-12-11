@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, ExternalLink, ShieldCheck } from "lucide-react";
+import { Trophy, ExternalLink, ShieldCheck } from "@/lib/icons";
 
 export const LeaderboardSection = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export const LeaderboardSection = () => {
             Manual entries are not eligible.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-full px-3 py-1">
+        <div className="flex items-center gap-2 text-xs text-success bg-success/10 border border-success/30 rounded-full px-3 py-1">
           <ShieldCheck className="h-3.5 w-3.5" />
           All times verified automatically
         </div>

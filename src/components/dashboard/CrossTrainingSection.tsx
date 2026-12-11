@@ -12,20 +12,21 @@ import { useToast } from "@/hooks/use-toast";
 import { getSessionUser } from "@/lib/getUser";
 import { getLocalDate } from "@/lib/dateUtils";
 import { TimeInput } from "@/components/ui/TimeInput";
-import { Plus, Trash2, Bike, PersonStanding, Waves, BarChart3, Loader2 } from "lucide-react";
+import { Plus, Trash2, Bike, PersonStanding, Waves, BarChart3, Loader2 } from "@/lib/icons";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import { format, parseISO } from "date-fns";
+import { colors } from "@/lib/design-system";
 
 // ── Types & constants ────────────────────────────────────────────────────────
 
 type ActivityType = "Run" | "Bike" | "Swim";
 
 const ACTIVITY_COLORS: Record<ActivityType, string> = {
-  Run: "#10b981",
-  Bike: "#f59e0b",
-  Swim: "#3b82f6",
+  Run: colors.success,
+  Bike: colors.warning,
+  Swim: colors.accent,
 };
 
 const ACTIVITY_ICONS: Record<ActivityType, React.ElementType> = {
@@ -361,7 +362,7 @@ export default function CrossTrainingSection({ profile }: { profile: any }) {
                   <span className="font-medium text-sm">{e.activity_type}</span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] h-4 px-1"
+                    className="text-xs h-4 px-1"
                     style={{ color: ACTIVITY_COLORS[e.activity_type as ActivityType], borderColor: ACTIVITY_COLORS[e.activity_type as ActivityType] + "44" }}
                   >
                     {e.distance ? `${Number(e.distance).toFixed(1)} ${e.distance_unit}` : "—"}

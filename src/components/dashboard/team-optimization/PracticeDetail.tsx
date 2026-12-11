@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarDays, ChevronDown, ChevronUp, Pencil, CheckCircle } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronUp, Pencil, CheckCircle } from "@/lib/icons";
 import PieceTracker from "./PieceTracker";
 import DrillTracker from "./DrillTracker";
 import CoxRatings from "./CoxRatings";
@@ -119,7 +119,7 @@ const PracticeDetail = ({ teamId, isCoach, profile, seasonId }: Props) => {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Badge variant={s.status === "logged" ? "default" : "outline"} className="text-[10px]">
+                    <Badge variant={s.status === "logged" ? "default" : "outline"} className="text-xs">
                       {s.status === "logged" ? "Logged" : "Pending"}
                     </Badge>
                     {isSelected ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
@@ -160,7 +160,7 @@ const PracticeDetail = ({ teamId, isCoach, profile, seasonId }: Props) => {
                   <p className="text-xs font-medium text-muted-foreground mb-1">Lineup</p>
                   <div className="flex flex-wrap gap-1">
                     {sortSeats((selectedSession.lineup.seats as any[]).filter((s: any) => s.user_id)).map((s: any) => (
-                      <Badge key={s.seat_number} variant="secondary" className="text-[10px]">
+                      <Badge key={s.seat_number} variant="secondary" className="text-xs">
                         {s.seat_number === 0 ? "Cox" : `#${s.seat_number}`}: {s.name || "?"}
                       </Badge>
                     ))}
@@ -237,7 +237,7 @@ const PracticeDetail = ({ teamId, isCoach, profile, seasonId }: Props) => {
                       </div>
                     </div>
                   ) : selectedSession.coach_notes ? (
-                    <p className="text-xs text-muted-foreground bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded p-2">
+                    <p className="text-xs text-muted-foreground bg-warning/10 border border-warning/30 rounded p-2">
                       {selectedSession.coach_notes}
                     </p>
                   ) : isCoach ? (

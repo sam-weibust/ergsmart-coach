@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, Zap, Settings, Apple, Users, Trophy, ArrowRight, Flame, ThumbsUp, ShieldCheck } from "lucide-react";
+import { MessageCircle, Zap, Settings, Apple, Users, Trophy, ArrowRight, Flame, ThumbsUp, ShieldCheck } from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
+import { colors } from "@/lib/design-system";
 
 const iconMap: Record<string, React.ElementType> = {
   MessageCircle,
@@ -68,7 +69,7 @@ const ForumCategoryList = ({ onSelectCategory }: Props) => {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
-              <Flame className="h-4 w-4 text-orange-500" />
+              <Flame className="h-4 w-4 text-warning" />
               Active Discussions
             </CardTitle>
           </CardHeader>
@@ -80,13 +81,13 @@ const ForumCategoryList = ({ onSelectCategory }: Props) => {
                   className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 cursor-pointer transition-colors"
                   onClick={() => onSelectCategory((topic as any).category?.id || (topic as any).category_id || "", (topic as any).category?.name || "")}
                 >
-                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: topic.category?.color || "#3b82f6" }} />
+                  <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: topic.category?.color || colors.accent }} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{topic.title}</p>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <span>{(topic.author as any)?.username || "Unknown"}</span>
                       {(topic.author as any)?.user_type === "coach" && (
-                        <Badge variant="outline" className="text-[10px] h-4 py-0 gap-0.5 border-primary text-primary">
+                        <Badge variant="outline" className="text-xs h-4 py-0 gap-0.5 border-primary text-primary">
                           <ShieldCheck className="h-2.5 w-2.5" />Coach
                         </Badge>
                       )}
@@ -132,7 +133,7 @@ const ForumCategoryList = ({ onSelectCategory }: Props) => {
                     {cat.topic_count || 0} topics · {cat.post_count || 0} posts
                   </div>
                   {cat.last_post_at && (
-                    <div className="text-xs text-muted-foreground/70">
+                    <div className="text-xs text-subtle">
                       Last post {formatDistanceToNow(new Date(cat.last_post_at), { addSuffix: true })}
                     </div>
                   )}

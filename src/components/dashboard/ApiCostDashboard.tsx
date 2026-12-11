@@ -86,7 +86,7 @@ export function ApiCostDashboard() {
         <CardContent className="px-4 pb-4">
           <div className="flex items-center gap-4">
             <div>
-              <span className="text-3xl font-bold text-green-500">{data?.cacheHitRate ?? 0}%</span>
+              <span className="text-3xl font-bold text-success">{data?.cacheHitRate ?? 0}%</span>
               <span className="text-sm text-muted-foreground ml-2">hit rate</span>
             </div>
             <div className="text-sm text-muted-foreground">

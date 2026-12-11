@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Search, Loader2, Calendar, MapPin, Trophy, RefreshCw, Users, Clock, ChevronRight,
   ChevronDown, ChevronUp, X, Flag,
-} from "lucide-react";
+} from "@/lib/icons";
 
 const US_STATES = [
   "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA",
@@ -61,7 +61,7 @@ function placementBadge(p: number | null) {
 
 function MatchBadge({ label }: { label: string }) {
   return (
-    <Badge variant="outline" className="text-[10px] h-4 font-normal text-muted-foreground">
+    <Badge variant="outline" className="text-xs h-4 font-normal text-muted-foreground">
       {label}
     </Badge>
   );
@@ -502,7 +502,7 @@ export default function RegattaSearch({ profile }: { profile: any }) {
                       </div>
                     ))}
                     {data.entries.length > 3 && (
-                      <p className="text-xs text-muted-foreground/70">+{data.entries.length - 3} more results</p>
+                      <p className="text-xs text-subtle">+{data.entries.length - 3} more results</p>
                     )}
                   </div>
                 </CardContent>
@@ -587,7 +587,7 @@ export default function RegattaSearch({ profile }: { profile: any }) {
                           {[r.location, r.state].filter(Boolean).join(", ")}
                         </span>
                       )}
-                      {r.host_club && <span className="text-muted-foreground/70 truncate">{r.host_club}</span>}
+                      {r.host_club && <span className="text-subtle truncate">{r.host_club}</span>}
                     </div>
                     <Button
                       size="sm"

@@ -16,7 +16,7 @@ import {
   Eye, EyeOff, Copy, Loader2, Plus, Trash2, Sparkles, Camera,
   Globe, Instagram, Twitter, Youtube, Users, MapPin, School,
   Link2, ExternalLink
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -183,12 +183,12 @@ export const PublicProfileSection = () => {
   return (
     <div className="space-y-6">
       {/* Status bar */}
-      <Card className={isPublic ? "border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20" : ""}>
+      <Card className={isPublic ? "border-success/30 bg-success/10" : ""}>
         <CardContent className="pt-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               {isPublic
-                ? <><Eye className="h-5 w-5 text-green-600" /><div><p className="font-semibold text-green-700 dark:text-green-400">Profile is Public</p><p className="text-xs text-muted-foreground">Viewable by coaches and athletes</p></div></>
+                ? <><Eye className="h-5 w-5 text-success" /><div><p className="font-semibold text-success">Profile is Public</p><p className="text-xs text-muted-foreground">Viewable by coaches and athletes</p></div></>
                 : <><EyeOff className="h-5 w-5 text-muted-foreground" /><div><p className="font-semibold">Profile is Private</p><p className="text-xs text-muted-foreground">Only you can see it</p></div></>
               }
             </div>
@@ -257,7 +257,7 @@ export const PublicProfileSection = () => {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2"><Sparkles className="h-4 w-4 text-yellow-500" />AI Summary</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Sparkles className="h-4 w-4 text-warning" />AI Summary</CardTitle>
             <CardDescription className="text-xs">Auto-generated from your training data</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -338,15 +338,15 @@ export const PublicProfileSection = () => {
         <CardHeader><CardTitle className="text-base">Social Links</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-3">
-            <Instagram className="h-4 w-4 text-pink-500 flex-shrink-0" />
+            <Instagram className="h-4 w-4 text-primary flex-shrink-0" />
             <Input placeholder="Instagram username (no @)" value={socialLinks.instagram} onChange={(e) => setSocialLinks({ ...socialLinks, instagram: e.target.value })} />
           </div>
           <div className="flex items-center gap-3">
-            <Twitter className="h-4 w-4 text-sky-500 flex-shrink-0" />
+            <Twitter className="h-4 w-4 text-primary flex-shrink-0" />
             <Input placeholder="Twitter/X username (no @)" value={socialLinks.twitter} onChange={(e) => setSocialLinks({ ...socialLinks, twitter: e.target.value })} />
           </div>
           <div className="flex items-center gap-3">
-            <Youtube className="h-4 w-4 text-red-500 flex-shrink-0" />
+            <Youtube className="h-4 w-4 text-destructive flex-shrink-0" />
             <Input placeholder="YouTube channel URL" value={socialLinks.youtube} onChange={(e) => setSocialLinks({ ...socialLinks, youtube: e.target.value })} />
           </div>
           <div className="flex items-center gap-3">

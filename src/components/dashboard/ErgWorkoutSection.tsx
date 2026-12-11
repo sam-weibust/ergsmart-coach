@@ -8,7 +8,7 @@ import { TimeInput } from "@/components/ui/TimeInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/lib/icons";
 import { getLocalDate } from "@/lib/dateUtils";
 import { supabase } from "@/integrations/supabase/client";
 import { csToInterval } from "@/lib/ergFormat";
@@ -127,9 +127,9 @@ async function checkAndUpdatePR(userId: string, distanceM: number | null, splitS
     });
 
     if (prevBest) {
-      toast.success(`🏆 New ${distanceLabel} PR! ${improvementSeconds ? Math.round(improvementSeconds) + "s faster" : ""}`);
+      toast.success(`New ${distanceLabel} PR! ${improvementSeconds ? Math.round(improvementSeconds) + "s faster" : ""}`);
     } else {
-      toast.success(`🏆 First ${distanceLabel} recorded!`);
+      toast.success(`First ${distanceLabel} recorded!`);
     }
     // Non-blocking notifications
     supabase.functions.invoke("send-notification-email", {
