@@ -8,7 +8,7 @@ DENO="${DENO:-$(command -v deno || true)}"
 if [[ -z "$DENO" ]]; then echo "function type check skipped: deno not installed"; exit 0; fi
 cd "$ROOT/supabase/functions"
 FILES=(send-parent-emails practice-no-show-alert weekly-coach-summary team-calendar-feed
-       create-notification send-notification stripe-create-checkout)
+       create-notification send-notification stripe-create-checkout suggest-boat-lineup)
 "$DENO" check --quiet --import-map="$ROOT/scripts/test/deno-stubs/import_map.json" \
   "${FILES[@]/%//index.ts}"
 echo "function type check passed (${#FILES[@]} functions)"

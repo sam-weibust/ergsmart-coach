@@ -47,6 +47,10 @@ import {
   checkInTiles, filterTiles, countIn, cleanCode, secondsLeft, resultMessage, initialsOf, displayName,
 } from '../../src/lib/checkin.ts';
 import { localToday } from '../../src/lib/dates.ts';
+import {
+  readLineupResponse, buildLineupPrompt, LINEUP_SCHEMA, rowerCountFor, hasCoxFor,
+} from '../../supabase/functions/_shared/coach/lineupSuggestion.ts';
+import { serverMessage } from '../../src/lib/fnError.ts';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
@@ -832,6 +836,89 @@ check('a saved race lineup keeps the cox as seat 0', () => {
   eq(seatsWithCox(null, null), []);
 });
 
+
+// ── AI lineup suggestion ────────────────────────────────────────────────────
+console.log('\nAI lineup suggestion');
+const POOL = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'x'];
+const reply = (text: string, stop = 'end_turn') => ({ stop_reason: stop, content: [{ type: 'text', text }] });
+check('the Dec 11 failure: broken JSON gives a try-again message, not a crash', () => {
+  // The shape the old prose prompt invited; JSON.parse threw on it live.
+  const broken = '{\n  "seats": [{"seat_number": 1, "user_id": "a", "name": "A", "rationale": "r"}],\n  "cox": {"user_id": "x", "name": "X", "rationale": "r"} or null if no cox,\n  "balance_score": 80\n}';
+  const r = readLineupResponse(reply(broken), { boatClass: '8+', athleteIds: POOL });
+  eq(r.ok, false); ok(!r.ok && r.reason === 'unreadable');
+  ok(!r.ok && /try again/i.test(r.message) && !/SyntaxError|position/.test(r.message), 'plain message');
+});
+check('a cut-off or refused reply is not shown', () => {
+  eq((readLineupResponse(reply('{"seats": [', 'max_tokens'), { boatClass: '4+', athleteIds: POOL }) as any).reason, 'cut_off');
+  eq((readLineupResponse(reply('', 'refusal'), { boatClass: '4+', athleteIds: POOL }) as any).reason, 'refused');
+  eq((readLineupResponse({}, { boatClass: '4+', athleteIds: POOL }) as any).reason, 'unreadable');
+});
+check('a good 8+ reply keeps 8 rowing seats and the cox apart', () => {
+  const seats = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id, i) => ({ seat_number: i + 1, user_id: id, name: id.toUpperCase(), rationale: 'r' }));
+  const body = { seats, cox: { user_id: 'x', name: 'X', rationale: 'r' }, balance_score: 140, balance_notes: 'n', overall_rationale: 'o' };
+  const r = readLineupResponse(reply(JSON.stringify(body)), { boatClass: '8+', athleteIds: POOL });
+  ok(r.ok);
+  if (r.ok) {
+    eq(r.suggestion.seats.map((s) => s.seat_number), [1, 2, 3, 4, 5, 6, 7, 8]);
+    eq(r.suggestion.cox?.user_id, 'x');
+    eq(r.suggestion.balance_score, 100, 'clamped');
+  }
+});
+check('unknown athletes, repeats and impossible seats are dropped', () => {
+  const body = { seats: [
+    { seat_number: 1, user_id: 'a', name: 'A', rationale: '' },
+    { seat_number: 2, user_id: 'a', name: 'A', rationale: '' },        // repeat athlete
+    { seat_number: 3, user_id: 'zz', name: 'Ghost', rationale: '' },   // not on the team
+    { seat_number: 9, user_id: 'b', name: 'B', rationale: '' },        // an 8+ has no seat 9
+    { seat_number: 4, user_id: 'x', name: 'X', rationale: '' },        // already the cox
+  ], cox: { user_id: 'x', name: 'X', rationale: '' }, balance_score: 50, balance_notes: '', overall_rationale: '' };
+  const r = readLineupResponse(reply(JSON.stringify(body)), { boatClass: '8+', athleteIds: POOL });
+  ok(r.ok);
+  if (r.ok) eq(r.suggestion.seats.map((s) => [s.seat_number, s.user_id]), [[1, 'a']]);
+  const none = readLineupResponse(reply(JSON.stringify({ ...body, seats: [] })), { boatClass: '8+', athleteIds: POOL });
+  eq((none as any).reason, 'empty');
+});
+check('boats without a cox get none, matching the app', () => {
+  eq([rowerCountFor('8+'), rowerCountFor('4+'), rowerCountFor('4-'), rowerCountFor('2x'), rowerCountFor('2-'), rowerCountFor('1x')], [8, 4, 4, 2, 2, 1]);
+  eq([hasCoxFor('8+'), hasCoxFor('4-'), hasCoxFor('2-'), hasCoxFor('1x')], [true, false, true, false]);
+  const body = { seats: [{ seat_number: 1, user_id: 'a', name: 'A', rationale: '' }], cox: { user_id: 'b', name: 'B', rationale: '' }, balance_score: 1, balance_notes: '', overall_rationale: '' };
+  const r = readLineupResponse(reply(JSON.stringify(body)), { boatClass: '1x', athleteIds: POOL });
+  ok(r.ok && r.suggestion.cox === null);
+});
+check('the prompt numbers rowing seats from 1 and keeps the cox out of them', () => {
+  const p = buildLineupPrompt('8+', [], [{ id: 'a' }]);
+  ok(p.includes('numbered 1 to 8') && p.includes('not one of the rowing seats'));
+  ok(!p.includes('seat 1 is coxswain'));
+  ok(buildLineupPrompt('4-', [], []).includes('set "cox" to null'));
+});
+check('the output schema meets the structured-output rules', () => {
+  const walk = (s: any): void => {
+    if (s?.type === 'object') { eq(s.additionalProperties, false, 'additionalProperties'); eq([...s.required].sort(), Object.keys(s.properties).sort(), 'required'); Object.values(s.properties).forEach(walk); }
+    if (s?.items) walk(s.items);
+    if (s?.anyOf) s.anyOf.forEach(walk);
+    for (const bad of ['minimum', 'maximum', 'minLength', 'maxLength']) ok(!(s && bad in s), bad);
+  };
+  walk(LINEUP_SCHEMA);
+});
+
 // ── summary ─────────────────────────────────────────────────────────────────
-console.log(`\n${passed} passed, ${failures.length} failed`);
-if (failures.length) { console.log(failures.map((f) => `  - ${f}`).join('\n')); process.exit(1); }
+async function asyncChecks() {
+  // serverMessage reads the { error } body a function sends with a non-2xx status.
+  const withBody = (body: unknown) => ({ message: 'Edge Function returned a non-2xx status code',
+    context: { clone: () => ({ json: async () => body }) } });
+  const results = [
+    await serverMessage(withBody({ error: "The AI couldn't put a lineup together this time. Please try again." })),
+    await serverMessage(withBody({ nope: 1 })),
+    await serverMessage({ message: 'network down' }),
+    await serverMessage({ message: 'x', context: { clone: () => ({ json: async () => { throw new Error('not json'); } }) } }),
+  ];
+  check('a function error shows the server\'s own message', () => {
+    eq(results, ["The AI couldn't put a lineup together this time. Please try again.",
+      'Edge Function returned a non-2xx status code', 'network down', 'x']);
+  });
+}
+
+asyncChecks().then(() => {
+  console.log(`\n${passed} passed, ${failures.length} failed`);
+  if (failures.length) { console.log(failures.map((f) => `  - ${f}`).join('\n')); process.exit(1); }
+});
