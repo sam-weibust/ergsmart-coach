@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Activity, Dumbbell, Sparkles, CalendarCheck, Flower2, AlertTriangle, Calendar } from "lucide-react";
+import { Loader2, Activity, Dumbbell, Sparkles, CalendarCheck, Flower2, AlertTriangle, Calendar } from "@/lib/icons";
 import { WorkoutFeedback } from "./WorkoutFeedback";
 import { getSessionUser } from '@/lib/getUser';
 

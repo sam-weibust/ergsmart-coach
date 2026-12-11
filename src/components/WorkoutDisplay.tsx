@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Activity, Target, Lightbulb, Apple, HeartPulse } from "lucide-react";
+import { Activity, Target, Lightbulb, Apple, HeartPulse } from "@/lib/icons";
 
 interface WorkoutDisplayProps {
   plan: {

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { Send, MessageCircle } from "lucide-react";
+import { Send, MessageCircle } from "@/lib/icons";
 
 interface MessageBoardProps {
   teamId?: string;

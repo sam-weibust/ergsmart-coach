@@ -12,21 +12,25 @@
  */
 
 export const colors = {
-  canvas: "#08121F",
-  surface1: "#0D1929",
-  surface2: "#132036",
-  surface3: "#1A2C47",
-  border: "rgba(255,255,255,0.07)",
-  borderStrong: "rgba(255,255,255,0.14)",
-  textPrimary: "#FFFFFF",
-  textSecondary: "#8A9FBB",
-  textTertiary: "#8095B2",
-  accent: "#2272FF",
-  accentHover: "#3A80FF",
-  success: "#22C55E",
-  warning: "#F59E0B",
-  danger: "#EF4444",
-  dangerSubtle: "rgba(239,68,68,0.12)",
+  canvas: "#F3F5F8",
+  surface1: "#FFFFFF",
+  surface2: "#FFFFFF",
+  surface3: "#E9EFF7",
+  sunken: "#EEF1F6",
+  border: "rgba(14,26,43,0.11)",
+  borderStrong: "rgba(14,26,43,0.20)",
+  textPrimary: "#0E1A2B",
+  textSecondary: "#46566C",
+  textTertiary: "#5E6D82",
+  onAccent: "#FFFFFF",
+  accent: "#14396B",
+  accentHover: "#0F2E57",
+  accentSubtle: "#E9EFF7",
+  appBar: "#0E2544",
+  success: "#12805C",
+  warning: "#A35F00",
+  danger: "#C4321F",
+  dangerSubtle: "rgba(196,50,31,0.08)",
 } as const;
 
 /** Translucent variant of a token hex (for tints, series 2+, grid lines). */
@@ -47,19 +51,20 @@ export const chart = {
   grid: colors.border,
   axis: colors.textTertiary,
   axisLine: colors.borderStrong,
-  tooltipBg: colors.surface3,
+  tooltipBg: colors.surface1,
   tooltipBorder: colors.borderStrong,
   primary: colors.accent,
   secondary: colors.textSecondary,
   // Opaque 6-digit hexes only, so callers can append a hex alpha suffix.
+  // Navy first, then a mid blue-grey and the status hues; no extra brand hues.
   series: [
     colors.accent,
+    "#5B7FAF",
     colors.success,
     colors.warning,
     colors.danger,
-    colors.textPrimary,
     colors.textSecondary,
-    colors.accentHover,
+    "#9DB0CA",
     colors.textTertiary,
   ],
 } as const;
@@ -91,7 +96,7 @@ export const motion = {
 } as const;
 
 export const typeScale = {
-  xs: { size: "11px", weight: 500, lineHeight: 1.4, tracking: "0.06em" },
+  xs: { size: "11px", weight: 400, lineHeight: 1.4 },
   sm: { size: "13px", weight: 400, lineHeight: 1.5 },
   base: { size: "15px", weight: 400, lineHeight: 1.6 },
   lg: { size: "17px", weight: 500, lineHeight: 1.5 },
@@ -102,7 +107,7 @@ export const typeScale = {
 } as const;
 
 export const fontFamily =
-  "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  "'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
 /**
  * Recovery score color, per the Me tab spec: green above 70, yellow 40–70,

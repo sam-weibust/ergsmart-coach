@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
   Loader2, ChevronDown, ChevronUp, Users,
-} from "lucide-react";
+} from "@/lib/icons";
 
 // Lineup seat display order: Cox (0), then 8 down to 1.
 export const SEAT_ORDER = [0, 8, 7, 6, 5, 4, 3, 2, 1];

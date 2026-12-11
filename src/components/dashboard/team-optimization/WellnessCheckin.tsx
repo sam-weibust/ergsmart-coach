@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Battery, Moon, Activity } from "lucide-react";
+import { Battery, Moon, Activity } from "@/lib/icons";
 import { getLocalDate } from "@/lib/dateUtils";
 
 interface Props {

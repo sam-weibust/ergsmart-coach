@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, Trophy, Waves, Calendar } from "lucide-react";
+import { Users, Trophy, Waves, Calendar } from "@/lib/icons";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
 import { colors } from "@/lib/design-system";
 

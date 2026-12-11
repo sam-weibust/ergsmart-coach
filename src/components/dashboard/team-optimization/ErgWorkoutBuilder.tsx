@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { TimeInput } from "@/components/ui/TimeInput";
 import { useToast } from "@/hooks/use-toast";
-import { X, Plus, GripVertical, ChevronUp, ChevronDown, Dumbbell } from "lucide-react";
+import { X, Plus, GripVertical, ChevronUp, ChevronDown, Dumbbell } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 const PIECE_TYPES = ["Steady State", "Intervals", "Test", "Rate Work", "Custom"] as const;

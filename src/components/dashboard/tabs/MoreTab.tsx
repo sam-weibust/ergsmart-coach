@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import {
   Trophy, GraduationCap, Link2, Bluetooth, Award, Medal, Utensils, Swords,
   type LucideIcon,
-} from "lucide-react";
+} from "@/lib/icons";
 import type { AthleteTabProps } from "./types";
 
 import { RegattasSection } from "@/components/dashboard/regattas/RegattasSection";

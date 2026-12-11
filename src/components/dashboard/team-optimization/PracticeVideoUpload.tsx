@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Video, Upload, Trash2, Play, Loader2 } from "lucide-react";
+import { Video, Upload, Trash2, Play, Loader2 } from "@/lib/icons";
 import { Capacitor } from "@capacitor/core";
 
 interface Props {

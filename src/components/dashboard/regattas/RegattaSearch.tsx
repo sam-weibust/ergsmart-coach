@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Search, Loader2, Calendar, MapPin, Trophy, RefreshCw, Users, Clock, ChevronRight,
   ChevronDown, ChevronUp, X, Flag,
-} from "lucide-react";
+} from "@/lib/icons";
 
 const US_STATES = [
   "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA",

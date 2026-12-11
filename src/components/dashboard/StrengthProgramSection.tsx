@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getSessionUser } from "@/lib/getUser";
 import {
   Dumbbell, ChevronDown, ChevronUp, CheckCircle2, Info, History, Play, RotateCcw
-} from "lucide-react";
+} from "@/lib/icons";
 
 interface Props {
   profile: any;

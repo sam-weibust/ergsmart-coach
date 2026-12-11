@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   ChevronDown, ChevronUp, Ship, Users, MessageSquare,
   CheckCircle2, XCircle, Loader2, ClipboardList,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import TeamMessageBoard from "./TeamMessageBoard";

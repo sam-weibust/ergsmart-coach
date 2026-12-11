@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getSessionUser } from "@/lib/getUser";
 import { getLocalDate } from "@/lib/dateUtils";
 import { TimeInput } from "@/components/ui/TimeInput";
-import { Plus, Trash2, Bike, PersonStanding, Waves, BarChart3, Loader2 } from "lucide-react";
+import { Plus, Trash2, Bike, PersonStanding, Waves, BarChart3, Loader2 } from "@/lib/icons";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";

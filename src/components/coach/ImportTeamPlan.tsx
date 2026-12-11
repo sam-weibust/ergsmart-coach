@@ -3,7 +3,7 @@ import { invokeAI } from "@/lib/aiInvoke";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Upload, CheckCircle2, Loader2 } from "lucide-react";
+import { Upload, CheckCircle2, Loader2 } from "@/lib/icons";
 
 interface Props {
   teamId: string;

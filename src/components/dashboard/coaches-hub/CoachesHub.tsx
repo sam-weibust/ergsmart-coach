@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Search, Kanban, Heart, Sparkles, Mail, School } from "lucide-react";
+import { Loader2, Search, Kanban, Heart, Sparkles, Mail, School } from "@/lib/icons";
 import { RecruitDiscoverFeed } from "./RecruitDiscoverFeed";
 import { RecruitingBoard } from "./RecruitingBoard";
 import { FollowedAthletes } from "./FollowedAthletes";

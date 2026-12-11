@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Target, Plus, Trash2, Calendar } from "lucide-react";
+import { Target, Plus, Trash2, Calendar } from "@/lib/icons";
 
 interface TeamGoalsProps {
   teamId: string;

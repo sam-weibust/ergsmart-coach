@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Activity, Trophy, TrendingUp, TrendingDown, Minus, Brain, Loader2, RefreshCw, Scale, AlertCircle } from "lucide-react";
+import { Activity, Trophy, TrendingUp, TrendingDown, Minus, Brain, Loader2, RefreshCw, Scale, AlertCircle } from "@/lib/icons";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar,
 } from "recharts";

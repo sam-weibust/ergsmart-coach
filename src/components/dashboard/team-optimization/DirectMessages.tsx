@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Send, MessageCircle, Loader2, Shield, Users, Eye } from "lucide-react";
+import { ArrowLeft, Send, MessageCircle, Loader2, Shield, Users, Eye } from "@/lib/icons";
 import { displayName } from "./constants";
 import { useToast } from "@/hooks/use-toast";
 

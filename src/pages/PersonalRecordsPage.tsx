@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
-import { Trophy, TrendingUp, Star, ArrowLeft, Share2, Copy, Check } from "lucide-react";
+import { Trophy, TrendingUp, Star, ArrowLeft, Share2, Copy, Check } from "@/lib/icons";
 import { toast } from "sonner";
 import crewsyncLogo from "@/assets/crewsync-logo-icon.jpg";
 import { colors, withAlpha } from "@/lib/design-system";
@@ -265,7 +265,7 @@ function PRTimeline({ label, history }: { label: string; history: any[] }) {
                 width={50}
               />
               <Tooltip
-                contentStyle={{ background: colors.surface3, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
+                contentStyle={{ background: colors.surface1, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
                 formatter={(v: any) => [fmtTime(v), label]}
               />
               <Line

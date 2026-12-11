@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, Star, User } from "lucide-react";
+import { TrendingUp, Star, User } from "@/lib/icons";
 import { AthleteProfile } from "./types";
 import { fmtSeconds, cmToFtIn, kgToLbs } from "./utils";
 

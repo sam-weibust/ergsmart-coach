@@ -18,7 +18,7 @@ import { getLocalDate } from "@/lib/dateUtils";
 import {
   Search, Star, Clock, Plus, Trash2, ScanBarcode, X, Loader2,
   Flame, ChefHat, BarChart3, CheckCircle2, XCircle, Trophy, Camera,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   PieChart, Pie, Cell, Tooltip as RechartTooltip, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, ReferenceLine,

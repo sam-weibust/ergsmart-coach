@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   School, Plus, Trash2, Loader2, Sparkles, TrendingUp, Target,
   CheckCircle2, MapPin, Phone, ChevronDown, ChevronUp
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, MessageSquare, Pin, Lock, Clock, ImagePlus, X, ThumbsUp, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Plus, MessageSquare, Pin, Lock, Clock, ImagePlus, X, ThumbsUp, ShieldCheck } from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';

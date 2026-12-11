@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Users } from "lucide-react";
+import { Users } from "@/lib/icons";
 import { TeamBrandingProvider } from "@/context/TeamBrandingContext";
 import AthleteTeamsView from "./team-optimization/AthleteTeamsView";
 import { ErrorBoundary } from "@/components/ErrorBoundary";

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Globe, Palette, Sparkles } from "lucide-react";
+import { Upload, Globe, Palette, Sparkles } from "@/lib/icons";
 import { colors } from "@/lib/design-system";
 
 function BetaBadge() {

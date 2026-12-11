@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 
 interface TimeInputProps {
   value: string; // mm:ss format, e.g. "7:30"

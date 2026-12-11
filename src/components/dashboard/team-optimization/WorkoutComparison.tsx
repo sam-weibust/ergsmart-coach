@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, GitCompare, Sparkles, ChevronLeft, AlertCircle } from "lucide-react";
+import { Loader2, GitCompare, Sparkles, ChevronLeft, AlertCircle } from "@/lib/icons";
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend, Cell,
@@ -589,7 +589,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
               />
               <YAxis tick={{ fill: colors.textTertiary, fontSize: 10 }} />
               <Tooltip
-                contentStyle={{ backgroundColor: colors.surface3, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
+                contentStyle={{ backgroundColor: colors.surface1, border: "1px solid var(--border-strong)", borderRadius: 6, color: colors.textPrimary }}
                 labelStyle={{ color: colors.textTertiary }}
                 itemStyle={{ color: colors.textPrimary }}
               />

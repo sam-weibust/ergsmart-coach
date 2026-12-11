@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, User, Activity } from "lucide-react";
+import { Loader2, User, Activity } from "@/lib/icons";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { AthleteProfile } from "./types";
 import { fmtSeconds } from "./utils";

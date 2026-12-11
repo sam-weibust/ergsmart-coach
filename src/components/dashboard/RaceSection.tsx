@@ -16,7 +16,7 @@ import {
   Bluetooth, Loader2, Trophy, Users, Timer, Flag, Copy,
   Play, LogOut, AlertCircle, Crown, Swords, CheckCircle2,
   RotateCcw,
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 import { chart } from "@/lib/design-system";
 import { csToInterval } from "@/lib/ergFormat";

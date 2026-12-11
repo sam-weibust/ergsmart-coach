@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Ship, Target, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Ship, Target, TrendingUp, TrendingDown, Minus } from "@/lib/icons";
 
 interface RacePaceBoatProps {
   workout: {

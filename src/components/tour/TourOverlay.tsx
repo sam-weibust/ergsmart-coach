@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { useTour } from "./TourContext";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "@/lib/icons";
 import confetti from "canvas-confetti";
 import { colors, withAlpha } from "@/lib/design-system";
 
@@ -107,8 +107,8 @@ export function TourOverlay() {
         className="fixed inset-0 z-[9990] pointer-events-none"
         style={{
           background: spotRect
-            ? `radial-gradient(ellipse ${spotW + 40}px ${spotH + 40}px at ${spotLeft + spotW / 2}px ${spotTop + spotH / 2}px, transparent 70%, ${withAlpha(colors.canvas, 0.85)} 100%)`
-            : withAlpha(colors.canvas, 0.85),
+            ? `radial-gradient(ellipse ${spotW + 40}px ${spotH + 40}px at ${spotLeft + spotW / 2}px ${spotTop + spotH / 2}px, transparent 70%, ${withAlpha(colors.appBar, 0.6)} 100%)`
+            : withAlpha(colors.appBar, 0.6),
         }}
       />
 

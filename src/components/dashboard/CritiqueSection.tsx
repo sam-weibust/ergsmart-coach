@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   Upload, Video, AlertTriangle, CheckCircle, Target, Dumbbell,
   Loader2, X, History, ChevronDown, ChevronUp, Star, Camera,
-} from "lucide-react";
+} from "@/lib/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';

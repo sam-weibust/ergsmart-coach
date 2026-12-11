@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trophy, Clock, Users, RefreshCw, CheckCircle2, Search } from "lucide-react";
+import { Loader2, Trophy, Clock, Users, RefreshCw, CheckCircle2, Search } from "@/lib/icons";
 
 interface Regatta {
   id: string;

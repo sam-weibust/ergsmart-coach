@@ -8,7 +8,7 @@ import { TimeInput } from "@/components/ui/TimeInput";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, Medal, TrendingUp, Users, Award, ChevronUp } from "lucide-react";
+import { Trophy, Medal, TrendingUp, Users, Award, ChevronUp } from "@/lib/icons";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
 

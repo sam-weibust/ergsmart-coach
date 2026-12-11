@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Copy, Check, Gift, Users, Trophy, Star } from "lucide-react";
+import { Copy, Check, Gift, Users, Trophy, Star } from "@/lib/icons";
 import { toast } from "sonner";
 
 interface ReferralSectionProps {

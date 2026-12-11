@@ -79,6 +79,10 @@ export default {
           3: "rgb(var(--surface-3) / <alpha-value>)",
         },
         subtle: "rgb(var(--text-tertiary) / <alpha-value>)",
+        sunken: "rgb(var(--sunken) / <alpha-value>)",
+        "app-bar": "rgb(var(--app-bar) / <alpha-value>)",
+        "on-accent": "rgb(var(--on-accent) / <alpha-value>)",
+        "accent-subtle": "rgb(var(--accent-subtle) / <alpha-value>)",
         "border-strong": "var(--border-strong)",
         "danger-subtle": "var(--danger-subtle)",
       },
@@ -97,7 +101,7 @@ export default {
         wider: "0.06em",
       },
       fontFamily: {
-        sans: ["Space Grotesk", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        sans: ["Archivo", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       // Type scale from src/styles/design-tokens.css. Overrides xs–3xl only
       // (inside `extend`), so Tailwind's larger defaults (4xl, 5xl, ...) stay

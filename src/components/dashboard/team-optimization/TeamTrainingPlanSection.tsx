@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
-import { Loader2, Wand2, Download, ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
+import { Loader2, Wand2, Download, ChevronDown, ChevronRight, RefreshCw } from "@/lib/icons";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { cn } from "@/lib/utils";

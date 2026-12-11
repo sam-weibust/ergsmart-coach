@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, User, ChevronDown } from "lucide-react";
+import { Loader2, User, ChevronDown } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { AthleteProfile, BoardStatus } from "./types";

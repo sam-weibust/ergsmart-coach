@@ -6,7 +6,7 @@ import { getSessionUser } from "@/lib/getUser";
 import { TeamBrandingProvider } from "@/context/TeamBrandingContext";
 import CoachApp from "@/components/coach/CoachApp";
 import { isCoachUser } from "@/components/routing/roleHome";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/lib/icons";
 
 const CoachPage = () => {
   const navigate = useNavigate();

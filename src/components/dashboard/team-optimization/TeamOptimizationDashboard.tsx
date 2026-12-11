@@ -8,7 +8,7 @@ import {
   Activity, Trophy, GraduationCap, Users, Calendar, Medal, MessageSquare,
   CalendarDays, History, Settings, TrendingDown, MessageCircle, GitCompare, Sun, Dumbbell,
   Bot, TrendingUp, Globe, Mail, Palette, Brain,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { SIDEBAR_ITEMS } from "./constants";
 import { useTeamBranding } from "@/context/TeamBrandingContext";

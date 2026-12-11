@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, ExternalLink, ShieldCheck } from "lucide-react";
+import { Trophy, ExternalLink, ShieldCheck } from "@/lib/icons";
 
 export const LeaderboardSection = () => {
   const navigate = useNavigate();

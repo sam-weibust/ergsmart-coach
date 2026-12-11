@@ -5,7 +5,7 @@ import { edgeFetch } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { GitCompare, Sparkles, User, TrendingUp, Zap, Activity } from "lucide-react";
+import { GitCompare, Sparkles, User, TrendingUp, Zap, Activity } from "@/lib/icons";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
 

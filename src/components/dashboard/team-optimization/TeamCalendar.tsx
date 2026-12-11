@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { ChevronLeft, ChevronRight, Wind, Waves, Users, LayoutGrid, List, Save, AlertCircle, Plus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Wind, Waves, Users, LayoutGrid, List, Save, AlertCircle, Plus, X } from "@/lib/icons";
 import { formatSplit, sortSeats } from "./constants";
 import { useToast } from "@/hooks/use-toast";
 import TeamEventModal, { getEventColor, EVENT_TYPES } from "./TeamEventModal";

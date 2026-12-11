@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   UserPlus, Check, X, Users, Clock, UserMinus, Ban, Search,
   Mail, Bell, Loader2, Eye, Send, MessageCircle, Activity, ArrowLeft, Dumbbell, Waves
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,

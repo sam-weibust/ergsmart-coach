@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, RefreshCw, RotateCcw, CheckCircle2, FileSpreadsheet, Loader2, Brain } from "lucide-react";
+import { Upload, RefreshCw, RotateCcw, CheckCircle2, FileSpreadsheet, Loader2, Brain } from "@/lib/icons";
 import { getSessionUser } from "@/lib/getUser";
 
 interface Props {

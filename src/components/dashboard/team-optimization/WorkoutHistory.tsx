@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, Wind, Waves, TrendingUp, TrendingDown } from "lucide-react";
+import { ChevronDown, ChevronUp, Wind, Waves, TrendingUp, TrendingDown } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 interface Props {

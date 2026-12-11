@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { X, Zap } from "lucide-react";
+import { X, Zap } from "@/lib/icons";
 import { getSessionUser } from "@/lib/getUser";
 
 const DISMISS_KEY = "daily_motivation_dismissed";

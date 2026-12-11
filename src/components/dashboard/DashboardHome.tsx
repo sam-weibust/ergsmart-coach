@@ -9,7 +9,7 @@ import {
   Activity, Calendar, Medal, Pencil, Flame, Clock, Zap, Trophy,
   RefreshCw, Loader2, MessageSquare, ChevronRight, CheckCircle2,
   User, Target, BarChart3, ArrowRight, AlertCircle, Moon, Droplets, Scale
-} from "lucide-react";
+} from "@/lib/icons";
 import { ProfileEditPanel } from "./ProfileEditPanel";
 import { DashboardCommunityFeed } from "./DashboardCommunityFeed";
 import AttendancePrompt from "./team-optimization/AttendancePrompt";

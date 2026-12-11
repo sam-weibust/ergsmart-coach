@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
-import { Search, ExternalLink } from "lucide-react";
+import { Search, ExternalLink } from "@/lib/icons";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
 import { colors } from "@/lib/design-system";
 

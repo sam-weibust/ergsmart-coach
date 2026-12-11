@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Activity, Loader2, Wand2, AlertTriangle } from "lucide-react";
+import { Plus, Activity, Loader2, Wand2, AlertTriangle } from "@/lib/icons";
 import { getFatigueColor, displayName } from "./constants";
 import { cn } from "@/lib/utils";
 

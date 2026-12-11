@@ -6,7 +6,7 @@ import {
   LineChart, Line,
 } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sparkles, TrendingUp } from "lucide-react";
+import { Sparkles, TrendingUp } from "@/lib/icons";
 import { formatSplit } from "./constants";
 import { chart, colors } from "@/lib/design-system";
 

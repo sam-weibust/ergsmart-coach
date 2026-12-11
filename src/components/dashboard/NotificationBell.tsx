@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bell, BellOff, Check, Trash2, UserPlus, MessageSquare, Dumbbell, Share2 } from "lucide-react";
+import { Bell, BellOff, Check, Trash2, UserPlus, MessageSquare, Dumbbell, Share2 } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { getSessionUser } from '@/lib/getUser';
@@ -140,7 +140,7 @@ export const NotificationBell = () => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative text-foreground hover:text-foreground hover:bg-foreground/10">
+        <Button variant="ghost" size="icon" className="relative text-on-accent hover:text-on-accent hover:bg-on-accent/10">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge 

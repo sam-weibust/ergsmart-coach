@@ -45,7 +45,7 @@ import {
   RotateCcw,
   Square,
   Play,
-} from "lucide-react";
+} from "@/lib/icons";
 import { Capacitor } from "@capacitor/core";
 import { colors, withAlpha } from "@/lib/design-system";
 

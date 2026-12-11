@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { User, Sailboat, GraduationCap, Loader2, RefreshCw, AlertTriangle } from "lucide-react";
+import { User, Sailboat, GraduationCap, Loader2, RefreshCw, AlertTriangle } from "@/lib/icons";
 
 type RoleKey = "athlete" | "coxswain" | "coach";
 

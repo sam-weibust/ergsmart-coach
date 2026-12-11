@@ -19,7 +19,7 @@ import AthleticDirectorDashboard from "@/components/dashboard/AthleticDirectorDa
 import { AppStoreBanner } from "@/components/AppStoreBanner";
 import { BottomNav, BOTTOM_NAV_CLEARANCE } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
-import { Home, Users, Settings, ChevronLeft, Loader2 } from "lucide-react";
+import { Home, Users, Settings, ChevronLeft, Loader2 } from "@/lib/icons";
 import { format } from "date-fns";
 
 type CoachTab = "today" | "team" | "settings";
@@ -248,16 +248,16 @@ const CoachApp = ({ profile }: Props) => {
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       <AppStoreBanner />
 
-      {/* Header — team name left, today's date right. No logo, no avatar, no
-          extra chrome: a thin border-bottom is the only separator. */}
+      {/* App bar: deep navy with white type, team name left, today's date right.
+          The navy bar plus white body is the app's whole color identity. */}
       <header
-        className="border-b border-border z-20 shrink-0 bg-surface-1"
+        className="z-20 shrink-0 bg-app-bar text-on-accent"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="px-4 py-3 flex items-center justify-between">
-          <span className="font-semibold text-lg text-foreground truncate min-w-0">{displayTeamName}</span>
+        <div className="px-4 h-14 flex items-center justify-between gap-3">
+          <span className="font-semibold text-lg truncate min-w-0">{displayTeamName}</span>
           {activeTab === "today" && (
-            <span className="text-muted-foreground text-base shrink-0">{today}</span>
+            <span className="text-sm text-on-accent/75 shrink-0">{today}</span>
           )}
         </div>
       </header>

@@ -16,7 +16,7 @@ import {
   Eye, EyeOff, Copy, Loader2, Plus, Trash2, Sparkles, Camera,
   Globe, Instagram, Twitter, Youtube, Users, MapPin, School,
   Link2, ExternalLink
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;

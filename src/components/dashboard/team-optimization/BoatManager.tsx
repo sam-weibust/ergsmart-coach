@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Ship } from "lucide-react";
+import { Plus, Trash2, Ship } from "@/lib/icons";
 import { BOAT_CLASSES } from "./constants";
 
 interface Props {

@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trophy, Medal, Award, Target, TrendingUp, Activity, Calendar, CheckCircle } from "lucide-react";
+import { Trophy, Medal, Award, Target, TrendingUp, Activity, Calendar, CheckCircle } from "@/lib/icons";
 
 interface TeamAnalyticsProps {
   teamId: string;

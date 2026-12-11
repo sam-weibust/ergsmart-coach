@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { CalendarDays, ChevronDown, ChevronUp, Pencil, CheckCircle } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronUp, Pencil, CheckCircle } from "@/lib/icons";
 import PieceTracker from "./PieceTracker";
 import DrillTracker from "./DrillTracker";
 import CoxRatings from "./CoxRatings";

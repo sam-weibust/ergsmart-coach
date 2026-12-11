@@ -81,13 +81,13 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       launchShowDuration: 2000,
-      backgroundColor: '#0a1628',
+      backgroundColor: '#0E2544',
       splashFullScreen: true,
       showSpinner: false,
     },
     StatusBar: {
       style: 'LIGHT',
-      backgroundColor: '#0a1628',
+      backgroundColor: '#0E2544',
     },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
@@ -96,7 +96,7 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: 'always',
     scrollEnabled: true,
-    backgroundColor: '#0a1628',
+    backgroundColor: '#F3F5F8',
   },
   android: {
     backgroundColor: '#ffffff',

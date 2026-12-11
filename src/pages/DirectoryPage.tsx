@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MapPin, Users, Star, Search, ArrowRight, ChevronRight } from "lucide-react";
+import { MapPin, Users, Star, Search, ArrowRight, ChevronRight } from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 import crewsyncLogo from "@/assets/crewsync-logo-icon.jpg";
 

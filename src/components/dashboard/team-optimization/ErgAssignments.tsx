@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, ChevronRight, Dumbbell, Users, Pencil, Trash2 } from "lucide-react";
+import { Plus, ChevronRight, Dumbbell, Users, Pencil, Trash2 } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 import ErgWorkoutBuilder from "./ErgWorkoutBuilder";
 import ErgAssignmentResults from "./ErgAssignmentResults";

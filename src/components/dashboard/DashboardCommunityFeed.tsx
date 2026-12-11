@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   MessageCircle, Users, Flame, Trophy, ChevronRight,
   PenSquare, X, Loader2, Medal, PartyPopper,
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';

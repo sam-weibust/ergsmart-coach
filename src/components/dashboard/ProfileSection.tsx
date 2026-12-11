@@ -9,9 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User } from "lucide-react";
+import { Loader2, User } from "@/lib/icons";
 import { NotificationSettings } from "./NotificationSettings";
-import { Timer } from "lucide-react";
+import { Timer } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 // Imperial conversion helpers

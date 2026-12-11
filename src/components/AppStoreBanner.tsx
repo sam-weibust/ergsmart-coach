@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X } from "@/lib/icons";
 import { Capacitor } from "@capacitor/core";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
 import { colors } from "@/lib/design-system";
@@ -89,7 +89,7 @@ export function AppStoreBanner() {
         onClick={dismiss}
         style={{
           backgroundColor: colors.accent,
-          color: colors.textPrimary,
+          color: colors.onAccent,
           fontSize: 12,
           fontWeight: 600,
           padding: "6px 12px",

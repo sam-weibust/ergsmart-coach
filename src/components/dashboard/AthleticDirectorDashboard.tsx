@@ -12,7 +12,7 @@ import {
   Users, TrendingUp, AlertTriangle, Megaphone, BarChart3, Trophy, Calendar,
   CheckCircle2, XCircle, Activity, Download, ChevronRight, ArrowLeft,
   Circle, Bell,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend,

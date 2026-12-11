@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Medal, Loader2, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { Medal, Loader2, TrendingUp, TrendingDown, Minus } from "@/lib/icons";
 import { displayName } from "./constants";
 
 interface Props {

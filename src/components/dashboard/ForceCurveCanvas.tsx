@@ -160,7 +160,7 @@ export default function ForceCurveCanvas({
       { color: colors.textTertiary, alpha: 0.6, dash: true, label: "Avg" },
       { color: colors.textSecondary, alpha: 0.7, dash: true, label: "Ideal" },
     ];
-    ctx.font = "9px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "9px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, TrendingUp } from "lucide-react";
+import { Trophy, TrendingUp } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 interface PercentileRankBadgeProps {

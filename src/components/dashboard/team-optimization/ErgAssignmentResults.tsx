@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
-import { ArrowLeft, Brain, ChevronDown, ChevronUp, Send, Grid3x3 } from "lucide-react";
+import { ArrowLeft, Brain, ChevronDown, ChevronUp, Send, Grid3x3 } from "@/lib/icons";
 import { formatSplit, displayName, getFatigueColor } from "./constants";
 import { chart, colors } from "@/lib/design-system";
 

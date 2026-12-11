@@ -38,7 +38,7 @@ export function drawGrid(ctx: CanvasRenderingContext2D, W: number, H: number, ma
     // Y labels
     const label = Math.round(maxN * (1 - i / yTicks));
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(`${label}N`, PAD.left - 6, y + 3.5);
   }
@@ -54,14 +54,14 @@ export function drawGrid(ctx: CanvasRenderingContext2D, W: number, H: number, ma
 
     // X labels
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${pct}%`, x, PAD.top + iH + 16);
   }
 
   // Axis labels
   ctx.fillStyle = colors.textTertiary;
-  ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+  ctx.font = "10px 'Archivo', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Drive Phase", PAD.left + iW / 2, H - 4);
 

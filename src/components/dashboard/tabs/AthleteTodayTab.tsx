@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ChevronRight, ClipboardList } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import {
   isLiftSession, sessionZone, sessionTitle, sessionTargetSplit, sessionRate, sessionPieces,

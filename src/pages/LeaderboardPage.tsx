@@ -17,7 +17,7 @@ import { getSessionUser } from "@/lib/getUser";
 import {
   Trophy, Medal, Award, ShieldCheck, Bluetooth, ChevronLeft, Flag,
   Users, ToggleLeft, ToggleRight, AlertCircle
-} from "lucide-react";
+} from "@/lib/icons";
 
 // ── Distance tabs ────────────────────────────────────────────────────────────
 const DISTANCE_TABS = [

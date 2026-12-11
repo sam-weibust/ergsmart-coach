@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Plus, Waves, Loader2, Lock } from "lucide-react";
+import { Plus, Waves, Loader2, Lock } from "@/lib/icons";
 import { BOAT_CLASSES, formatSplit, displayName } from "./constants";
 
 interface Props {

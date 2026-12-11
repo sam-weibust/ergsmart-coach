@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Calendar, MapPin, Trophy, Search, Users, Flag, Download } from "lucide-react";
+import { Loader2, Calendar, MapPin, Trophy, Search, Users, Flag, Download } from "@/lib/icons";
 
 interface Regatta {
   id: string;

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ClipboardList, Loader2, Trash2, Zap } from "lucide-react";
+import { ClipboardList, Loader2, Trash2, Zap } from "@/lib/icons";
 import { format } from "date-fns";
 
 interface Props {

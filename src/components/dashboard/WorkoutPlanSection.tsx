@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   CalendarDays, ChevronDown, ChevronUp, Download, Dumbbell,
   FileImage, Loader2, Printer, Share2, Settings2, Check, AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { SpreadsheetUpload } from "./SpreadsheetUpload";
 import { PrintableWeeklyPlan } from "./PrintableWeeklyPlan";
 import { GenerationProgress } from "./GenerationProgress";

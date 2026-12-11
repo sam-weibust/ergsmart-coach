@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, TrendingUp, Lightbulb, Sparkles, X } from "lucide-react";
+import { CheckCircle2, TrendingUp, Lightbulb, Sparkles, X } from "@/lib/icons";
 
 interface WorkoutFeedbackProps {
   feedback: {

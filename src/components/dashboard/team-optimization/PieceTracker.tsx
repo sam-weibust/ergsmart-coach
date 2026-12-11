@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, Target, TrendingDown, TrendingUp } from "lucide-react";
+import { Plus, Trash2, Target, TrendingDown, TrendingUp } from "@/lib/icons";
 import { formatSplit } from "./constants";
 
 const PIECE_TYPES = [

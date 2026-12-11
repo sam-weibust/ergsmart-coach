@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, AlertTriangle, Download, Shield, CheckCircle2, XCircle, Monitor, Map } from "lucide-react";
+import { Loader2, Mail, Lock, AlertTriangle, Download, Shield, CheckCircle2, XCircle, Monitor, Map } from "@/lib/icons";
 import { useTour } from "@/components/tour/TourContext";
 import {
   AlertDialog,

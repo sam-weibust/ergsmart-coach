@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, DollarSign, Loader2, TrendingUp, Database } from "lucide-react";
+import { ChevronLeft, DollarSign, Loader2, TrendingUp, Database } from "@/lib/icons";
 
 // Owner-only cost monitoring (Failsafe 7). Gate on the app owner's email.
 const ADMIN_EMAILS = ["sam.weibust@gmail.com"];

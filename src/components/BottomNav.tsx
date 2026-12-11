@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 /**
  * Bottom tab bar shared by the coach and athlete apps.
  *
- * Active tab: full-brightness label, accent icon, 2px accent line above it.
- * Inactive: tertiary text (>= 4.5:1 on surface-2). Colors come only from the
- * design tokens, never from the team brand color, which can be dark enough to
- * disappear on the dark nav (the old bug: a navy team color on surface-2 was 1.05:1).
+ * White bar with a hairline on top. Active tab: the icon switches to its
+ * filled cut and turns navy, with a navy label (the iOS / Strava convention,
+ * so the state reads from the shape, not only the color). Inactive: regular
+ * icon in tertiary grey (5.3:1 on white). Colors come only from the design
+ * tokens, never from the team brand color.
  *
  * The bar is 64px (h-16) plus the bottom safe area; screens put
  * BOTTOM_NAV_CLEARANCE of bottom padding under their content.
@@ -46,15 +47,14 @@ export function BottomNav<T extends string>({
               data-tour-id={`tour-tab-${tab.id}`}
               className="relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {isActive && <span aria-hidden className="absolute left-1/2 top-0 h-[2px] w-8 -translate-x-1/2 bg-primary" />}
               <Icon
-                className={cn("h-5 w-5", isActive ? "text-primary" : "text-subtle")}
-                strokeWidth={isActive ? 2 : 1.5}
+                className={cn("h-6 w-6", isActive ? "text-primary" : "text-subtle")}
+                weight={isActive ? "fill" : "regular"}
               />
               <span
                 className={cn(
                   "max-w-full truncate px-0.5 text-xs leading-none",
-                  isActive ? "font-semibold text-foreground" : "font-medium text-subtle",
+                  isActive ? "font-semibold text-primary" : "font-medium text-subtle",
                 )}
               >
                 {tab.label}

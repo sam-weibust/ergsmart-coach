@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/select";
 import {
   Trophy, ShieldCheck, Bluetooth, Swords, AlertCircle, TrendingUp,
-} from "lucide-react";
+} from "@/lib/icons";
 
 /**
  * COMPETITION TAB — owned by Subagent 5.

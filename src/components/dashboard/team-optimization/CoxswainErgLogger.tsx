@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { TimeInput } from "@/components/ui/TimeInput";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Users } from "@/lib/icons";
 import { formatSplit, displayName } from "./constants";
 
 function timeStrToSeconds(s: string): number | null {

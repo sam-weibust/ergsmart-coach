@@ -15,7 +15,7 @@ import { DndContext, closestCenter, DragEndEvent, PointerSensor, useSensor, useS
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Ship, Loader2, Wand2, Save, GripVertical, Trash2, Send, CheckCircle, XCircle, Clock, HelpCircle, BookTemplate, FolderOpen } from "lucide-react";
+import { Plus, Ship, Loader2, Wand2, Save, GripVertical, Trash2, Send, CheckCircle, XCircle, Clock, HelpCircle, BookTemplate, FolderOpen } from "@/lib/icons";
 import { BOAT_CLASSES, BOAT_SEAT_COUNTS, HAS_COX, displayName, sortSeats } from "./constants";
 
 interface Props {

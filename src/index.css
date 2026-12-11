@@ -5,36 +5,21 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Design system: dark (see src/styles/design-tokens.css for the source of
-   truth — canvas/surface-1/2/3, text-primary/secondary/tertiary, accent,
-   status colors, type scale, spacing, radius, motion).
-
-   This file aliases the shadcn-conventional variable names (--background,
-   --foreground, --card, --muted, --primary, --accent, --destructive, ...)
-   that ~150 existing components already consume via bg-background,
-   text-foreground, bg-card, text-muted-foreground etc. Tailwind classes, so
-   the whole app goes dark from this one change rather than a per-component
-   edit. tailwind.config.ts wires each of these through to the matching
-   design-tokens.css variable — see the `colors` block there for the map.
-
-   Previously this file held a deliberate light theme (white background, navy
-   accent, a different typeface) with dark mode disabled outright.
-   That decision is reversed here at the user's explicit direction: this is a
-   full dark redesign of the coach/athlete app experience, not a toggle.
-   src/pages/LandingPage.tsx has its own separate, already-shipped design
-   system and does not consume these variables, so it is unaffected.
+   Design system: navy and white (see src/styles/design-tokens.css for the
+   source of truth and the house rules). This file only maps the
+   shadcn-style variable names that the components use (--background,
+   --card, --muted, --primary, ...) onto those tokens.
    ───────────────────────────────────────────────────────────────────────────── */
-
 
 @layer base {
   :root {
     /* Team branding — overridden dynamically by TeamBrandingProvider.
        Default fallback is the design system accent, not a per-team color. */
     --team-color: rgb(var(--accent));
-    --team-color-rgb: 34, 114, 255;
+    --team-color-rgb: 20, 57, 107;
 
-    /* Typography — Space Grotesk only, no separate display face. Hierarchy
-       comes from the type scale (size/weight/line-height), not font mixing. */
+    /* Typography: Archivo only. Hierarchy comes from the type scale and the
+       condensed width for numbers, not from a second typeface. */
     --font-display: var(--font-sans);
     --font-body: var(--font-sans);
 
@@ -45,16 +30,16 @@
     --card: var(--surface-2);
     --card-foreground: var(--text-primary);
 
-    --popover: var(--surface-3);
+    --popover: var(--surface-1);
     --popover-foreground: var(--text-primary);
 
     --primary: var(--accent);
-    --primary-foreground: var(--text-primary);
+    --primary-foreground: var(--on-accent);
 
-    --secondary: var(--surface-2);
+    --secondary: var(--sunken);
     --secondary-foreground: var(--text-primary);
 
-    --muted: var(--surface-2);
+    --muted: var(--sunken);
     --muted-foreground: var(--text-secondary);
 
     /* NOTE: shadcn's own --accent is the subtle hover/active/selected
@@ -66,15 +51,13 @@
        --surface-3 instead, which the design system already defines for
        exactly this purpose (hover / active / selected states). */
 
-    /* Text on solid status fills: white fails 4.5:1 on danger (3.76) and
-       success (2.28), canvas passes (5.00 / 8.25). White on accent (4.27) is
-       the one documented exception: no token pair passes on the accent. */
+    /* White text on every solid fill: navy and the status colors all pass 4.5:1. */
     --destructive: var(--danger);
-    --destructive-foreground: var(--canvas);
+    --destructive-foreground: var(--on-accent);
 
     /* button.tsx's "success" variant reads these directly. */
-    --success-foreground: var(--canvas);
-    --warning-foreground: var(--canvas);
+    --success-foreground: var(--on-accent);
+    --warning-foreground: var(--on-accent);
 
     /* --border itself is NOT redeclared here — design-tokens.css already
        defines it (0.07-alpha "default separator") and this :root block would
@@ -88,22 +71,20 @@
        matches the spec (4/6/8/12px). */
     --radius: 0.375rem;
 
-    /* Gradients — "for emphasis, not decoration" per the design system.
-       Flattened to solid dark-canvas colors; nothing here is a true gradient. */
-    --gradient-primary: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
-    --gradient-hero: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
-    --gradient-card: linear-gradient(145deg, rgb(var(--surface-2)), rgb(var(--surface-2)));
-    --gradient-subtle: linear-gradient(180deg, rgb(var(--canvas)), rgb(var(--surface-1)));
-    --gradient-warm: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
-    --gradient-energetic: linear-gradient(135deg, rgb(var(--canvas)), rgb(var(--canvas)));
+    /* Gradients: none. Kept as flat colors so old class names still work. */
+    --gradient-primary: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
+    --gradient-hero: linear-gradient(rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-card: linear-gradient(rgb(var(--surface-2)), rgb(var(--surface-2)));
+    --gradient-subtle: linear-gradient(rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-warm: linear-gradient(rgb(var(--canvas)), rgb(var(--canvas)));
+    --gradient-energetic: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
 
-    /* Shadows — dark UIs communicate elevation mainly through the
-       surface-1/2/3 step and borders, not shadow. These exist for the few
-       elements that do float above everything (modals, dropdowns). */
-    --shadow-raised: 0 4px 12px 0 rgb(var(--canvas) / 0.6);
-    --shadow-floating: 0 8px 24px 0 rgb(var(--canvas) / 0.7);
-    --shadow-floating-strong: 0 8px 24px 0 rgb(var(--canvas) / 0.8);
-    --shadow-overlay: 0 16px 48px 0 rgb(var(--canvas) / 0.8);
+    /* Shadows: light UIs separate surfaces with hairlines, not shadow. These
+       are only for things that float (menus, sheets, dialogs). */
+    --shadow-raised: 0 1px 2px 0 rgb(14 26 43 / 0.06);
+    --shadow-floating: 0 4px 16px -2px rgb(14 26 43 / 0.12);
+    --shadow-floating-strong: 0 8px 24px -4px rgb(14 26 43 / 0.16);
+    --shadow-overlay: 0 16px 48px -8px rgb(14 26 43 / 0.24);
 
     /* Legacy aliases mapped onto the tokens above */
     --shadow-glow: var(--shadow-raised); /* glows removed: depth comes from surfaces, not light */
@@ -123,17 +104,14 @@
     --sidebar-background: var(--surface-1);
     --sidebar-foreground: var(--text-primary);
     --sidebar-primary: var(--accent);
-    --sidebar-primary-foreground: var(--text-primary);
+    --sidebar-primary-foreground: var(--on-accent);
     --sidebar-accent: var(--surface-3);
     --sidebar-accent-foreground: var(--text-primary);
     --sidebar-border: var(--border-strong);
     --sidebar-ring: var(--accent);
   }
 
-  /* No theme toggle exists in the app — :root above is the only theme, and it
-     is dark. This intentionally does not define a .dark override block: a
-     stray `dark:` utility variant left on some component has nothing to
-     override and is inert, rather than resurrecting a second palette. */
+  /* One theme only (navy and white). There is no .dark block on purpose. */
 }
 
 @layer base {
@@ -155,13 +133,24 @@
     font-family: var(--font-body);
   }
 
-  /* Headings use the same Space Grotesk family as everything else — hierarchy
-     comes from the type scale (see design-tokens.css / tailwind fontSize),
-     not a separate display face. */
+  /* Headings: same family, tighter tracking; the big ones use the condensed
+     width so they read like a scoreboard rather than a document. */
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    font-stretch: var(--width-condensed);
+    letter-spacing: -0.02em;
+  }
+
+  /* White cards and sections on the grey canvas get a 1px hairline, so
+     containment never depends on a shadow or a color that barely differs. */
+  .bg-card, .bg-surface-1, .bg-surface-2 {
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
   }
 }
 

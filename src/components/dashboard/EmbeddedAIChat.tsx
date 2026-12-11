@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Trash2, ChevronDown } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trash2, ChevronDown } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 import { getSessionUser } from '@/lib/getUser';
 import { edgeFetch } from "@/lib/api";

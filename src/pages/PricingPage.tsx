@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X, ChevronDown, ChevronUp, Sparkles, Users, Zap, Shield, Building2, Loader2 } from "lucide-react";
+import { Check, X, ChevronDown, ChevronUp, Sparkles, Users, Zap, Shield, Building2, Loader2 } from "@/lib/icons";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 

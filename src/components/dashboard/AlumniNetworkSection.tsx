@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { GraduationCap, Plus, Trash2, MapPin, Trophy, Users } from "lucide-react";
+import { GraduationCap, Plus, Trash2, MapPin, Trophy, Users } from "@/lib/icons";
 import { toast } from "sonner";
 import { getSessionUser } from '@/lib/getUser';
 

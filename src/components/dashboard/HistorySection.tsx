@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { Activity, Dumbbell, Download, ChevronDown, Trash2, PersonStanding, Link as LinkIcon } from "lucide-react";
+import { Activity, Dumbbell, Download, ChevronDown, Trash2, PersonStanding, Link as LinkIcon } from "@/lib/icons";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";

@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, User, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, Trash2 } from "@/lib/icons";
 import ReactMarkdown from "react-markdown";
 import { getSessionUser } from '@/lib/getUser';
 import { edgeFetch } from "@/lib/api";

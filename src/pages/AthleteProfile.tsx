@@ -12,7 +12,7 @@ import {
   ExternalLink, Eye, GraduationCap,
   Dumbbell, BarChart3, Star, ArrowLeft, Mail, Link2,
   RefreshCw, Unplug, Activity
-} from "lucide-react";
+} from "@/lib/icons";
 import { CalendarHeatmap } from "@/components/dashboard/CalendarHeatmap";
 import { useToast } from "@/hooks/use-toast";
 import { c2Connect, c2Sync, c2Disconnect } from "@/lib/api";

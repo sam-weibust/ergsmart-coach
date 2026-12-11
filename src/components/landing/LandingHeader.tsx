@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/lib/icons";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
 
 const NAV_LINKS: { label: string; href: string; route?: boolean }[] = [

@@ -11,7 +11,7 @@ import {
 import {
   Heart, Mail, Clipboard, Flag, User, ExternalLink,
   TrendingUp, Loader2, BookmarkPlus,
-} from "lucide-react";
+} from "@/lib/icons";
 import { AthleteProfile, BoardStatus } from "./types";
 import { fmtSeconds, cmToFtIn, kgToLbs } from "./utils";
 

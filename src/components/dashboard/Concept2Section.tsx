@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { CheckCircle2, XCircle, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, RefreshCw } from "@/lib/icons";
 import { c2Connect, c2Sync, c2Disconnect } from "@/lib/api";
 import { getSessionUser } from '@/lib/getUser';
 import { Capacitor } from "@capacitor/core";

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Copy, SplitSquareVertical } from "lucide-react";
+import { Copy, SplitSquareVertical } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 
 const DISTANCES = [

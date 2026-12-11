@@ -15,7 +15,7 @@ import {
 import {
   ArrowLeft, Clock, Target, Dumbbell, ClipboardList,
   CheckCircle2, ChevronDown, ChevronUp
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatSplit } from "./constants";
 import { chart, colors } from "@/lib/design-system";
 

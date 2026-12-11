@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Loader2, Sparkles, UtensilsCrossed, Flame, Beef, Wheat, Droplets, Check,
   ChefHat, Trash2, Heart, Plus, X, Apple
-} from "lucide-react";
+} from "@/lib/icons";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import CustomMealLogger from "./CustomMealLogger";

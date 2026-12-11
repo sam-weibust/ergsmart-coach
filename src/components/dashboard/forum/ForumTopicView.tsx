@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, Trash2, Edit2, Send, ImagePlus, X, ThumbsUp, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, Trash2, Edit2, Send, ImagePlus, X, ThumbsUp, ShieldCheck } from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";

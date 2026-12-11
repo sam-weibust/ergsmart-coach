@@ -6,8 +6,10 @@ on:
   push:
     branches: ["design/**"]
   workflow_dispatch:
+# contents: write only to publish the pictures to the design-screenshots
+# branch (never main), so they can be viewed on GitHub next to each other.
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -37,6 +39,25 @@ jobs:
           npx wait-on -t 60000 http://localhost:4173 http://localhost:4174
           node shoot.mjs http://localhost:4173 ../out/before
           node shoot.mjs http://localhost:4174 ../out/after
+      - name: Publish to the design-screenshots branch
+        env:
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref_name }}
+        run: |
+          cd out
+          {
+            echo "# Before and after: \`$REF\` at ${SHA::7}"
+            echo
+            echo "Left: main (what is live). Right: this branch. Sample data, Supabase mocked."
+            echo
+            echo "| Before | After |"
+            echo "| --- | --- |"
+            for f in after/*.png; do n=$(basename "$f"); echo "| ![](before/$n) | ![](after/$n) |"; echo "| ${n%.png} | |"; done
+          } > README.md
+          git init -q && git checkout -q -b design-screenshots
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots for $REF at ${SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" design-screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Camera, User, Save } from "lucide-react";
+import { Loader2, Camera, User, Save } from "@/lib/icons";
 import { getSessionUser } from '@/lib/getUser';
 
 const kgToLbs = (kg: number) => Math.round(kg * 2.20462);

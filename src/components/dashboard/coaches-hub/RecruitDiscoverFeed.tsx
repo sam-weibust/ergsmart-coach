@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { edgeFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { Loader2, RefreshCw, SlidersHorizontal } from "@/lib/icons";
 import { AthleteRecruitCard } from "./AthleteRecruitCard";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { RecruitFilterPanel } from "./RecruitFilterPanel";

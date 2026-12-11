@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { LogOut, Users, Settings, X, Sun, CalendarRange, Ship, Megaphone, ClipboardList, Trophy } from "lucide-react";
+import { LogOut, Users, Settings, X, Sun, CalendarRange, Ship, Megaphone, ClipboardList, Trophy } from "@/lib/icons";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { PullToRefreshIndicator } from "@/components/PullToRefresh";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -535,33 +535,37 @@ const Dashboard = () => {
         </DialogContent>
       </Dialog>
 
-      {/* ── Header ────────────────────────────────────────────────────────── */}
+      {/* ── App bar: deep navy, white type ─────────────────────────────── */}
       <header
-        className="border-b border-border z-20 shadow-sm shrink-0 bg-surface-1"
+        className="z-20 shrink-0 bg-app-bar text-on-accent"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <div className="px-4 py-3 flex justify-between items-center">
-          <div className="flex items-center gap-3">
+        <div className="px-4 h-14 flex justify-between items-center gap-3">
+          <button
+            type="button"
+            className="flex items-center gap-3 min-w-0"
+            onClick={() => navTo("dashboard")}
+          >
             <img
               src={teamLogo || crewsyncLogo}
-              alt={teamName || "CrewSync"}
-              className="h-10 w-10 rounded-xl shadow-sm border border-border-strong hover:scale-105 transition-transform cursor-pointer object-cover bg-foreground/10"
-              onClick={() => navTo("dashboard")}
+              alt=""
+              className="h-8 w-8 rounded-md object-cover bg-on-accent shrink-0"
             />
-            <span className="font-bold text-lg hidden sm:inline text-foreground">
+            <span className="font-semibold text-lg truncate">
               {teamName || "CrewSync"}
             </span>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
+          </button>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <NotificationBell />
             <Button
               onClick={handleLogout}
               variant="ghost"
               size="sm"
-              className="gap-2 text-foreground hover:text-foreground hover:bg-foreground/10"
+              aria-label="Sign out"
+              className="gap-2 text-on-accent hover:text-on-accent hover:bg-on-accent/10"
             >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Logout</span>
+              <LogOut className="h-5 w-5" />
+              <span className="hidden sm:inline">Sign out</span>
             </Button>
           </div>
         </div>

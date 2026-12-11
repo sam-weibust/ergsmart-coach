@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Scale, Droplets, Moon, Sparkles, RefreshCw, Check, TrendingUp,
   TrendingDown, Minus, Loader2, Flame, Target, ChevronRight, AlertCircle, Settings,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Legend, ScatterChart, Scatter
@@ -339,7 +339,7 @@ function WeightTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chartWithMA} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.3)} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                 <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
                 <Tooltip
@@ -435,7 +435,7 @@ function WaterTab({ profile }: { profile: any }) {
             </div>
             <div className="relative w-14 h-14">
               <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
-                <circle cx="18" cy="18" r="15.9" fill="none" stroke={withAlpha(colors.canvas, 0.33)} strokeWidth="3" />
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke={withAlpha(colors.textPrimary, 0.1)} strokeWidth="3" />
                 <circle cx="18" cy="18" r="15.9" fill="none"
                   stroke={todayPct >= 100 ? CHART_COLORS.green : CHART_COLORS.cyan}
                   strokeWidth="3" strokeDasharray={`${todayPct} ${100 - todayPct}`} strokeLinecap="round" />
@@ -484,7 +484,7 @@ function WaterTab({ profile }: { profile: any }) {
         <CardContent className="px-2 pb-4">
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={last7} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.3)} vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
               <Tooltip
@@ -636,7 +636,7 @@ function SleepTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.3)} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="date" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                 <YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} domain={[4, 10]} />
                 <Tooltip
@@ -843,7 +843,7 @@ function InsightsTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.3)} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="sleep" name="Sleep" unit="h" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis dataKey="watts" name="Power" unit="W" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <Tooltip
@@ -865,7 +865,7 @@ function InsightsTab({ profile }: { profile: any }) {
           <CardContent className="px-2 pb-4">
             <ResponsiveContainer width="100%" height={180}>
               <ScatterChart margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.3)} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} />
                 <XAxis dataKey="water" name="Water" unit="ml" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <YAxis dataKey="watts" name="Power" unit="W" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
                 <Tooltip

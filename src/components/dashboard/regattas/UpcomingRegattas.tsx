@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Calendar, MapPin, CheckCircle2, Plus, Clock } from "lucide-react";
+import { Loader2, Calendar, MapPin, CheckCircle2, Plus, Clock } from "@/lib/icons";
 
 interface Regatta {
   id: string;

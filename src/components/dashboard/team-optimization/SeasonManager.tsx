@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, CheckCircle, Calendar } from "lucide-react";
+import { Plus, Trash2, CheckCircle, Calendar } from "@/lib/icons";
 
 interface Props {
   teamId: string;

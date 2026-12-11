@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import logoIcon from "@/assets/crewsync-logo-icon.jpg";
-import { CalendarDays, CalendarRange, ClipboardList, FileText, Flag, Gauge, MessageSquare, Monitor, Ship } from "lucide-react";
+import { CalendarDays, CalendarRange, ClipboardList, FileText, Flag, Gauge, MessageSquare, Monitor, Ship } from "@/lib/icons";
 
 const Coaches = () => {
   const navigate = useNavigate();

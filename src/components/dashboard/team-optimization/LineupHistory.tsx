@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import {
   ChevronDown, ChevronUp, Ship, TrendingDown, TrendingUp, Minus,
   Target, Video, Zap, Battery, Moon, AlertTriangle,
-} from "lucide-react";
+} from "@/lib/icons";
 import { formatSplit, sortSeats } from "./constants";
 
 interface Props {

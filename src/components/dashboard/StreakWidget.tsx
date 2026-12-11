@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Flame, TrendingUp } from "lucide-react";
+import { Flame, TrendingUp } from "@/lib/icons";
 import { Card, CardContent } from "@/components/ui/card";
 import { getSessionUser } from '@/lib/getUser';
 

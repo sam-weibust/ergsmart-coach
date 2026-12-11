@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, TrendingUp, Clock, Zap } from "lucide-react";
+import { Calculator, TrendingUp, Clock, Zap } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 
 // Paul's Law: t2 = t1 * (d2/d1)^1.16

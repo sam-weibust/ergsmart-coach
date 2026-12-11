@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, FileSpreadsheet, Loader2, Download, Image, FileText } from "lucide-react";
+import { Upload, FileSpreadsheet, Loader2, Download, Image, FileText } from "@/lib/icons";
 import type { Json } from "@/integrations/supabase/types";
 import { getSessionUser } from '@/lib/getUser';
 

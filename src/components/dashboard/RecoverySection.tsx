@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, HeartPulse, Plus, Trash2 } from "lucide-react";
+import { Loader2, HeartPulse, Plus, Trash2 } from "@/lib/icons";
 import { format, subDays, startOfWeek, addDays } from "date-fns";
 import { getSessionUser } from '@/lib/getUser';
 

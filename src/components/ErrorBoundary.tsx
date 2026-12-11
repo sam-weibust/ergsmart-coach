@@ -1,7 +1,7 @@
 import { Component, ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "@/lib/icons";
 import { colors } from "@/lib/design-system";
 
 interface Props {
@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </p>
           <button
             onClick={() => { this.setState({ hasError: false, error: null, info: "" }); window.location.href = "/"; }}
-            style={{ marginTop: 8, padding: "8px 20px", borderRadius: 8, background: colors.accent, color: colors.textPrimary, border: "none", cursor: "pointer", fontSize: 14 }}
+            style={{ marginTop: 8, padding: "8px 20px", borderRadius: 8, background: colors.accent, color: colors.onAccent, border: "none", cursor: "pointer", fontSize: 14 }}
           >
             Reload App
           </button>

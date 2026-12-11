@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MessageCircle, Zap, Settings, Apple, Users, Trophy, ArrowRight, Flame, ThumbsUp, ShieldCheck } from "lucide-react";
+import { MessageCircle, Zap, Settings, Apple, Users, Trophy, ArrowRight, Flame, ThumbsUp, ShieldCheck } from "@/lib/icons";
 import { formatDistanceToNow } from "date-fns";
 import { colors } from "@/lib/design-system";
 

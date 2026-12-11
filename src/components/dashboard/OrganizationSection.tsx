@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Building2, Users, Trophy, MessageSquare, Plus, Send, BarChart3, ChevronDown, ChevronUp,
   Wrench, DollarSign, ClipboardList, UserCheck, Settings, Flag, Shield,
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from "@/lib/getUser";
 
 interface Props {

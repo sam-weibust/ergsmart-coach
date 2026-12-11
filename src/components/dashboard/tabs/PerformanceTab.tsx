@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { Bluetooth, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bluetooth, ChevronLeft, ChevronRight } from "@/lib/icons";
 import type { AthleteTabProps } from "./types";
 import { planCurrentWeekIndex, planDayDate } from "@/lib/planDates";
 import { isLiftSession, sessionZone } from "@/lib/planSchema";

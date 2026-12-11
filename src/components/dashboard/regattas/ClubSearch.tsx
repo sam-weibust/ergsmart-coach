@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, Loader2, MapPin, Users, Trophy, Clock } from "lucide-react";
+import { Search, Loader2, MapPin, Users, Trophy, Clock } from "@/lib/icons";
 
 interface ClubSummary {
   club: string;

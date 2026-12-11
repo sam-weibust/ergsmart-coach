@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Bluetooth, Heart, Loader2, AlertTriangle, Square, ListPlus, Send, Minimize2, Maximize2,
-} from "lucide-react";
+} from "@/lib/icons";
 import { getSessionUser } from "@/lib/getUser";
 import { colors } from "@/lib/design-system";
 // Owned by other agents — imported, never created here.

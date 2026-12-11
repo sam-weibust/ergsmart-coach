@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
+import { Printer } from "@/lib/icons";
 import crewsyncLogo from "@/assets/crewsync-logo-full.jpg";
 import {
   dayDisplayName, formatWeekRange, isLiftSession, isRestDay, phaseBreakdown,

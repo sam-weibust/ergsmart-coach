@@ -10,7 +10,7 @@ import {
   Bluetooth, Heart, Activity, Smartphone, CheckCircle2, XCircle,
   Loader2, Zap, Timer, Gauge, RotateCcw, Link, RefreshCw,
   Scan, Radio, WifiOff, AlertTriangle, Construction,
-} from "lucide-react";
+} from "@/lib/icons";
 import {
   initBle, listDevices, connectToDevice, startStreaming, disconnectDevice,
   startNotification, isNativePlatform, isWebBluetoothSupported, isMobileWebBrowser,

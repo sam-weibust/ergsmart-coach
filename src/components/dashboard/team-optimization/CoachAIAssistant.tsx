@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Bot, Send, Trash2, Sparkles, AlertTriangle } from "lucide-react";
+import { Bot, Send, Trash2, Sparkles, AlertTriangle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 function BetaBadge() {

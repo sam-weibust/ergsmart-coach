@@ -8,7 +8,7 @@ import { TimeInput } from "@/components/ui/TimeInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/lib/icons";
 import { getLocalDate } from "@/lib/dateUtils";
 import { supabase } from "@/integrations/supabase/client";
 import { csToInterval } from "@/lib/ergFormat";

@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { stashAuthNext, consumeAuthNext } from "@/lib/authNext";
 import { toast } from "sonner";
-import { Loader2, ArrowLeft, Mail, Lock, User } from "lucide-react";
+import { Loader2, ArrowLeft, Mail, Lock, User } from "@/lib/icons";
 
 function pwScore(p: string) {
   let s = 0;

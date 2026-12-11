@@ -25,7 +25,7 @@ import {
   Download,
   Loader2,
   LogOut,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { ProfileEditPanel } from "../ProfileEditPanel";
 import { AccountSection } from "../AccountSection";

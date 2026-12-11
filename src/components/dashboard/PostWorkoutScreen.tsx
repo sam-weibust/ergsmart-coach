@@ -34,7 +34,7 @@ import {
   Loader2,
   Share2,
   Sparkles,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";

@@ -13,7 +13,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "@/lib/icons";
 import { colors } from "@/lib/design-system";
 
 // Event-type colors come from the design tokens only (no extra hues). They are

@@ -6,7 +6,7 @@ import {
   ResponsiveContainer, Legend,
 } from "recharts";
 import { format, parseISO } from "date-fns";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus } from "@/lib/icons";
 import { colors, withAlpha } from "@/lib/design-system";
 
 interface WhoopSectionProps {
@@ -45,7 +45,7 @@ function CircleScore({ score, color }: { score: number | null; color: string }) 
   const dash = (s / 100) * circ;
   return (
     <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90 shrink-0">
-      <circle cx="32" cy="32" r={r} fill="none" stroke={withAlpha(colors.canvas, 0.33)} strokeWidth="5" />
+      <circle cx="32" cy="32" r={r} fill="none" stroke={withAlpha(colors.textPrimary, 0.1)} strokeWidth="5" />
       <circle
         cx="32" cy="32" r={r} fill="none"
         stroke={color} strokeWidth="5"
@@ -278,7 +278,7 @@ export function WhoopSection({ userId }: WhoopSectionProps) {
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">7-Day Trend</p>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={chartData} margin={{ top: 8, right: 44, left: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.canvas, 0.28)} vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={withAlpha(colors.textPrimary, 0.1)} vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fontSize: 10, fill: colors.textTertiary }}

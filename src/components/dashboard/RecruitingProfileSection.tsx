@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
   GraduationCap, Loader2, Download, Link2, ExternalLink, Eye, Youtube
-} from "lucide-react";
+} from "@/lib/icons";
 import jsPDF from "jspdf";
 import { getSessionUser } from '@/lib/getUser';
 

@@ -24,7 +24,7 @@ import {
 import {
   Upload, PlusCircle, Copy, Check, RefreshCw, UserMinus, LogOut,
   ChevronRight, ChevronLeft,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useNavigate } from "react-router-dom";
 import ChangeRoleSection from "@/components/dashboard/ChangeRoleSection";
 import { NotificationSettings } from "@/components/dashboard/NotificationSettings";

@@ -5,7 +5,7 @@ import { edgeFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, RefreshCw, Sparkles, User } from "lucide-react";
+import { Loader2, RefreshCw, Sparkles, User } from "@/lib/icons";
 import { useToast } from "@/hooks/use-toast";
 import { AthleteProfilePanel } from "./AthleteProfilePanel";
 import { AthleteProfile } from "./types";

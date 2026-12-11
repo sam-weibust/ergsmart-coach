@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/lib/icons";
 import Concept2Section from "@/components/dashboard/Concept2Section";
 import { cn } from "@/lib/utils";
 

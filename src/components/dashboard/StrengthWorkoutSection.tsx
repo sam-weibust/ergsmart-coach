@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Sparkles } from "lucide-react";
+import { Loader2, Plus, Sparkles } from "@/lib/icons";
 import { WorkoutFeedback } from "./WorkoutFeedback";
 import { generateWorkout } from "@/lib/api";
 import { useDebouncedAction } from "@/hooks/useDebouncedAction";

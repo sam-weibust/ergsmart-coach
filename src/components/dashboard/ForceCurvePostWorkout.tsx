@@ -66,7 +66,7 @@ function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, m
     const y = PAD.top + (iH * i) / 4;
     ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + iW, y); ctx.stroke();
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText(`${Math.round(maxN * (1 - i / 4))}N`, PAD.left - 6, y + 3.5);
   }
@@ -75,12 +75,12 @@ function drawGridOnCanvas(ctx: CanvasRenderingContext2D, W: number, H: number, m
     const x = PAD.left + (iW * pct) / 100;
     ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, PAD.top + iH); ctx.stroke();
     ctx.fillStyle = colors.textTertiary;
-    ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "10px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(`${pct}%`, x, PAD.top + iH + 16);
   }
   ctx.fillStyle = colors.textTertiary;
-  ctx.font = "10px 'Space Grotesk', system-ui, sans-serif";
+  ctx.font = "10px 'Archivo', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Drive Phase", PAD.left + iW / 2, H - 4);
   ctx.save();
@@ -178,7 +178,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
       { color: colors.danger, dash: false, label: "Worst" },
       { color: colors.textTertiary, dash: true, label: "Avg" },
     ];
-    ctx.font = "9px 'Space Grotesk', system-ui, sans-serif";
+    ctx.font = "9px 'Archivo', system-ui, sans-serif";
     ctx.textAlign = "left";
     let lx = PAD.left + 4;
     for (const item of legendItems) {
@@ -278,7 +278,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
       if (i === bestIdx || i === worstIdx || i === scrubIdx) {
         ctx.beginPath();
         ctx.arc(x, y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = i === bestIdx ? colors.warning : i === worstIdx ? colors.danger : colors.surface1;
+        ctx.fillStyle = i === bestIdx ? colors.warning : i === worstIdx ? colors.danger : colors.accent;
         ctx.fill();
       }
     });
@@ -320,7 +320,7 @@ export default function ForceCurvePostWorkout({ forceCurves }: ForceCurvePostWor
             <div className="px-3 py-2 text-center" style={{ background: colors.surface1 }}>
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-0.5">Stroke</p>
               <p className="text-sm font-bold font-mono" style={{
-                color: selectedStats.tag === "Best" ? colors.warning : selectedStats.tag === "Worst" ? colors.danger : colors.surface1
+                color: selectedStats.tag === "Best" ? colors.warning : selectedStats.tag === "Worst" ? colors.danger : colors.textSecondary
               }}>
                 {scrubIdx + 1}{selectedStats.tag ? ` · ${selectedStats.tag}` : ""}
               </p>
