@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyUser } from "@/lib/notify";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -351,12 +352,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
       setSearchResults([]);
       setSearchTerm("");
 
-      supabase.from("notifications").insert({
-        user_id: targetUser.id,
-        type: "friend_request",
-        title: "New Friend Request",
-        body: `${profile.full_name || profile.username || profile.email} sent you a friend request.`,
-      }).then(({ error: e }) => e && console.error("Notification error:", e));
+      notifyUser(targetUser.id, "friend_request");
 
       supabase.functions.invoke("send-notification-email", {
         body: {
@@ -380,12 +376,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
       if (accept) {
         await supabase.from("friendships").update({ status: "accepted" }).eq("id", id);
         if (requester?.id) {
-          supabase.from("notifications").insert({
-            user_id: requester.id,
-            type: "friend_request",
-            title: "Friend Request Accepted!",
-            body: `${profile.full_name || profile.username || profile.email} accepted your friend request.`,
-          }).then(({ error: e }) => e && console.error("Notification error:", e));
+          notifyUser(requester.id, "friend_accepted");
         }
         if (requester?.id) {
           supabase.functions.invoke("send-notification-email", {
