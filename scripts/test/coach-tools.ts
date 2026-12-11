@@ -22,6 +22,9 @@ import {
 import {
   parseSpeedCoachCsv, parseCsvLine, parseDuration, parseStartTime, splitsFromStrokes, pieceTypeFor, guessLineup,
 } from '../../supabase/functions/_shared/coach/speedcoach.ts';
+import {
+  isSendTime, weekAround, weekPracticeCount, practiceLabel,
+} from '../../supabase/functions/_shared/coach/parentEmail.ts';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -336,6 +339,45 @@ check('the session is matched to the lineup nearest its start time', () => {
   eq(guessLineup(L, null, timeToMinutes), null);
   eq(guessLineup(L, 23 * 60, timeToMinutes)?.id ?? null, null, 'too far from any start');
   eq(guessLineup([{ id: 'only' }], null, timeToMinutes)?.id, 'only');
+});
+
+// ── Parent emails ───────────────────────────────────────────────────────────
+console.log('\nParent emails');
+check('a team sends only at its own day and hour', () => {
+  ok(isSendTime({ send_day: 'Sunday', send_hour: 18 }, { weekday: 'Sunday', hour: 18 }));
+  ok(!isSendTime({ send_day: 'Sunday', send_hour: 18 }, { weekday: 'Sunday', hour: 17 }));
+  ok(!isSendTime({ send_day: 'Monday', send_hour: 18 }, { weekday: 'Sunday', hour: 18 }));
+  ok(isSendTime({}, { weekday: 'Sunday', hour: 18 }), 'unset falls back to Sunday 6 PM');
+  ok(isSendTime({ send_day: 'Funday', send_hour: 99 }, { weekday: 'Sunday', hour: 18 }), 'bad values fall back too');
+  ok(isSendTime({ send_day: 'Friday', send_hour: 0 }, { weekday: 'Friday', hour: 0 }), 'midnight is a real hour');
+});
+check('the week runs Monday to Sunday', () => {
+  eq(weekAround('2026-12-13', 'Sunday'), { start: '2026-12-07', end: '2026-12-13' });
+  eq(weekAround('2026-12-07', 'Monday'), { start: '2026-12-07', end: '2026-12-13' });
+  eq(weekAround('2026-12-31', 'Thursday'), { start: '2026-12-28', end: '2027-01-03' });
+});
+check('practices count team practice days, not just the athlete\'s own check-ins', () => {
+  const lineups = [
+    { practice_date: '2026-12-07', published_at: 'x' },
+    { practice_date: '2026-12-09', published_at: 'x' },
+    { practice_date: '2026-12-10', published_at: null },
+  ];
+  const checkIns = [
+    { user_id: 'a', date: '2026-12-07', status: 'present' },
+    { user_id: 'b', date: '2026-12-09', status: 'present' },
+    { user_id: 'b', date: '2026-12-11', status: 'present' },
+  ];
+  const base = { weekStart: '2026-12-07', through: '2026-12-13', lineups, checkIns };
+  eq(weekPracticeCount({ ...base, athleteId: 'a' }), { attended: 1, total: 3, excused: 0 });
+  eq(weekPracticeCount({ ...base, athleteId: 'b' }), { attended: 2, total: 3, excused: 0 });
+  eq(weekPracticeCount({ ...base, athleteId: 'a', excusedDates: new Set(['2026-12-09']) }),
+    { attended: 1, total: 2, excused: 1 }, 'a day they said they\'d miss is not held against them');
+  eq(weekPracticeCount({ ...base, athleteId: 'a', through: '2026-12-08' }),
+    { attended: 1, total: 1, excused: 0 }, 'practices later in the week are not counted yet');
+});
+check('the practices box never shows 0/0', () => {
+  eq(practiceLabel({ attended: 0, total: 0 }), 'No practices');
+  eq(practiceLabel({ attended: 3, total: 4 }), '3/4');
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

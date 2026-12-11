@@ -3,6 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { recordApiError, recordApiSuccess } from "../_shared/aiGuard.ts";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { escapeHtml, getCaller, hmacHex, isCronCall } from "../_shared/callerAuth.ts";
+import { addDays, localClock, DEFAULT_TEAM_TIME_ZONE } from "../_shared/coach/time.ts";
+import { SEND_DAYS, isSendTime, weekAround, weekPracticeCount, practiceLabel } from "../_shared/coach/parentEmail.ts";
+import { covers } from "../_shared/coach/absences.ts";
 
 const MODEL = "claude-haiku-4-5";
 const FN = "send-parent-emails";
@@ -12,10 +15,6 @@ const FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "CrewSync <noreply@crews
 const APP_URL = "https://crewsync.app";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-// send_day / send_hour in parent_email_settings are read in this zone.
-const SEND_TZ = "America/New_York";
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
 function formatSplit(seconds: number | null): string {
@@ -25,29 +24,10 @@ function formatSplit(seconds: number | null): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/** Today's date, weekday and hour in SEND_TZ. */
-function localNow(): { date: string; weekday: string; hour: number } {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: SEND_TZ, year: "numeric", month: "2-digit", day: "2-digit",
-      weekday: "long", hour: "2-digit", hourCycle: "h23",
-    }).formatToParts(new Date()).map((p) => [p.type, p.value]),
-  );
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, weekday: parts.weekday, hour: Number(parts.hour) };
-}
-
-function addDays(date: string, n: number): string {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().split("T")[0];
-}
-
-/** Monday–Sunday of the current week in SEND_TZ (Sunday belongs to the week that ends that day). */
-function getWeekRange(): { start: string; end: string } {
-  const { date, weekday } = localNow();
-  const sinceMonday = (DAYS.indexOf(weekday) + 6) % 7;
-  const start = addDays(date, -sinceMonday);
-  return { start, end: addDays(start, 6) };
+/** The team's local date, weekday name and hour. */
+function teamNow(timeZone: string | null | undefined): { date: string; weekday: string; hour: number } {
+  const c = localClock(new Date(), timeZone || DEFAULT_TEAM_TIME_ZONE);
+  return { date: c.date, weekday: SEND_DAYS[c.weekday], hour: Math.floor(c.minutes / 60) };
 }
 
 function unsubscribeMessage(contactId: string): string {
@@ -169,8 +149,7 @@ function buildEmailHtml(raw: {
   teamName: string;
   teamColor: string;
   weekMeters: number;
-  practicesAttended: number;
-  practicesTotal: number;
+  practicesLabel: string;
   workoutsCompleted: number;
   coachNote: string;
   teamNote: string;
@@ -231,7 +210,7 @@ function buildEmailHtml(raw: {
             <tr>
               ${stat(`${(params.weekMeters / 1000).toFixed(1)}k`, "Erg Meters")}
               <td style="width:8px;"></td>
-              ${stat(params.practicesTotal ? `${params.practicesAttended}/${params.practicesTotal}` : "–", "Practices")}
+              ${stat(params.practicesLabel, "Practices")}
               <td style="width:8px;"></td>
               ${stat(String(params.workoutsCompleted), "Assigned Pieces")}
             </tr>
@@ -312,27 +291,30 @@ serve(async (req) => {
 
     const { data: allSettings } = await query;
 
-    // The cron runs hourly; each team sends only at its own day and hour.
-    const now = localNow();
-    const settings = (allSettings ?? []).filter((s: any) =>
-      !cron || reqBody.force ||
-      ((s.send_day || "Sunday") === now.weekday && (s.send_hour ?? 18) === now.hour)
-    );
-
+    const settings = (allSettings ?? []) as any[];
     if (settings.length === 0) return json({ sent: 0 });
 
-    const weekRange = getWeekRange();
-    const weekStart = weekRange.start;
     let totalSent = 0;
+    const skipped: string[] = [];
 
-    for (const setting of settings as any[]) {
+    for (const setting of settings) {
       const { team_id, team_note } = setting;
 
       const { data: team } = await supabase
         .from("teams")
-        .select("name, primary_color")
+        .select("name, primary_color, time_zone")
         .eq("id", team_id)
         .maybeSingle();
+
+      // The cron runs hourly; each team sends only at its own day and hour,
+      // read in the team's time zone. A coach sending now skips this check.
+      const now = teamNow(team?.time_zone);
+      if (cron && !reqBody.force && !isSendTime(setting, now)) { skipped.push(team_id); continue; }
+
+      const weekRange = weekAround(now.date, now.weekday);
+      const weekStart = weekRange.start;
+      // Count practices up to today only; later ones haven't happened.
+      const through = now.date < weekRange.end ? now.date : weekRange.end;
 
       const { data: contacts } = await supabase
         .from("parent_contacts")
@@ -348,6 +330,16 @@ serve(async (req) => {
         .select("id")
         .eq("team_id", team_id);
       const assignmentIds = (weekAssignments ?? []).map((a: any) => a.id);
+
+      // Practice days this week: published lineups, or anyone on the team checking in.
+      const [{ data: weekLineups }, { data: weekCheckIns }, { data: absences }] = await Promise.all([
+        supabase.from("boat_lineups").select("practice_date, published_at")
+          .eq("team_id", team_id).gte("practice_date", weekRange.start).lte("practice_date", through),
+        supabase.from("attendance").select("user_id, date, status")
+          .eq("team_id", team_id).gte("date", weekRange.start).lte("date", through),
+        supabase.from("planned_absences").select("user_id, start_date, end_date")
+          .eq("team_id", team_id).lte("start_date", through).gte("end_date", weekRange.start),
+      ]);
 
       for (const contact of contacts as any[]) {
         const { id: contactId, athlete_id, parent_name, parent_email } = contact;
@@ -368,15 +360,19 @@ serve(async (req) => {
           .lte("workout_date", weekRange.end);
         const weekMeters = (ergWorkouts || []).reduce((sum: number, w: any) => sum + (w.distance || 0), 0);
 
-        const { data: attendanceRecords } = await supabase
-          .from("attendance")
-          .select("status")
-          .eq("user_id", athlete_id)
-          .eq("team_id", team_id)
-          .gte("date", weekRange.start)
-          .lte("date", weekRange.end);
-        const practicesTotal = (attendanceRecords || []).length;
-        const practicesAttended = (attendanceRecords || []).filter((a: any) => a.status === "present").length;
+        const athleteAbsences = (absences ?? []).filter((a: any) => a.user_id === athlete_id);
+        const excusedDates = new Set<string>();
+        for (let d = weekRange.start; d <= through; d = addDays(d, 1)) {
+          if (athleteAbsences.some((a: any) => covers(a, d))) excusedDates.add(d);
+        }
+        const practices = weekPracticeCount({
+          athleteId: athlete_id,
+          weekStart: weekRange.start,
+          through,
+          lineups: weekLineups ?? [],
+          checkIns: weekCheckIns ?? [],
+          excusedDates,
+        });
 
         let workoutsCompleted = 0;
         if (assignmentIds.length) {
@@ -407,7 +403,7 @@ serve(async (req) => {
           .maybeSingle();
 
         const aiSummary = await generateAISummary(
-          athlete_id, athleteName, weekStart, weekMeters, practicesAttended, seasonAvgWeekly,
+          athlete_id, athleteName, weekStart, weekMeters, practices.attended, seasonAvgWeekly,
         );
 
         const sig = await hmacHex(SERVICE_KEY, unsubscribeMessage(contactId));
@@ -420,8 +416,7 @@ serve(async (req) => {
           teamName: team?.name || "Your Team",
           teamColor: team?.primary_color || "#0a1628",
           weekMeters,
-          practicesAttended,
-          practicesTotal,
+          practicesLabel: practiceLabel(practices),
           workoutsCompleted,
           coachNote: note?.individual_note || "",
           teamNote: team_note || "",
@@ -446,7 +441,7 @@ serve(async (req) => {
       }
     }
 
-    return json({ sent: totalSent });
+    return json({ sent: totalSent, skipped: skipped.length });
   } catch (e) {
     console.error("send-parent-emails error:", e);
     return json({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
