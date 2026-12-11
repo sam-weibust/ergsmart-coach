@@ -14,6 +14,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
 import NoShowPanel from "./NoShowPanel";
+import WeeklySummaryCard from "./WeeklySummaryCard";
 import { cn } from "@/lib/utils";
 
 // Seat display order: Cox (0) then 8 down to 1
@@ -572,6 +573,9 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
           </CollapsibleContent>
         </section>
       </Collapsible>
+
+      {/* ── Weekly coach summary (collapsed by default) ─────────────────────── */}
+      <WeeklySummaryCard teamId={teamId} teamMembers={teamMembers} />
 
       {/* ── Section 4: Messages (collapsed by default) ──────────────────────────── */}
       <Collapsible open={messagesOpen} onOpenChange={setMessagesOpen}>

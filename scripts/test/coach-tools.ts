@@ -13,6 +13,9 @@ import {
 import {
   buildTeamCalendar, escapeText, foldLine, zonedToUtc, safeRRule, practicesFromLineups, isFeedToken, feedUrls,
 } from '../../supabase/functions/_shared/coach/ics.ts';
+import {
+  buildWeeklySummary, mondayOf, ergGains, weeklySummaryMessage, formatSplit, practiceDays,
+} from '../../supabase/functions/_shared/coach/weeklySummary.ts';
 
 let passed = 0;
 const failures: string[] = [];
@@ -161,6 +164,71 @@ check('feed tokens and links', () => {
   const u = feedUrls('https://x.supabase.co/', t);
   eq(u.https, `https://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
   eq(u.webcal, `webcal://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
+});
+
+// ── weekly coach summary ───────────────────────────────────────────────────
+console.log('\nweekly summary');
+check('mondayOf', () => {
+  eq(mondayOf('2026-12-13'), '2026-12-07'); // Sunday
+  eq(mondayOf('2026-12-07'), '2026-12-07'); eq(mondayOf('2026-12-10'), '2026-12-07');
+});
+const wkRoster = [
+  { user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' }, { user_id: 'c', name: 'Casey' },
+  { user_id: 'k', name: 'Coach', role: 'coach' },
+];
+const wkLineups = ['2026-12-07', '2026-12-08', '2026-12-09'].map((d, i) => ({
+  id: `l${i}`, practice_date: d, published_at: 'x', seats: [{ user_id: 'a' }, { user_id: 'b' }, { user_id: 'c' }],
+}));
+const present = (u: string, d: string) => ({ user_id: u, date: d, status: 'present' });
+check('practice days come from published lineups and check-ins in range', () => {
+  eq(practiceDays({ weekStart: '2026-12-07', lineups: wkLineups, checkIns: [present('a', '2026-12-12'), present('a', '2026-12-20')] }),
+    ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-12']);
+});
+check('attendance rate, misses and excused days', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-07', roster: wkRoster, lineups: wkLineups,
+    checkIns: [present('a', '2026-12-07'), present('a', '2026-12-08'), present('a', '2026-12-09'), present('b', '2026-12-07'), present('c', '2026-12-08')],
+    isExcused: (u, d) => u === 'c' && d === '2026-12-09',
+  });
+  eq(s.practiceDates.length, 3);
+  // expected: a 3, b 3, c 2 (one excused) = 8; attended 5
+  eq(Math.round((s.attendanceRate ?? 0) * 1000), 625);
+  eq(s.missedTwoPlus.map((x) => [x.user_id, x.missed, x.expected]), [['b', 2, 3]]);
+  const c = s.athletes.find((x) => x.user_id === 'c')!;
+  eq([c.attended, c.excused, c.missed], [1, 1, 1]);
+});
+check('"through" stops the count at today', () => {
+  const s = buildWeeklySummary({ weekStart: '2026-12-07', through: '2026-12-08', roster: wkRoster, lineups: wkLineups, checkIns: [] });
+  eq(s.practiceDates, ['2026-12-07', '2026-12-08']);
+});
+check('erg gains need an earlier best to beat', () => {
+  const names = new Map([['a', 'Avery'], ['b', 'Blake'], ['c', 'Casey']]);
+  const g = ergGains([
+    { user_id: 'a', test_type: '2k', recorded_at: '2026-11-01', avg_split_seconds: 110 },
+    { user_id: 'a', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 108.5 },
+    { user_id: 'b', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 105 },        // first ever: not a gain
+    { user_id: 'c', test_type: '6k', recorded_at: '2026-10-01', time_seconds: 1500, total_meters: 6000 }, // 2:05.0
+    { user_id: 'c', test_type: '6k', recorded_at: '2026-12-10', time_seconds: 1530, total_meters: 6000 }, // slower
+    { user_id: 'c', test_type: '60min', recorded_at: '2026-10-01', total_meters: 14000 },
+    { user_id: 'c', test_type: '60min', recorded_at: '2026-12-11', total_meters: 14250 },
+  ], '2026-12-07', '2026-12-13', names);
+  eq(g.map((x) => [x.user_id, x.test_type, x.improvement, x.unit]), [['c', '60min', 250, 'm'], ['a', '2k', 1.5, 'sec/500m']]);
+  eq(formatSplit(108.5), '1:48.5'); eq(formatSplit(65), '1:05.0');
+});
+check('recap text', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-07', roster: wkRoster, lineups: wkLineups,
+    checkIns: [present('a', '2026-12-07'), present('a', '2026-12-08'), present('a', '2026-12-09')],
+    ergScores: [
+      { user_id: 'a', test_type: '2k', recorded_at: '2026-11-01', avg_split_seconds: 110 },
+      { user_id: 'a', test_type: '2k', recorded_at: '2026-12-09', avg_split_seconds: 108 },
+    ],
+  });
+  const m = weeklySummaryMessage(s, 'Varsity');
+  eq(m.title, 'Varsity: week of Dec 7');
+  eq(m.body, '3 practices, 33% attendance. 1 new erg best. Missed 2 or more: Blake, Casey.');
+  eq(weeklySummaryMessage(buildWeeklySummary({ weekStart: '2026-12-07', roster: wkRoster, lineups: [], checkIns: [] }), 'V').body,
+    'No practices were logged this week.');
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────
