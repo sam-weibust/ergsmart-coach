@@ -1,0 +1,162 @@
+[
+  {
+    "name": "01-landing-desktop",
+    "clicked": null,
+    "path": "/",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(255, 255, 255)",
+    "navTabs": [],
+    "svgCount": 5,
+    "panels": 4,
+    "text": "CrewSync Features Pricing For Coaches Log in Get Started FOR ROWING PROGRAMS Run practice. Move the whole crew. Workouts, lineups, attendance and erg results for high school, club and college coaches, in one place your whole team opens before launch. Get started For coaches A PRACTICE MORNING 5:15 Lineups are up. Every rower knows their boat and seat. 5:30 Check-ins land on your phone as athletes walk in. 6:45 Erg splits come back next to the lineup they inform. HOW A PRACTICE DAY WORKS From the night before to the last split. 01 You publish the workout and the lineup Draft the piece and set t"
+  },
+  {
+    "name": "02-landing-phone",
+    "clicked": null,
+    "path": "/",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(255, 255, 255)",
+    "navTabs": [],
+    "svgCount": 5,
+    "panels": 4,
+    "text": "CrewSync FOR ROWING PROGRAMS Run practice. Move the whole crew. Workouts, lineups, attendance and erg results for high school, club and college coaches, in one place your whole team opens before launch. Get started For coaches A PRACTICE MORNING 5:15 Lineups are up. Every rower knows their boat and seat. 5:30 Check-ins land on your phone as athletes walk in. 6:45 Erg splits come back next to the lineup they inform. HOW A PRACTICE DAY WORKS From the night before to the last split. 01 You publish the workout and the lineup Draft the piece and set the boats the night before. Drafts stay hidden un"
+  },
+  {
+    "name": "03-coaches-desktop",
+    "clicked": null,
+    "path": "/coaches",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": null,
+    "navTabs": null,
+    "svgCount": 9,
+    "panels": 4,
+    "text": "CrewSync HOME PRICING LOGIN Get Started Free Get Started Free FOR COACHES Run Your Whole Team From One Place. Workouts, lineups, attendance, erg pieces, seat racing and team training plans for high school, club and college programs. Athletes join your team with a code. Get Started Free Download Quick Start Guide Free for now. Paid plans are coming soon. Coaching is harder than it should be. Most programs are held together by workarounds. CrewSync replaces them all. PROBLEM Lineups in Group Texts Boat lineups built in Excel and sent by text mean version conflicts, no history, and athletes who n"
+  },
+  {
+    "name": "04-pricing-desktop",
+    "clicked": null,
+    "path": "/pricing",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(255, 255, 255)",
+    "navTabs": [],
+    "svgCount": 6,
+    "panels": 4,
+    "text": "CrewSync Features Pricing For Coaches Log in Get Started CREWSYNC TEAM One plan for the team. Athletes join free. The program pays one price, set by roster size. Paid plans are coming soon, and CrewSync is free for every team until then. Coming soon. Free for now. Monthly Yearly, 2 months free UP TO 30 ATHLETES $49 /month $1.63 per athlete a month at a full roster UP TO 75 ATHLETES $79 /month $1.05 per athlete a month at a full roster UP TO 150 ATHLETES $129 /month $0.86 per athlete a month at a full roster MORE THAN 150 ATHLETES $199 /month No roster limit One plan for the whole team. Every a"
+  },
+  {
+    "name": "05-signin-desktop",
+    "clicked": null,
+    "path": "/auth",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": null,
+    "navTabs": null,
+    "svgCount": 4,
+    "panels": 0,
+    "text": "Welcome to CrewSync Practice, lineups, erg results and training plans for your whole team, in one place. Back to home Sign in or sign up Use your email, or continue with Google. Sign In Create Account Sign in with Google OR Email Password Sign In Terms of Service · Privacy Policy"
+  },
+  {
+    "name": "06-coach-today-phone",
+    "clicked": null,
+    "path": "/teams/today",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 8,
+    "panels": 5,
+    "text": "Harbor City Rowing Friday, December 11 WORKOUT Write today's workout LINEUPS New No lineups for today. Create Lineup ATTENDANCE 8 of 9 confirmed MESSAGES Coach: Bus leaves 6:15 Saturday for the Head of the Harbo Direct Messages SafeSport: visible to all team coaches Today Team Settings"
+  },
+  {
+    "name": "07-coach-today-desktop",
+    "clicked": null,
+    "path": "/teams/today",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 8,
+    "panels": 5,
+    "text": "Harbor City Rowing Friday, December 11 WORKOUT Write today's workout LINEUPS New No lineups for today. Create Lineup ATTENDANCE 8 of 9 confirmed MESSAGES Coach: Bus leaves 6:15 Saturday for the Head of the Harbo Direct Messages SafeSport: visible to all team coaches Today Team Settings"
+  },
+  {
+    "name": "08-athlete-today-phone",
+    "clicked": null,
+    "path": "/dashboard",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Plan",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 16,
+    "panels": 6,
+    "text": "Harbor City Rowing Friday, December 11 You're confirmed for practice Change TODAY'S WORKOUT Your coach hasn't posted today's workout yet. LINEUP No lineup posted yet. FROM YOUR PLAN No plan yet. Open Plan to see your team plan or build your own. ERG PIECES No erg pieces assigned for today. MESSAGES Team board Coach: Bus leaves 6:15 Saturday for the Head of the Harbor. Bring y Messages with coaches Visible to all coaches on your team (SafeSport) Today Plan Team Settings Welcome to CrewSync Complete your profile so your coach's team plan can be personalized to you. I am a… Athlete I train and co"
+  },
+  {
+    "name": "09-athlete-team-phone",
+    "clicked": "Team",
+    "path": "/dashboard",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Plan",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 16,
+    "panels": 6,
+    "text": "Harbor City Rowing Friday, December 11 You're confirmed for practice Change TODAY'S WORKOUT Your coach hasn't posted today's workout yet. LINEUP No lineup posted yet. FROM YOUR PLAN No plan yet. Open Plan to see your team plan or build your own. ERG PIECES No erg pieces assigned for today. MESSAGES Team board Coach: Bus leaves 6:15 Saturday for the Head of the Harbor. Bring y Messages with coaches Visible to all coaches on your team (SafeSport) Today Plan Team Settings Welcome to CrewSync Complete your profile so your coach's team plan can be personalized to you. I am a… Athlete I train and co"
+  },
+  {
+    "name": "10-athlete-plan-phone",
+    "clicked": "Plan",
+    "path": "/dashboard",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Plan",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 16,
+    "panels": 6,
+    "text": "Harbor City Rowing Friday, December 11 You're confirmed for practice Change TODAY'S WORKOUT Your coach hasn't posted today's workout yet. LINEUP No lineup posted yet. FROM YOUR PLAN No plan yet. Open Plan to see your team plan or build your own. ERG PIECES No erg pieces assigned for today. MESSAGES Team board Coach: Bus leaves 6:15 Saturday for the Head of the Harbor. Bring y Messages with coaches Visible to all coaches on your team (SafeSport) Today Plan Team Settings Welcome to CrewSync Complete your profile so your coach's team plan can be personalized to you. I am a… Athlete I train and co"
+  },
+  {
+    "name": "11-athlete-settings-phone",
+    "clicked": "Settings",
+    "path": "/dashboard",
+    "bodyBg": "rgb(255, 255, 255)",
+    "bodyFont": "Archivo, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "headerBg": "rgb(14, 37, 68)",
+    "navTabs": [
+      "Today",
+      "Plan",
+      "Team",
+      "Settings"
+    ],
+    "svgCount": 16,
+    "panels": 6,
+    "text": "Harbor City Rowing Friday, December 11 You're confirmed for practice Change TODAY'S WORKOUT Your coach hasn't posted today's workout yet. LINEUP No lineup posted yet. FROM YOUR PLAN No plan yet. Open Plan to see your team plan or build your own. ERG PIECES No erg pieces assigned for today. MESSAGES Team board Coach: Bus leaves 6:15 Saturday for the Head of the Harbor. Bring y Messages with coaches Visible to all coaches on your team (SafeSport) Today Plan Team Settings Welcome to CrewSync Complete your profile so your coach's team plan can be personalized to you. I am a… Athlete I train and co"
+  }
+]
