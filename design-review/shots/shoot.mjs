@@ -128,10 +128,11 @@ const shots = [
   { name: "07-coach-today-desktop", path: "/coach/today", vp: DESKTOP, user: COACH },
   { name: "08-athlete-today-phone", path: "/dashboard", vp: PHONE, user: ATHLETE },
   { name: "09-athlete-team-phone", path: "/dashboard", vp: PHONE, user: ATHLETE, tab: /^Team$/ },
-  { name: "10-athlete-me-phone", path: "/dashboard", vp: PHONE, user: ATHLETE, tab: /^Me$/ },
-  { name: "11-athlete-performance-phone", path: "/dashboard", vp: PHONE, user: ATHLETE, tab: /Perform|Results|Stats/ },
+  { name: "10-athlete-plan-phone", path: "/dashboard", vp: PHONE, user: ATHLETE, tab: /^Plan$/ },
+  { name: "11-athlete-settings-phone", path: "/dashboard", vp: PHONE, user: ATHLETE, tab: /^Settings$/ },
 ];
 
+const report = [];
 const browser = await chromium.launch();
 for (const s of shots) {
   const ctx = await browser.newContext({ viewport: s.vp, deviceScaleFactor: 2, colorScheme: "light" });
@@ -142,13 +143,30 @@ for (const s of shots) {
     await page.goto(BASE + s.path, { waitUntil: "networkidle", timeout: 30000 });
     // Signed-in users get redirected to their home first; go to the target again.
     if (s.user && new URL(page.url()).pathname !== s.path) await page.goto(BASE + s.path, { waitUntil: "networkidle", timeout: 30000 });
+    let clicked = null;
     if (s.tab) {
-      const btn = page.getByRole("button", { name: s.tab }).last();
-      if (await btn.count()) { await btn.click(); await page.waitForTimeout(800); }
+      const btn = page.locator("nav[aria-label=Main] button").filter({ hasText: s.tab }).first();
+      if (await btn.count()) { await btn.click(); clicked = await btn.innerText(); await page.waitForTimeout(800); }
     }
     await page.keyboard.press("Escape").catch(() => {});
     await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(OUT, `${s.name}.png`), fullPage: false });
+    const info = await page.evaluate(() => {
+      const css = (el) => (el ? getComputedStyle(el) : null);
+      const header = document.querySelector("header");
+      const nav = document.querySelector("nav[aria-label=Main]");
+      return {
+        path: location.pathname,
+        bodyBg: css(document.body)?.backgroundColor,
+        bodyFont: css(document.body)?.fontFamily,
+        headerBg: css(header)?.backgroundColor ?? null,
+        navTabs: nav ? [...nav.querySelectorAll("button")].map((b) => b.innerText.trim()) : null,
+        svgCount: document.querySelectorAll("svg").length,
+        panels: document.querySelectorAll(".panel").length,
+        text: document.body.innerText.replace(/\s+/g, " ").slice(0, 600),
+      };
+    });
+    report.push({ name: s.name, clicked, ...info });
     console.log("shot", s.name, page.url());
   } catch (e) {
     console.log("failed", s.name, String(e).slice(0, 200));
@@ -156,3 +174,4 @@ for (const s of shots) {
   await ctx.close();
 }
 await browser.close();
+fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
