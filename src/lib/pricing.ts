@@ -6,8 +6,8 @@
  *
  * Billing is not live: these prices are shown as "coming soon" and the app
  * stays free for now. Nothing here talks to Stripe. The amounts Stripe would
- * charge live server-side in supabase/functions/_shared/plans.ts, which still
- * holds the old beta catalogue and must be updated before billing is switched on.
+ * charge live server-side in supabase/functions/_shared/plans.ts; a test
+ * checks that the two match.
  */
 
 export type TeamTierId = "30" | "75" | "150" | "150plus";

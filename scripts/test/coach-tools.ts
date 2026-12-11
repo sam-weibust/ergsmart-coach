@@ -25,6 +25,10 @@ import {
 import {
   isSendTime, weekAround, weekPracticeCount, practiceLabel,
 } from '../../supabase/functions/_shared/coach/parentEmail.ts';
+import {
+  resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
+} from '../../supabase/functions/_shared/plans.ts';
+import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -378,6 +382,31 @@ check('practices count team practice days, not just the athlete\'s own check-ins
 check('the practices box never shows 0/0', () => {
   eq(practiceLabel({ attended: 0, total: 0 }), 'No practices');
   eq(practiceLabel({ attended: 3, total: 4 }), '3/4');
+});
+
+// ── Plan prices ─────────────────────────────────────────────────────────────
+console.log('\nPlan prices');
+check('server prices match the prices shown on the site', () => {
+  const ids: Record<string, string> = { '30': '30', '75': '75', '150': '150', '150plus': '150plus' };
+  for (const tier of TEAM_TIERS) {
+    const size = ids[tier.id];
+    eq(resolvePlan('team', size, 'month').amount, tier.monthly * 100, `monthly ${tier.id}`);
+    eq(resolvePlan('team', size, 'year').amount, annualPrice(tier) * 100, `yearly ${tier.id}`);
+  }
+  eq(SERVER_ANNUAL_MONTHS, ANNUAL_MONTHS);
+});
+check('a team plan needs a known size and interval', () => {
+  const throws = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
+  ok(throws(() => resolvePlan('team', null)));
+  ok(throws(() => resolvePlan('team', '40')));
+  ok(throws(() => resolvePlan('team', '30', 'week')));
+  ok(throws(() => resolvePlan('pro', null)), 'the old individual plans are gone');
+  ok(throws(() => resolvePlan('elite_team', '30')));
+  eq(resolvePlan('team', '30').interval, 'month', 'monthly unless asked');
+  ok(resolvePlan('team', '150plus').isTeam);
+});
+check('roster size picks the smallest plan that fits', () => {
+  eq([1, 30, 31, 75, 76, 150, 151, 400].map(teamSizeFor), ['30', '30', '75', '75', '150', '150', '150plus', '150plus']);
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

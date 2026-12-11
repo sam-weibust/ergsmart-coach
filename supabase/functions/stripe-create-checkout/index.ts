@@ -5,7 +5,7 @@
  * URL. The caller must be signed in; the price comes from the server-side
  * catalogue in _shared/plans.ts, never from the request body.
  *
- * POST { plan_id, team_size?, team_id?, success_url?, cancel_url? }
+ * POST { plan_id, team_size?, interval?, team_id?, success_url?, cancel_url? }
  *  → { url }
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -49,12 +49,33 @@ serve(async (req) => {
     const teamSize = body.team_size ? String(body.team_size) : null;
     const teamId = body.team_id ? String(body.team_id) : null;
 
-    const plan = resolvePlan(planId, teamSize);
+    const interval = body.interval ? String(body.interval) : "month";
+
+    const plan = resolvePlan(planId, teamSize, interval);
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
+
+    // A team plan is bought by one of that team's coaches.
+    if (plan.isTeam) {
+      if (!teamId) throw new Error("team_id is required for team plans");
+      const { data: isCoach } = await admin.rpc("is_team_coach", { _team_id: teamId, _user_id: user.id });
+      if (!isCoach) throw new Error("Only a coach of this team can buy its plan");
+    }
+
+    // Only send people back to our own site after checkout.
+    const sameSite = (u: unknown, fallback: string) => {
+      try {
+        const url = new URL(String(u), SITE_URL);
+        return url.origin === new URL(SITE_URL).origin ? url.toString() : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+    const successUrl = sameSite(body.success_url, `${SITE_URL}/dashboard`);
+    const cancelUrl = sameSite(body.cancel_url, `${SITE_URL}/pricing`);
 
     const stripe = new Stripe(secretKey, {
       apiVersion: "2023-10-16",
@@ -91,6 +112,7 @@ serve(async (req) => {
       supabase_user_id: user.id,
       plan_id: planId,
       tier: plan.tier,
+      interval: plan.interval,
     };
     if (teamSize) metadata.team_size = teamSize;
     if (teamId) metadata.team_id = teamId;
@@ -105,14 +127,14 @@ serve(async (req) => {
         price_data: {
           currency: "usd",
           unit_amount: plan.amount,
-          recurring: { interval: "month" },
+          recurring: { interval: plan.interval },
           product_data: { name: plan.name },
         },
       }],
       metadata,
       subscription_data: { metadata },
-      success_url: `${body.success_url ?? `${SITE_URL}/dashboard`}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${body.cancel_url ?? `${SITE_URL}/pricing`}?checkout=cancelled`,
+      success_url: `${successUrl}${successUrl.includes("?") ? "&" : "?"}checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${cancelUrl}${cancelUrl.includes("?") ? "&" : "?"}checkout=cancelled`,
     });
 
     return json({ url: session.url, session_id: session.id });
