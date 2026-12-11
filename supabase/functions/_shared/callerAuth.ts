@@ -103,3 +103,27 @@ export function escapeHtml(value: unknown): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+/**
+ * Scheduled jobs (pg_cron via pg_net) send an `x-cron-secret` header read
+ * from Vault. It must match the CRON_SECRET function secret. Returns false
+ * when CRON_SECRET isn't set, so an unconfigured secret never opens a door.
+ */
+export function isCronCall(req: Request): boolean {
+  const expected = Deno.env.get("CRON_SECRET") ?? "";
+  const got = req.headers.get("x-cron-secret") ?? "";
+  return expected.length >= 16 && got === expected;
+}
+
+/** HMAC-SHA256 hex, for signed links such as unsubscribe URLs. */
+export async function hmacHex(secret: string, message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
