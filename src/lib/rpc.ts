@@ -16,14 +16,16 @@ export function callRpc<T = unknown>(fn: string, args?: Record<string, unknown>)
 
 // Tables added by the same migrations, read and written through one
 // untyped door until the generated types are refreshed.
+type Result = { data: unknown; error: { message: string } | null };
+interface Query extends PromiseLike<Result> {
+  eq: (col: string, v: unknown) => Query;
+  in: (col: string, v: unknown[]) => Query;
+  order: (col: string, opts?: { ascending?: boolean }) => Query;
+  maybeSingle: () => PromiseLike<Result>;
+}
 type Untyped = {
   from: (table: string) => {
-    select: (cols: string) => {
-      eq: (col: string, v: unknown) => {
-        eq: (col: string, v: unknown) => { maybeSingle: () => PromiseLike<{ data: unknown; error: { message: string } | null }> };
-        maybeSingle: () => PromiseLike<{ data: unknown; error: { message: string } | null }>;
-      };
-    };
+    select: (cols: string) => Query;
     upsert: (row: Record<string, unknown>, opts: { onConflict: string }) => PromiseLike<{ error: { message: string } | null }>;
   };
 };

@@ -30,6 +30,9 @@ import {
   DEFAULT_LIMITS,
 } from '../../supabase/functions/_shared/coach/conditions.ts';
 import {
+  seatOf, seatLabel, subCandidates, swapMessage,
+} from '../../supabase/functions/_shared/coach/seatSwap.ts';
+import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
@@ -676,6 +679,53 @@ check('hours read as a clock and saved limits are cleaned up', () => {
   eq(limitsFrom(null), DEFAULT_LIMITS);
   eq(limitsFrom({ max_wind_mph: '12', max_gust_mph: -4, min_water_temp_f: '50', stop_for_lightning: false, practice_hours: 99 }),
     { max_wind_mph: 12, max_gust_mph: 25, min_water_temp_f: 50, stop_for_lightning: false, practice_hours: 2 });
+});
+
+// ── Seat swap ───────────────────────────────────────────────────────────────
+console.log('\nseat swap');
+const swMembers = [
+  { user_id: 'ada', name: 'Ada', role: 'athlete' },
+  { user_id: 'ben', name: 'Ben', role: 'athlete' },
+  { user_id: 'cox', name: 'Cox Lee', role: 'coxswain' },
+  { user_id: 'dev', name: 'Dev', role: 'athlete' },
+  { user_id: 'eve', name: 'Eve', role: 'athlete' },
+  { user_id: 'fay', name: 'Fay', role: 'athlete' },
+  { user_id: 'gus', name: 'Gus', role: 'athlete' },
+  { user_id: 'kim', name: 'Coach Kim', role: 'coach' },
+  { user_id: 'dev', name: 'Dev', role: 'athlete' },
+];
+const swLineups = [
+  { id: 'l1', seats: [{ seat_number: 1, user_id: 'ada', name: 'Ada' }, { seat_number: 2, user_id: 'ben', name: 'Ben' }] },
+  { id: 'l2', seats: [{ seat_number: 1, user_id: 'gus', name: 'Gus' }, 'junk', { seat_number: 'x', user_id: 'q' }] },
+  { id: 'l3', seats: null },
+];
+check('finds the seat a person holds, and names seats plainly', () => {
+  eq([seatOf(swLineups[0].seats, 'ben'), seatOf(swLineups[0].seats, 'gus'), seatOf(null, 'ada')], [2, null, null]);
+  eq([seatLabel(0), seatLabel(4)], ['cox seat', '4 seat']);
+});
+check('subs are teammates not in a boat, best first: here, then coming, then unknown', () => {
+  const c = subCandidates({
+    members: swMembers, lineups: swLineups, seatNumber: 1, requesterId: 'ada',
+    attendance: [
+      { user_id: 'fay', status: 'present', arrived_at: '2026-12-11T10:00:00Z' },
+      { user_id: 'dev', status: 'present', arrived_at: null },
+      { user_id: 'eve', status: 'absent', arrived_at: null },
+    ],
+  });
+  eq(c.map((x) => [x.user_id, x.why]), [['fay', 'At the boathouse'], ['dev', "Said they're coming"], ['cox', "Hasn't said, coxes"]]);
+});
+check('away athletes are left out; a cox seat offers coxes first', () => {
+  const c = subCandidates({ members: swMembers, lineups: swLineups, seatNumber: 0, requesterId: 'ada', awayIds: ['eve'] });
+  eq(c.map((x) => x.user_id), ['cox', 'dev', 'fay']);
+  eq(c[1].why, "Hasn't said, rows");
+});
+check('every swap answer has a plain message', () => {
+  for (const code of ['requested', 'already', 'cancelled', 'filled', 'not_in_lineup', 'not_published', 'past', 'not_open', 'seat_changed', 'sub_not_on_team', 'sub_busy']) {
+    ok(swapMessage(code).text.length > 10, code);
+  }
+  eq(swapMessage('filled').ok, true);
+  eq(swapMessage('sub_busy').ok, false);
+  eq(swapMessage(undefined).text, "That didn't go through. Try again.");
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

@@ -17,6 +17,7 @@ import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
 import NoShowPanel from "./NoShowPanel";
 import ConditionsPanel from "./ConditionsPanel";
+import SeatSwapPanel from "./SeatSwapPanel";
 import WeeklySummaryCard from "./WeeklySummaryCard";
 import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
 import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
@@ -524,6 +525,10 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── Go or no-go: forecast against the team's limits ─────────────────── */}
       <ConditionsPanel teamId={teamId} lineups={todayLineups} canEdit />
+
+      {/* ── Seats athletes gave up, with one-tap subs ───────────────────────── */}
+      <SeatSwapPanel teamId={teamId} teamMembers={teamMembers} lineups={todayLineups}
+        attendance={todayAttendance} awayIds={[...awayToday.keys()]} />
 
       {/* ── No-show alert: after practice starts, who hasn't checked in ─────── */}
       <NoShowPanel

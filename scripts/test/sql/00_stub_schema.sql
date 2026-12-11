@@ -66,6 +66,19 @@ CREATE FUNCTION public.is_team_coach(_user_id uuid, _team_id uuid) RETURNS boole
   $$ SELECT EXISTS (SELECT 1 FROM teams WHERE id = _team_id AND coach_id = _user_id)
          OR EXISTS (SELECT 1 FROM team_coaches WHERE team_id = _team_id AND user_id = _user_id) $$;
 
+CREATE TABLE public.boat_lineups (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid REFERENCES public.teams(id), name text NOT NULL,
+  boat_class text NOT NULL, status text, seats jsonb NOT NULL DEFAULT '[]', created_at timestamptz DEFAULT now(),
+  updated_at timestamptz DEFAULT now(), created_by uuid, published_at timestamptz, practice_date date,
+  practice_start_time time, season_id uuid, boat_id uuid, workout_plan text
+);
+ALTER TABLE public.boat_lineups ENABLE ROW LEVEL SECURITY;
+CREATE POLICY boat_lineups_select_team ON public.boat_lineups FOR SELECT
+  USING (is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id));
+CREATE POLICY boat_lineups_update_coach ON public.boat_lineups FOR UPDATE
+  USING (is_team_coach(auth.uid(), team_id)) WITH CHECK (is_team_coach(auth.uid(), team_id));
+CREATE POLICY boat_lineups_insert_coach ON public.boat_lineups FOR INSERT WITH CHECK (is_team_coach(auth.uid(), team_id));
+
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;

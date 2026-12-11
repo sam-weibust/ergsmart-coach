@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { localToday } from "@/lib/dates";
 import BoathouseCodeBox from "./BoathouseCodeBox";
 import ConditionsPanel from "./ConditionsPanel";
+import GiveUpSeat from "./GiveUpSeat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -343,6 +344,9 @@ const AthleteTeamTab = ({
                       <p className="text-xs text-muted-foreground px-3 py-1">No seats assigned.</p>
                     )}
                   </div>
+                  {isInBoat && profile?.id && (
+                    <GiveUpSeat teamId={teamId} lineupId={lineup.id} userId={profile.id} />
+                  )}
                 </div>
               );
             })
