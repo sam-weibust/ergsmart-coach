@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyUser } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,14 +70,7 @@ export function AthleteProfilePanel({ athlete, coachId, coachProfile, onClose, o
           athlete_user_id: athlete!.user_id,
         });
         // Create notification for athlete
-        await supabase.from("notifications").insert({
-          user_id: athlete!.user_id,
-          type: "coach_follow",
-          title: "A coach viewed your recruiting profile",
-          message: `A coach from ${coachProfile?.school_name ?? "a program"} is now following your recruiting profile.`,
-          related_coach_id: coachId,
-          related_program_name: coachProfile?.school_name ?? null,
-        }).select();
+        await notifyUser(athlete!.user_id, "coach_follow");
         // Non-blocking email notification
         supabase.functions.invoke("send-notification-email", {
           body: {

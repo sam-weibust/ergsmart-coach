@@ -16,10 +16,13 @@ import { getSessionUser } from '@/lib/getUser';
 
 const getNotificationIcon = (type: string) => {
   switch (type) {
-    case "friend_request": return <UserPlus className="h-4 w-4 text-primary" />;
+    case "friend_request":
+    case "friend_accepted": return <UserPlus className="h-4 w-4 text-primary" />;
     case "message": return <MessageSquare className="h-4 w-4 text-success" />;
     case "workout_reminder": return <Dumbbell className="h-4 w-4 text-warning" />;
-    case "plan_shared": return <Share2 className="h-4 w-4 text-primary" />;
+    case "plan_shared":
+    case "workout_share":
+    case "practice_results": return <Share2 className="h-4 w-4 text-primary" />;
     default: return <Bell className="h-4 w-4" />;
   }
 };

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyUser } from "@/lib/notify";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -193,14 +194,7 @@ const OnWaterResults = ({ teamId, isCoach, profile, teamMembers, seasonId, boats
 
       // If coxswain logged, notify athletes in the boat
       if (isCoxswain && athleteIds.length > 0) {
-        const coxName = userProfile?.full_name || profile?.full_name || "Your coxswain";
-        const notifs = athleteIds.map((uid: string) => ({
-          user_id: uid,
-          type: "plan_shared",
-          title: "Practice results logged",
-          body: `${coxName} logged your practice results — tap to view your splits.`,
-        }));
-        await supabase.from("notifications").insert(notifs as any);
+        await Promise.all(athleteIds.map((uid: string) => notifyUser(uid, "practice_results", teamId)));
       }
     },
     onSuccess: () => {

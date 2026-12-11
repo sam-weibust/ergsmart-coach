@@ -22,7 +22,14 @@ import {
 import {
   parseSpeedCoachCsv, parseCsvLine, parseDuration, parseStartTime, splitsFromStrokes, pieceTypeFor, guessLineup,
 } from '../../supabase/functions/_shared/coach/speedcoach.ts';
-import { readFileSync } from 'fs';
+import {
+  isSendTime, weekAround, weekPracticeCount, practiceLabel,
+} from '../../supabase/functions/_shared/coach/parentEmail.ts';
+import {
+  resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
+} from '../../supabase/functions/_shared/plans.ts';
+import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
+import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
 let passed = 0;
@@ -336,6 +343,158 @@ check('the session is matched to the lineup nearest its start time', () => {
   eq(guessLineup(L, null, timeToMinutes), null);
   eq(guessLineup(L, 23 * 60, timeToMinutes)?.id ?? null, null, 'too far from any start');
   eq(guessLineup([{ id: 'only' }], null, timeToMinutes)?.id, 'only');
+});
+
+// ── Parent emails ───────────────────────────────────────────────────────────
+console.log('\nParent emails');
+check('a team sends only at its own day and hour', () => {
+  ok(isSendTime({ send_day: 'Sunday', send_hour: 18 }, { weekday: 'Sunday', hour: 18 }));
+  ok(!isSendTime({ send_day: 'Sunday', send_hour: 18 }, { weekday: 'Sunday', hour: 17 }));
+  ok(!isSendTime({ send_day: 'Monday', send_hour: 18 }, { weekday: 'Sunday', hour: 18 }));
+  ok(isSendTime({}, { weekday: 'Sunday', hour: 18 }), 'unset falls back to Sunday 6 PM');
+  ok(isSendTime({ send_day: 'Funday', send_hour: 99 }, { weekday: 'Sunday', hour: 18 }), 'bad values fall back too');
+  ok(isSendTime({ send_day: 'Friday', send_hour: 0 }, { weekday: 'Friday', hour: 0 }), 'midnight is a real hour');
+});
+check('the week runs Monday to Sunday', () => {
+  eq(weekAround('2026-12-13', 'Sunday'), { start: '2026-12-07', end: '2026-12-13' });
+  eq(weekAround('2026-12-07', 'Monday'), { start: '2026-12-07', end: '2026-12-13' });
+  eq(weekAround('2026-12-31', 'Thursday'), { start: '2026-12-28', end: '2027-01-03' });
+});
+check('practices count team practice days, not just the athlete\'s own check-ins', () => {
+  const lineups = [
+    { practice_date: '2026-12-07', published_at: 'x' },
+    { practice_date: '2026-12-09', published_at: 'x' },
+    { practice_date: '2026-12-10', published_at: null },
+  ];
+  const checkIns = [
+    { user_id: 'a', date: '2026-12-07', status: 'present' },
+    { user_id: 'b', date: '2026-12-09', status: 'present' },
+    { user_id: 'b', date: '2026-12-11', status: 'present' },
+  ];
+  const base = { weekStart: '2026-12-07', through: '2026-12-13', lineups, checkIns };
+  eq(weekPracticeCount({ ...base, athleteId: 'a' }), { attended: 1, total: 3, excused: 0 });
+  eq(weekPracticeCount({ ...base, athleteId: 'b' }), { attended: 2, total: 3, excused: 0 });
+  eq(weekPracticeCount({ ...base, athleteId: 'a', excusedDates: new Set(['2026-12-09']) }),
+    { attended: 1, total: 2, excused: 1 }, 'a day they said they\'d miss is not held against them');
+  eq(weekPracticeCount({ ...base, athleteId: 'a', through: '2026-12-08' }),
+    { attended: 1, total: 1, excused: 0 }, 'practices later in the week are not counted yet');
+});
+check('the practices box never shows 0/0', () => {
+  eq(practiceLabel({ attended: 0, total: 0 }), 'No practices');
+  eq(practiceLabel({ attended: 3, total: 4 }), '3/4');
+});
+
+// ── Plan prices ─────────────────────────────────────────────────────────────
+console.log('\nPlan prices');
+check('server prices match the prices shown on the site', () => {
+  const ids: Record<string, string> = { '30': '30', '75': '75', '150': '150', '150plus': '150plus' };
+  for (const tier of TEAM_TIERS) {
+    const size = ids[tier.id];
+    eq(resolvePlan('team', size, 'month').amount, tier.monthly * 100, `monthly ${tier.id}`);
+    eq(resolvePlan('team', size, 'year').amount, annualPrice(tier) * 100, `yearly ${tier.id}`);
+  }
+  eq(SERVER_ANNUAL_MONTHS, ANNUAL_MONTHS);
+});
+check('a team plan needs a known size and interval', () => {
+  const throws = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
+  ok(throws(() => resolvePlan('team', null)));
+  ok(throws(() => resolvePlan('team', '40')));
+  ok(throws(() => resolvePlan('team', '30', 'week')));
+  ok(throws(() => resolvePlan('pro', null)), 'the old individual plans are gone');
+  ok(throws(() => resolvePlan('elite_team', '30')));
+  eq(resolvePlan('team', '30').interval, 'month', 'monthly unless asked');
+  ok(resolvePlan('team', '150plus').isTeam);
+});
+check('roster size picks the smallest plan that fits', () => {
+  eq([1, 30, 31, 75, 76, 150, 151, 400].map(teamSizeFor), ['30', '30', '75', '75', '150', '150', '150plus', '150plus']);
+});
+
+// ── In-app notifications ────────────────────────────────────────────────────
+console.log('\nIn-app notifications');
+check('the app never writes another user\'s notification directly', () => {
+  const root = join(__dirname, '../../src');
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!/\.(ts|tsx)$/.test(name) || p.includes('integrations/supabase')) continue;
+      const text = readFileSync(p, 'utf8').replace(/\s+/g, '');
+      if (/from\(["']notifications["']\)\.(insert|upsert)/.test(text)) offenders.push(p.slice(root.length + 1));
+    }
+  };
+  walk(root);
+  eq(offenders, [], 'use notifyUser() from src/lib/notify.ts');
+});
+check('the notify_user migration only allows known kinds and drops the open insert policy', () => {
+  const sql = readFileSync(join(__dirname, '../../supabase/migrations/20261213000001_notify_user_rpc.sql'), 'utf8');
+  ok(sql.includes('DROP POLICY IF EXISTS "Authenticated users can insert notifications"'));
+  ok(/WITH CHECK \(auth\.uid\(\) = user_id\)/.test(sql));
+  for (const kind of ['friend_request', 'friend_accepted', 'workout_share', 'practice_results', 'coach_follow']) {
+    ok(sql.includes(`WHEN '${kind}'`), kind);
+  }
+  ok(/ELSE\s+RETURN false;/.test(sql), 'unknown kinds are refused');
+  ok(sql.includes('REVOKE ALL ON FUNCTION public.notify_user(uuid, text, uuid) FROM public, anon'));
+});
+
+// ── Edge cases across the coach tools ──────────────────────────────────────
+console.log('\nedge cases');
+check('the team clock is right on the morning clocks spring forward', () => {
+  // 2026-03-08 07:30 UTC is 3:30 AM daylight time in New York
+  eq(localClock(new Date('2026-03-08T07:30:00Z'), 'America/New_York').minutes, 3 * 60 + 30);
+  eq(localClock(new Date('2026-11-01T05:30:00Z'), 'America/New_York').minutes, 60 + 30, 'and when they fall back');
+});
+check('a team with nobody on the roster has no no-shows', () => {
+  const r = findNoShows({ roster: [] });
+  eq([r.noShows.length, r.excused.length, r.checkedIn.length], [0, 0, 0]);
+});
+check('an empty team still gets a valid calendar', () => {
+  const ics = buildTeamCalendar({ teamName: 'Empty', timeZone: 'America/New_York', now: new Date('2026-12-11T12:00:00Z'), lineups: [], events: [] });
+  ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, 0);
+});
+check('a calendar with a bad time zone falls back instead of breaking', () => {
+  const ics = buildTeamCalendar({
+    teamName: 'T', timeZone: 'Mars/Olympus', now: new Date('2026-12-11T12:00:00Z'),
+    lineups: [{ practice_date: '2026-12-14', published_at: 'x', practice_start_time: '06:00' }], events: [],
+  });
+  ok(ics.includes('DTSTART:20261214T110000Z'), 'treated as New York time');
+});
+check('an event that runs past midnight ends the next day', () => {
+  const ics = buildTeamCalendar({
+    teamName: 'T', timeZone: 'America/New_York', now: new Date('2026-12-11T12:00:00Z'), lineups: [],
+    events: [{ id: 'e1', title: 'Overnight erg-a-thon', date: '2026-12-19', start_time: '20:00', end_time: '02:00' }],
+  });
+  ok(ics.includes('DTSTART:20261220T010000Z') && ics.includes('DTEND:20261220T070000Z'));
+});
+check('a coach-only roster gives no attendance rate, not 0%', () => {
+  const s = buildWeeklySummary({ weekStart: '2026-12-07', roster: [{ user_id: 'k', name: 'Coach', role: 'coach' }], lineups: wkLineups, checkIns: [] });
+  eq(s.attendanceRate, null); eq(s.missedTwoPlus, []);
+});
+check('an absence counts on its first and last day only', () => {
+  const x = excusedChecker([{ user_id: 'a', start_date: '2026-12-14', end_date: '2026-12-16', reason: 'exam' }]);
+  eq(['2026-12-13', '2026-12-14', '2026-12-16', '2026-12-17'].map((d) => x('a', d)), [false, true, true, false]);
+  ok(!x('b', '2026-12-15'), 'only for that athlete');
+  eq(validateAbsence({ start_date: '2026-12-11', end_date: '2026-12-11', reason: 'other' }, '2026-12-11'), null, 'today is allowed');
+});
+check('SpeedCoach files saved by Excel (with a byte order mark) still import', () => {
+  const text = readFileSync(join(__dirname, 'fixtures/speedcoach-intervals.csv'), 'utf8');
+  const r = parseSpeedCoachCsv('﻿' + text);
+  ok(r.ok, (r as any).error);
+});
+check('empty and cut-off SpeedCoach files are refused, not crashed on', () => {
+  for (const t of ['', '\n\n', 'Session Information:,,,\nName:,x,,']) {
+    const r = parseSpeedCoachCsv(t);
+    ok(!r.ok, `accepted ${JSON.stringify(t)}`);
+  }
+  const head = readFileSync(join(__dirname, 'fixtures/speedcoach-intervals.csv'), 'utf8').split(/\r?\n/);
+  const cut = head.slice(0, head.findIndex((l) => l.startsWith('Interval Summaries')) + 4).join('\n');
+  const r = parseSpeedCoachCsv(cut);
+  ok(!r.ok || r.session.pieces.length === 0, 'a file with no piece rows imports nothing');
+});
+check('a parent email for a week with no practices says so', () => {
+  const c = weekPracticeCount({ athleteId: 'a', weekStart: '2026-12-21', through: '2026-12-27', lineups: [], checkIns: [] });
+  eq(c, { attended: 0, total: 0, excused: 0 }); eq(practiceLabel(c), 'No practices');
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

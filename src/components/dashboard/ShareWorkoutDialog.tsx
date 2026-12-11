@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyUser } from "@/lib/notify";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,12 +79,7 @@ const ShareWorkoutDialog = ({ workoutId, workoutType, userId }: ShareWorkoutDial
       setSharedWith((prev) => [...prev, friendId]);
 
       // Send notification
-      await supabase.from("notifications").insert({
-        user_id: friendId,
-        title: "Workout Shared",
-        body: `A friend shared a ${workoutType} workout with you!`,
-        type: "workout_share",
-      });
+      await notifyUser(friendId, "workout_share");
 
       toast({ title: "Shared!", description: "Workout shared with friend." });
     } catch (err: any) {
