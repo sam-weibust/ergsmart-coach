@@ -166,21 +166,17 @@ const ErgAssignmentResults = ({ assignment, teamId, teamMembers, isCoach, profil
         is_read: false,
       });
 
-      const { data: tokens } = await supabase
-        .from("push_tokens")
-        .select("token, platform")
-        .eq("user_id", athleteId);
-
-      for (const t of tokens || []) {
-        await supabase.functions.invoke("send-notification", {
-          body: {
-            token: t.token, platform: t.platform,
-            title: "Coach Feedback",
-            body: `${displayName(profile)}: ${feedback.slice(0, 80)}...`,
-            data: { type: "coach_feedback", assignment_id: assignment.id },
-          },
-        });
-      }
+      // send-notification looks up the athlete's devices itself; it never read
+      // the token/platform this used to pass, so the feedback push was dropped.
+      const preview = feedback.length > 80 ? `${feedback.slice(0, 80)}...` : feedback;
+      await supabase.functions.invoke("send-notification", {
+        body: {
+          user_id: athleteId,
+          title: "Coach Feedback",
+          body: `${displayName(profile)}: ${preview}`,
+          data: { type: "coach_feedback", assignment_id: assignment.id },
+        },
+      });
     },
     onSuccess: (_, { athleteId }) => {
       toast({ title: "Feedback sent" });
