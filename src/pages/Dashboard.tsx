@@ -441,7 +441,7 @@ const Dashboard = () => {
 
   return (
     <TourProvider profile={profile} onNavTo={navTo}>
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-canvas flex flex-col overflow-hidden">
       <WelcomeModal />
       <TourOverlay />
       <AppStoreBanner />

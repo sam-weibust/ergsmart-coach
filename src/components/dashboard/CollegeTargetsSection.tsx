@@ -26,7 +26,7 @@ const FIT_COLORS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  interested: "bg-surface-2 text-foreground",
+  interested: "bg-sunken text-foreground",
   contacted: "bg-warning/10 text-warning",
   visited: "bg-primary/10 text-foreground",
   offered: "bg-success/10 text-success",

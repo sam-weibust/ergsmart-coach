@@ -239,11 +239,11 @@ function LeaderboardRow({
 function LeaderboardRowSkeleton() {
   return (
     <div className="flex min-h-[44px] items-center gap-3 border-b border-l-4 border-border border-l-transparent py-2.5 pl-3 pr-1">
-      <div className="h-3.5 w-4 shrink-0 animate-pulse rounded bg-surface-2" />
+      <div className="h-3.5 w-4 shrink-0 animate-pulse rounded bg-sunken" />
       <div className="min-w-0 flex-1">
-        <div className="h-4 w-32 max-w-full animate-pulse rounded bg-surface-2" />
+        <div className="h-4 w-32 max-w-full animate-pulse rounded bg-sunken" />
       </div>
-      <div className="h-4 w-14 shrink-0 animate-pulse rounded bg-surface-2" />
+      <div className="h-4 w-14 shrink-0 animate-pulse rounded bg-sunken" />
     </div>
   );
 }
@@ -404,12 +404,12 @@ export default function CompetitionTab({ userId, profile }: AthleteTabProps) {
   return (
     <div className="p-4 pb-28 space-y-4 max-w-5xl mx-auto">
       {/* Segmented control */}
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-sunken p-1">
         <button
           onClick={() => setView("leaderboard")}
           className={`flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors ${
             view === "leaderboard"
-              ? "bg-surface-3 text-foreground"
+              ? "bg-card text-foreground shadow-raised"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -419,7 +419,7 @@ export default function CompetitionTab({ userId, profile }: AthleteTabProps) {
           onClick={() => setView("race")}
           className={`flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors ${
             view === "race"
-              ? "bg-surface-3 text-foreground"
+              ? "bg-card text-foreground shadow-raised"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >

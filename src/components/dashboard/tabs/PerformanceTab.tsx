@@ -323,7 +323,7 @@ export default function PerformanceTab({ profile }: AthleteTabProps) {
                     key={i}
                     className={cn(
                       "flex flex-1 flex-col items-center gap-1.5 rounded-md py-1",
-                      chip.isToday && "bg-surface-3",
+                      chip.isToday && "bg-accent-subtle",
                     )}
                   >
                     <span className={cn("text-xs", chip.isToday ? "text-foreground" : "text-muted-foreground")}>

@@ -1115,7 +1115,7 @@ function LiveErgViewNative({ coachWorkout }: LiveErgViewProps) {
 
           {/* Progress toward the target — hidden when there is no target */}
           {progress != null && (
-            <div className="shrink-0 w-full h-1 overflow-hidden rounded-sm bg-surface-2">
+            <div className="shrink-0 w-full h-1 overflow-hidden rounded-sm bg-sunken">
               <div
                 className="h-full bg-primary transition-[width] duration-slow ease-in-out"
                 style={{ width: `${progress * 100}%` }}

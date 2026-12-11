@@ -245,7 +245,7 @@ const CoachApp = ({ profile }: Props) => {
   const displayTeamName = teamName || coachTeam?.name || "CrewSync";
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-canvas flex flex-col overflow-hidden">
       <AppStoreBanner />
 
       {/* App bar: deep navy with white type, team name left, today's date right.

@@ -79,12 +79,18 @@ const primaryButton =
 const secondaryButton =
   "inline-flex h-12 items-center justify-center rounded-md border border-border-strong px-6 text-base font-semibold text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+// Buttons on the navy hero and closing band: white fill, navy text.
+const onNavyPrimary =
+  "inline-flex h-12 items-center justify-center rounded-md bg-on-accent px-6 text-base font-semibold text-primary transition-colors hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-accent focus-visible:ring-offset-2 focus-visible:ring-offset-app-bar";
+const onNavySecondary =
+  "inline-flex h-12 items-center justify-center rounded-md border border-on-accent/40 px-6 text-base font-semibold text-on-accent transition-colors hover:bg-on-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-accent";
+
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <p className="label-caption mb-3">{children}</p>
 );
 
 const SectionTitle = ({ id, children }: { id?: string; children: React.ReactNode }) => (
-  <h2 id={id} className="max-w-2xl text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+  <h2 id={id} className="max-w-2xl text-3xl font-bold font-condensed text-foreground md:text-5xl">
     {children}
   </h2>
 );
@@ -109,23 +115,23 @@ const LandingPage = () => {
       <LandingHeader />
 
       <main>
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section className="border-b border-border">
+        {/* ── Hero: the one navy block at the top, white type ─────────── */}
+        <section className="bg-app-bar text-on-accent">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center md:gap-16 md:px-8 md:pb-24 md:pt-24">
             <div>
-              <SectionLabel>For rowing programs</SectionLabel>
-              <h1 className="text-[40px] font-bold leading-[1.05] tracking-tight text-foreground md:text-6xl">
+              <p className="label-caption mb-3 !text-on-accent/70">For rowing programs</p>
+              <h1 className="text-5xl font-bold leading-[0.95] md:text-7xl">
                 Run practice. Move the whole crew.
               </h1>
-              <p className="mt-5 max-w-md text-lg font-normal leading-relaxed text-muted-foreground">
+              <p className="mt-6 max-w-md text-lg font-normal leading-relaxed text-on-accent/80">
                 Workouts, lineups, attendance and erg results for high school, club and college
                 coaches, in one place your whole team opens before launch.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/auth/signup" className={primaryButton}>
+                <Link to="/auth/signup" className={onNavyPrimary}>
                   Get started
                 </Link>
-                <Link to="/coaches" className={secondaryButton}>
+                <Link to="/coaches" className={onNavySecondary}>
                   For coaches
                 </Link>
               </div>
@@ -134,12 +140,12 @@ const LandingPage = () => {
             {heroShot ? (
               <DeviceFrame src={heroShot.src} alt={heroShot.alt} />
             ) : (
-              <div className="md:border-l md:border-border md:pl-12">
+              <div className="rounded-lg bg-on-accent p-5 text-foreground md:p-6">
                 <p className="label-caption mb-2">A practice morning</p>
-                <ol className="divide-y divide-border border-y border-border">
+                <ol className="divide-y divide-border">
                   {PRACTICE_MORNING.map((row) => (
-                    <li key={row.time} className="flex gap-5 py-4">
-                      <span className="data-value w-12 shrink-0 text-lg text-foreground">
+                    <li key={row.time} className="flex items-baseline gap-5 py-3.5">
+                      <span className="data-value w-14 shrink-0 text-2xl text-primary">
                         {row.time}
                       </span>
                       <span className="text-base text-muted-foreground">{row.text}</span>
@@ -189,7 +195,7 @@ const LandingPage = () => {
         </section>
 
         {/* ── What is included ────────────────────────────────────────── */}
-        <section id="features" aria-labelledby="features-title" className="scroll-mt-16 border-b border-border">
+        <section id="features" aria-labelledby="features-title" className="scroll-mt-16 border-b border-border bg-canvas">
           <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
             <SectionLabel>What is included</SectionLabel>
             <SectionTitle id="features-title">Everything a program runs on, for the whole team.</SectionTitle>
@@ -253,12 +259,12 @@ const LandingPage = () => {
         </section>
 
         {/* ── Final call to action ────────────────────────────────────── */}
-        <section aria-labelledby="cta-title">
+        <section aria-labelledby="cta-title" className="bg-app-bar text-on-accent">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-16 md:flex-row md:items-center md:justify-between md:px-8 md:py-20">
-            <h2 id="cta-title" className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+            <h2 id="cta-title" className="text-3xl font-bold md:text-4xl">
               Set up your team before tomorrow's practice.
             </h2>
-            <Link to="/auth/signup" className={`${primaryButton} shrink-0`}>
+            <Link to="/auth/signup" className={`${onNavyPrimary} shrink-0`}>
               Get started
             </Link>
           </div>

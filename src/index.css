@@ -24,7 +24,10 @@
     --font-body: var(--font-sans);
 
     /* Page and surface backgrounds — aliased onto design-tokens.css. */
-    --background: var(--canvas);
+    /* White is the page and control background (inputs, selects, active
+       tabs, dialogs), as in a standard light UI. The grey --canvas sits only
+       behind the signed-in app screens, where white panels stack on it. */
+    --background: var(--surface-1);
     --foreground: var(--text-primary);
 
     --card: var(--surface-2);
@@ -203,6 +206,16 @@
 
   .shadow-card-hover {
     box-shadow: var(--shadow-card-hover);
+  }
+
+  /* The one card style: white, 1px hairline, 8px radius, 16px padding.
+     Screens stack panels with space-y-3 on the grey canvas (TeamSnap /
+     TrainingPeaks card family) instead of drawing dividers on one sheet. */
+  .panel {
+    background: rgb(var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
   }
 
   /* Single accent — no two-tone gradient text */

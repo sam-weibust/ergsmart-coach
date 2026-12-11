@@ -164,15 +164,15 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left side - Branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-surface-1 border-r border-border relative overflow-hidden items-center justify-center p-12">
-        <div className="relative text-center text-foreground max-w-md animate-fade-in">
+      <div className="hidden lg:flex lg:w-1/2 bg-app-bar text-on-accent relative overflow-hidden items-end p-12">
+        <div className="relative max-w-md">
           <img 
             src={crewsyncLogo} 
             alt="CrewSync" 
-            className="h-16 mx-auto mb-8 rounded-lg border border-border" 
+            className="h-12 mb-8 rounded-md bg-on-accent" 
           />
-          <h1 className="text-3xl font-bold mb-4">Welcome to CrewSync</h1>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <h1 className="text-5xl font-bold leading-[0.95] mb-4">Welcome to CrewSync</h1>
+          <p className="text-on-accent/80 text-lg leading-relaxed">
             Practice, lineups, erg results and training plans for your whole team, in one place.
           </p>
         </div>
@@ -200,18 +200,16 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
               <img 
                 src={crewsyncLogo} 
                 alt="CrewSync" 
-                className="h-16 mx-auto mb-6 rounded-xl shadow-lg border border-border" 
+                className="h-12 mx-auto mb-5 rounded-md border border-border" 
               />
-              <h1 className="text-3xl font-bold mb-2">
-                Welcome to <span className="text-gradient">CrewSync</span>
-              </h1>
-              <p className="text-muted-foreground">Your personalized rowing training partner</p>
+              <h1 className="text-4xl font-bold mb-2">Welcome to CrewSync</h1>
+              <p className="text-muted-foreground">Practice, lineups and erg results for your whole team</p>
             </div>
 
-            <Card className="shadow-medium border-2 animate-fade-in-up">
+            <Card className="border border-border">
             <CardHeader className="pb-4">
-                <CardTitle className="text-2xl">Get Started</CardTitle>
-                <CardDescription className="text-base">Sign in or create an account to access your training</CardDescription>
+                <CardTitle className="text-2xl">Sign in or sign up</CardTitle>
+                <CardDescription className="text-base">Use your email, or continue with Google.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Tabs
@@ -228,7 +226,7 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="w-full flex items-center justify-center gap-3 bg-surface-2 border border-border-strong rounded-lg px-4 py-3 text-sm font-medium text-foreground hover:bg-surface-3 active:bg-surface-3 transition-colors shadow-sm"
+                      className="w-full flex items-center justify-center gap-3 bg-card border border-border-strong rounded-md px-4 py-3 text-sm font-medium text-foreground hover:bg-surface-3 active:bg-surface-3 transition-colors"
                     >
                       <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
@@ -243,7 +241,7 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
                         <div className="w-full border-t border-border" />
                       </div>
                       <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-surface-2 px-2 text-muted-foreground">or</span>
+                        <span className="bg-card px-2 text-muted-foreground">or</span>
                       </div>
                     </div>
                     <form onSubmit={handleSignIn} className="space-y-5">
@@ -314,7 +312,7 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
-                      className="w-full flex items-center justify-center gap-3 bg-surface-2 border border-border-strong rounded-lg px-4 py-3 text-sm font-medium text-foreground hover:bg-surface-3 active:bg-surface-3 transition-colors shadow-sm"
+                      className="w-full flex items-center justify-center gap-3 bg-card border border-border-strong rounded-md px-4 py-3 text-sm font-medium text-foreground hover:bg-surface-3 active:bg-surface-3 transition-colors"
                     >
                       <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
@@ -329,7 +327,7 @@ const Auth = ({ defaultTab = "signin" }: AuthProps) => {
                         <div className="w-full border-t border-border" />
                       </div>
                       <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-surface-2 px-2 text-muted-foreground">or</span>
+                        <span className="bg-card px-2 text-muted-foreground">or</span>
                       </div>
                     </div>
                     <form onSubmit={handleSignUp} className="space-y-5">

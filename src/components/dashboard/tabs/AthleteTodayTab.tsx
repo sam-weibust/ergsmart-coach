@@ -270,28 +270,28 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
   const [logPracticeOpen, setLogPracticeOpen] = useState(false);
 
   return (
-    <div className="divide-y divide-border pb-6">
-      <div className="pb-5">
+    <div className="space-y-3 pb-6">
+      <div className="panel">
         <AttendanceCard userId={userId} teamId={tid} />
       </div>
-      <div className="py-5">
+      <div className="panel">
         <WorkoutCard teamId={tid} />
       </div>
-      <div className="py-5">
+      <div className="panel">
         <LineupCard teamId={tid} userId={userId} />
       </div>
-      <div className="py-5">
+      <div className="panel">
         <PlanSessionCard userId={userId} onOpenPlan={onOpenPlan} />
       </div>
-      <div className="py-5">
+      <div className="panel">
         <ErgAssignmentsCard teamId={tid} profile={profile} boats={boats} />
       </div>
-      <div className="py-5">
+      <div className="panel">
         <MessagesSection teamId={tid} teamName={teamName || "Team"} teamMembers={teamMembers} profile={profile} />
       </div>
 
       {isCoxswain && (
-        <div className="py-5">
+        <div className="panel">
           <Button variant="outline" size="lg" className="w-full gap-2" onClick={() => setLogPracticeOpen(true)}>
             <ClipboardList className="h-4 w-4" strokeWidth={1.5} />
             Log Practice

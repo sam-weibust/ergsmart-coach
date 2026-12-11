@@ -80,6 +80,7 @@ export default {
         },
         subtle: "rgb(var(--text-tertiary) / <alpha-value>)",
         sunken: "rgb(var(--sunken) / <alpha-value>)",
+        canvas: "rgb(var(--canvas) / <alpha-value>)",
         "app-bar": "rgb(var(--app-bar) / <alpha-value>)",
         "on-accent": "rgb(var(--on-accent) / <alpha-value>)",
         "accent-subtle": "rgb(var(--accent-subtle) / <alpha-value>)",

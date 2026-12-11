@@ -295,10 +295,10 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   // there. Rendering it again in this file would duplicate it.
 
   return (
-    <div>
+    <div className="space-y-3">
 
       {/* ── Section 1: Workout ─────────────────────────────────────────────────── */}
-      <section className="group/workout pb-4 border-b border-border">
+      <section className="panel group/workout">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
             <span className="label-caption">Workout</span>
@@ -389,7 +389,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
       </section>
 
       {/* ── Section 2: Lineups ─────────────────────────────────────────────────── */}
-      <section className="py-4 border-b border-border">
+      <section className="panel">
         <div className="flex items-center justify-between mb-3">
           <span className="label-caption">Lineups</span>
           <button
@@ -406,8 +406,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
           <div className="divide-y divide-border">
             {[0, 1, 2].map(i => (
               <div key={i} className="py-4 space-y-2 first:pt-0">
-                <div className="h-5 w-32 rounded-sm bg-surface-2 animate-pulse-soft" />
-                <div className="h-4 w-48 rounded-sm bg-surface-2 animate-pulse-soft" />
+                <div className="h-5 w-32 rounded-sm bg-sunken animate-pulse-soft" />
+                <div className="h-4 w-48 rounded-sm bg-sunken animate-pulse-soft" />
               </div>
             ))}
           </div>
@@ -511,13 +511,14 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── Section 3: Attendance (collapsed by default, realtime) ───────────── */}
       <Collapsible open={rosterOpen} onOpenChange={setRosterOpen}>
-        <section className="py-4 border-b border-border">
+        <section className="panel">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-2 text-left">
               <div>
                 <div className="label-caption">Attendance</div>
-                <div className="mt-0.5 text-sm text-muted-foreground">
-                  {confirmedCount} of {teamMembers.length} confirmed
+                <div className="mt-1 flex items-baseline gap-1.5">
+                  <span className="data-value text-3xl leading-none text-foreground">{confirmedCount}</span>
+                  <span className="text-sm text-muted-foreground">of {teamMembers.length} confirmed</span>
                 </div>
               </div>
               <ChevronRight
@@ -540,7 +541,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                       "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium",
                       status === "present" ? "bg-success/15 text-success" :
                       status === "absent" ? "bg-destructive/15 text-destructive" :
-                      "bg-surface-3 text-muted-foreground"
+                      "bg-sunken text-muted-foreground"
                     )}>
                       {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : "No response"}
                     </span>
@@ -557,7 +558,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── Section 4: Messages (collapsed by default) ──────────────────────────── */}
       <Collapsible open={messagesOpen} onOpenChange={setMessagesOpen}>
-        <section className="py-4 border-b border-border">
+        <section className="panel">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
               <div className="min-w-0 flex-1">
@@ -595,7 +596,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
 
       {/* ── SafeSport direct messages (collapsed by default) ─────────────────── */}
       <Collapsible open={dmOpen} onOpenChange={setDmOpen}>
-        <section className="py-4">
+        <section className="panel">
           <CollapsibleTrigger asChild>
             <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
               <div className="min-w-0 flex-1">
