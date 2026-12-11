@@ -59,7 +59,7 @@ export default function TeamPricing({ className }: { className?: string }) {
                 <span className="text-sm text-muted-foreground">/{interval}</span>
               </span>
               <span className="mt-2 text-sm text-muted-foreground">
-                {perAthlete ? `${perAthlete} per athlete a month at a full roster` : "Any roster size"}
+                {perAthlete ? `${perAthlete} per athlete a month at a full roster` : "No roster limit"}
               </span>
             </li>
           );
