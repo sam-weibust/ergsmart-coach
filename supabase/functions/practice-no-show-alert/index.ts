@@ -13,6 +13,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCaller } from "../_shared/callerAuth.ts";
 import { localClock, timeToMinutes } from "../_shared/coach/time.ts";
+import { excusedOn } from "../_shared/coach/absences.ts";
 import { findNoShows, isNoShowWindow, noShowMessage, practiceStartMinutes } from "../_shared/coach/noShow.ts";
 import { alreadySent, claimAlert, coachAlertsEnabled, sendToCoaches, teamCoachIds } from "../_shared/coach/delivery.ts";
 
@@ -51,10 +52,12 @@ serve(async (req) => {
       if (!isNoShowWindow(start, clock.minutes)) continue;
       if (await alreadySent(supabase, teamId, clock.date, "no_show")) continue;
 
-      const [{ data: members }, { data: checkIns }, { data: rsvps }] = await Promise.all([
+      const [{ data: members }, { data: checkIns }, { data: rsvps }, { data: absences }] = await Promise.all([
         supabase.from("team_members").select("user_id, profiles!inner(full_name, username, role)").eq("team_id", teamId),
         supabase.from("attendance").select("user_id, status").eq("team_id", teamId).eq("date", clock.date),
         supabase.from("practice_attendance").select("user_id, status").in("lineup_id", today.map((l) => l.id)),
+        supabase.from("planned_absences").select("user_id, start_date, end_date").eq("team_id", teamId)
+          .lte("start_date", clock.date).gte("end_date", clock.date),
       ]);
       const roster = (members ?? []).map((m: any) => ({
         user_id: m.user_id,
@@ -63,6 +66,7 @@ serve(async (req) => {
       }));
       const { noShows } = findNoShows({
         roster, lineups: today, checkIns: checkIns ?? [], rsvps: rsvps ?? [],
+        excusedUserIds: excusedOn(absences ?? [], clock.date),
       });
       if (noShows.length === 0) continue;
 

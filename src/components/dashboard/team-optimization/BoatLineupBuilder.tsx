@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
+import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
 import { invokeAI } from "@/lib/aiInvoke";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,11 +44,13 @@ function AttendanceDot({ status }: { status: string }) {
   return <span className="h-2.5 w-2.5 rounded-full bg-subtle inline-block" title="No response" />;
 }
 
-function SortableSeat({ seat, athletes, coxswains, onAthleteChange }: {
+function SortableSeat({ seat, athletes, coxswains, onAthleteChange, away }: {
   seat: SeatAssignment;
   athletes: any[];
   coxswains: any[];
   onAthleteChange: (seatNum: number, userId: string) => void;
+  /** user_id → reason, for athletes with a planned absence on the practice date */
+  away?: Map<string, string>;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: String(seat.seat_number) });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
@@ -70,10 +74,15 @@ function SortableSeat({ seat, athletes, coxswains, onAthleteChange }: {
             <SelectItem value="__none_cox__" disabled>No coxswains on roster</SelectItem>
           )}
           {pool.map(a => (
-            <SelectItem key={a.id} value={String(a.id)}>{displayName(a)}</SelectItem>
+            <SelectItem key={a.id} value={String(a.id)}>
+              {displayName(a)}{away?.has(a.id) ? ` (away: ${away.get(a.id)})` : ""}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>
+      {seat.user_id && away?.has(seat.user_id) && (
+        <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 text-xs text-foreground">Away</span>
+      )}
       {seat.rationale && (
         <span className="text-xs text-muted-foreground truncate max-w-[120px]" title={seat.rationale}>{seat.rationale}</span>
       )}
@@ -107,6 +116,10 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
   const coxswains = allAthletes.filter((a: any) => a.role === "coxswain" || a.is_coxswain);
   const rowers = allAthletes.filter((a: any) => a.role !== "coach");
   const activeBoats = boats.filter((b: any) => b.is_active);
+
+  // Planned absences on the practice date being built (coaches only; RLS).
+  const { data: absenceData } = usePlannedAbsences(isCoach ? teamId : null, practiceDate || "", practiceDate || "");
+  const awayOnPracticeDate = practiceDate ? awayLabels(absenceData?.absences ?? [], practiceDate) : new Map<string, string>();
 
   const { data: templates = [] } = useQuery({
     queryKey: ["lineup-templates", teamId],
@@ -779,6 +792,13 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
               </p>
             )}
 
+            {awayOnPracticeDate.size > 0 && (
+              <p className="text-xs text-foreground bg-warning/10 rounded p-2">
+                Away on this day: {[...awayOnPracticeDate.entries()].map(([id, why]) =>
+                  `${displayName(allAthletes.find((a: any) => a.id === id) ?? null)} (${why.toLowerCase()})`).join(", ")}
+              </p>
+            )}
+
             <div className="space-y-1">
               <Label>Seat Assignments (drag to reorder)</Label>
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -791,6 +811,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
                         athletes={rowers}
                         coxswains={coxswains}
                         onAthleteChange={handleAthleteChange}
+                        away={awayOnPracticeDate}
                       />
                     ))}
                   </div>

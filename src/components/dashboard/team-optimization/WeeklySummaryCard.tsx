@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
+import { excusedChecker } from "../../../../supabase/functions/_shared/coach/absences.ts";
 import { addDays, localClock } from "../../../../supabase/functions/_shared/coach/time.ts";
 import {
   buildWeeklySummary, formatSplit, mondayOf, shortDate,
@@ -12,8 +14,6 @@ import {
 interface Props {
   teamId: string;
   teamMembers: any[];
-  /** Planned absences for the team; feeds "excused" days */
-  isExcused?: (userId: string, date: string) => boolean;
 }
 
 const deviceZone = () => {
@@ -24,12 +24,15 @@ const deviceZone = () => {
  * The coach's weekly recap, in the app: attendance, new erg bests and who
  * missed two or more practices. The same numbers go out in the Sunday alert.
  */
-const WeeklySummaryCard = ({ teamId, teamMembers, isExcused }: Props) => {
+const WeeklySummaryCard = ({ teamId, teamMembers }: Props) => {
   const [open, setOpen] = useState(false);
   const [weeksBack, setWeeksBack] = useState(0);
   const today = localClock(new Date(), deviceZone()).date;
   const weekStart = addDays(mondayOf(today), -7 * weeksBack);
   const weekEnd = addDays(weekStart, 6);
+  // Days an athlete said ahead of time they'd miss count as excused, not missed.
+  const { data: absenceData } = usePlannedAbsences(teamId, weekStart, weekEnd);
+  const isExcused = excusedChecker(absenceData?.absences ?? []);
 
   const { data, isLoading } = useQuery({
     queryKey: ["coach-weekly-summary", teamId, weekStart],
@@ -83,7 +86,7 @@ const WeeklySummaryCard = ({ teamId, teamMembers, isExcused }: Props) => {
                   <span className="text-sm text-muted-foreground">No practices logged yet</span>
                 ) : (
                   <>
-                    <span className="data-value text-3xl leading-none text-foreground">{Math.round((rate ?? 0) * 100)}%</span>
+                    <span className="data-value text-3xl leading-none text-foreground">{rate === null || rate === undefined ? "–" : `${Math.round(rate * 100)}%`}</span>
                     <span className="text-sm text-muted-foreground">
                       attendance over {summary.practiceDates.length} {summary.practiceDates.length === 1 ? "practice" : "practices"}
                     </span>

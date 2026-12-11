@@ -198,7 +198,8 @@ export function weeklySummaryMessage(s: WeeklySummary, teamName: string): { titl
   if (s.practiceDates.length === 0) return { title, body: "No practices were logged this week." };
   const parts: string[] = [];
   const n = s.practiceDates.length;
-  parts.push(`${n} ${n === 1 ? "practice" : "practices"}, ${Math.round((s.attendanceRate ?? 0) * 100)}% attendance.`);
+  const practices = `${n} ${n === 1 ? "practice" : "practices"}`;
+  parts.push(s.attendanceRate === null ? `${practices}.` : `${practices}, ${Math.round(s.attendanceRate * 100)}% attendance.`);
   if (s.ergGains.length) {
     const g = s.ergGains.length;
     parts.push(`${g} new erg ${g === 1 ? "best" : "bests"}.`);

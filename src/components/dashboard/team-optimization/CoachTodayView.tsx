@@ -15,6 +15,8 @@ import TeamMessageBoard from "./TeamMessageBoard";
 import DirectMessages from "./DirectMessages";
 import NoShowPanel from "./NoShowPanel";
 import WeeklySummaryCard from "./WeeklySummaryCard";
+import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
+import { awayLabels } from "../../../../supabase/functions/_shared/coach/absences.ts";
 import { cn } from "@/lib/utils";
 
 // Seat display order: Cox (0) then 8 down to 1
@@ -99,6 +101,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
       return data || [];
     },
   });
+
+  const { data: plannedToday } = usePlannedAbsences(teamId, todayStr, todayStr);
 
   const { data: latestMessage } = useQuery({
     queryKey: ["latest-board-message", teamId],
@@ -282,6 +286,8 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
   // ── Derived ──────────────────────────────────────────────────────────────────
 
   const attendanceByUser = Object.fromEntries(todayAttendance.map((a: any) => [a.user_id, a]));
+  // Planned absences covering today: excused in the no-show list, marked in the roster and seat picker.
+  const awayToday = awayLabels(plannedToday?.absences ?? [], todayStr);
   const confirmedCount = todayAttendance.filter((a: any) => a.status === "present").length;
 
   const draftText = (workoutDraft as any)?.draft_text as string | undefined;
@@ -519,6 +525,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
         teamMembers={teamMembers}
         lineups={todayLineups}
         checkIns={todayAttendance}
+        excusedUserIds={[...awayToday.keys()]}
         onMessage={(athleteId) => {
           setDmThread(`individual:${athleteId}`);
           setDmOpen(true);
@@ -550,6 +557,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
               {teamMembers.map((m: any) => {
                 const att = attendanceByUser[m.user_id];
                 const status = att?.status;
+                const away = status !== "present" ? awayToday.get(m.user_id) : undefined;
                 return (
                   <div key={m.id} className="flex items-center gap-2 min-h-11 py-2">
                     <span className="flex-1 truncate text-base text-foreground">
@@ -561,7 +569,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                       status === "absent" ? "bg-destructive/15 text-destructive" :
                       "bg-sunken text-muted-foreground"
                     )}>
-                      {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : "No response"}
+                      {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : away ? `Away: ${away}` : "No response"}
                     </span>
                   </div>
                 );
@@ -675,7 +683,10 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                 className="flex min-h-11 w-full items-center rounded-md px-3 py-3 text-left text-sm transition-colors duration-fast hover:bg-surface-3 active:bg-surface-3"
                 onClick={() => seatDialog && assignSeat(seatDialog.lineupId, seatDialog.seatNumber, member)}
               >
-                {member.name}
+                <span className="flex-1">{member.name}</span>
+                {awayToday.has(member.user_id) && (
+                  <span className="text-xs text-muted-foreground">Away: {awayToday.get(member.user_id)}</span>
+                )}
               </button>
             ))}
             {teamMemberList.length === 0 && (

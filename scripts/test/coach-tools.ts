@@ -16,6 +16,9 @@ import {
 import {
   buildWeeklySummary, mondayOf, ergGains, weeklySummaryMessage, formatSplit, practiceDays,
 } from '../../supabase/functions/_shared/coach/weeklySummary.ts';
+import {
+  excusedOn, awayLabels, excusedChecker, validateAbsence, formatRange, reasonLabel,
+} from '../../supabase/functions/_shared/coach/absences.ts';
 
 let passed = 0;
 const failures: string[] = [];
@@ -229,6 +232,43 @@ check('recap text', () => {
   eq(m.body, '3 practices, 33% attendance. 1 new erg best. Missed 2 or more: Blake, Casey.');
   eq(weeklySummaryMessage(buildWeeklySummary({ weekStart: '2026-12-07', roster: wkRoster, lineups: [], checkIns: [] }), 'V').body,
     'No practices were logged this week.');
+});
+
+// ── planned absences ───────────────────────────────────────────────────────
+console.log('\nplanned absences');
+const absences = [
+  { user_id: 'a', start_date: '2026-12-14', end_date: '2026-12-16', reason: 'college_visit' },
+  { user_id: 'b', start_date: '2026-12-15', end_date: '2026-12-15', reason: 'exam' },
+  { user_id: 'c', start_date: '2026-12-20', end_date: '2026-12-22', reason: null },
+];
+check('who is away on a date, with labels', () => {
+  eq([...excusedOn(absences, '2026-12-15')].sort(), ['a', 'b']);
+  eq([...excusedOn(absences, '2026-12-17')], []);
+  eq([...awayLabels(absences, '2026-12-14')], [['a', 'College visit']]);
+  eq(reasonLabel(null), 'Away'); eq(reasonLabel('exam'), 'Exam or school');
+  const x = excusedChecker(absences); ok(x('c', '2026-12-22')); ok(!x('c', '2026-12-23'));
+});
+check('validation catches bad entries', () => {
+  const today = '2026-12-11';
+  eq(validateAbsence({ start_date: '2026-12-14', end_date: '2026-12-16', reason: 'exam' }, today), null);
+  eq(validateAbsence({ start_date: '2026-12-16', end_date: '2026-12-14' }, today), "The last day can't be before the first day.");
+  eq(validateAbsence({ start_date: '2026-12-01', end_date: '2026-12-02' }, today), 'Those days have already passed.');
+  ok(validateAbsence({ start_date: '2026-12-12', end_date: '2027-03-01' }, today)?.startsWith('Keep it to 60 days'));
+  eq(validateAbsence({ start_date: '', end_date: '' }, today), "Pick the first and last day you'll miss.");
+  eq(validateAbsence({ start_date: '2026-12-12', end_date: '2026-12-12', reason: 'vacation' }, today), 'Pick a reason from the list.');
+});
+check('date ranges read naturally', () => {
+  eq(formatRange('2026-12-14', '2026-12-14'), 'Dec 14');
+  eq(formatRange('2026-12-14', '2026-12-16'), 'Dec 14 to 16');
+  eq(formatRange('2026-12-30', '2027-01-02'), 'Dec 30 to Jan 2');
+});
+check('planned absences count as excused in the weekly summary', () => {
+  const s = buildWeeklySummary({
+    weekStart: '2026-12-14', roster: [{ user_id: 'a', name: 'Avery' }],
+    lineups: ['2026-12-14', '2026-12-15', '2026-12-16'].map((d) => ({ practice_date: d, published_at: 'x', seats: [{ user_id: 'a' }] })),
+    checkIns: [], isExcused: excusedChecker(absences),
+  });
+  eq(s.missedTwoPlus, []); eq(s.athletes[0].excused, 3); eq(s.attendanceRate, null);
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

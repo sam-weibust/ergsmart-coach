@@ -15,6 +15,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCaller } from "../_shared/callerAuth.ts";
 import { addDays, localClock } from "../_shared/coach/time.ts";
 import { buildWeeklySummary, mondayOf, weeklySummaryMessage } from "../_shared/coach/weeklySummary.ts";
+import { excusedChecker } from "../_shared/coach/absences.ts";
 import { alreadySent, claimAlert, coachAlertsEnabled, sendToCoaches, teamCoachIds } from "../_shared/coach/delivery.ts";
 
 const json = (status: number, payload: unknown) =>
@@ -51,7 +52,7 @@ serve(async (req) => {
       const weekEnd = addDays(weekStart, 6);
       if (!force && (await alreadySent(supabase, teamId, weekStart, "weekly_summary"))) continue;
 
-      const [{ data: members }, { data: lineups }, { data: checkIns }, { data: scores }] = await Promise.all([
+      const [{ data: members }, { data: lineups }, { data: checkIns }, { data: scores }, { data: absences }] = await Promise.all([
         supabase.from("team_members").select("user_id, profiles!inner(full_name, username, role)").eq("team_id", teamId),
         supabase.from("boat_lineups").select("id, practice_date, practice_start_time, published_at, seats")
           .eq("team_id", teamId).gte("practice_date", weekStart).lte("practice_date", weekEnd),
@@ -59,6 +60,8 @@ serve(async (req) => {
           .gte("date", weekStart).lte("date", weekEnd),
         supabase.from("erg_scores").select("user_id, test_type, recorded_at, time_seconds, avg_split_seconds, total_meters")
           .eq("team_id", teamId).lte("recorded_at", weekEnd),
+        supabase.from("planned_absences").select("user_id, start_date, end_date").eq("team_id", teamId)
+          .lte("start_date", weekEnd).gte("end_date", weekStart),
       ]);
       const lineupDate = new Map((lineups ?? []).map((x: any) => [x.id, x.practice_date]));
       const { data: rsvpRows } = lineupDate.size
@@ -75,6 +78,7 @@ serve(async (req) => {
         checkIns: checkIns ?? [],
         rsvps: (rsvpRows ?? []).map((r: any) => ({ user_id: r.user_id, status: r.status, date: lineupDate.get(r.lineup_id) })),
         ergScores: scores ?? [],
+        isExcused: excusedChecker(absences ?? []),
       });
       if (summary.practiceDates.length === 0) continue;
 
