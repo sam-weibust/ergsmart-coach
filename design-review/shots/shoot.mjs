@@ -35,11 +35,13 @@ const PROFILES = [
   ...names.map((n, i) => profile(athleteIds[i], n)),
 ];
 const F_profile = (id) => PROFILES.find((p) => p.id === id) ?? null;
+const MEMBERS = athleteIds.map((id, i) => ({ id: `m${i}`, team_id: TEAM, user_id: id, role: "athlete", side: i % 2 ? "port" : "starboard", joined_at: iso(-100), profiles: F_profile(id), profile: F_profile(id) }));
 const F = {
   profiles: PROFILES,
-  teams: [{ id: TEAM, name: "Harbor City Rowing", coach_id: COACH, join_code: "HARBOR", primary_color: "#0B2545", logo_url: null, created_at: iso(-200), slug: "harbor-city" }],
+  user_tour_progress: [COACH, ...athleteIds].map((id) => ({ user_id: id, completed: true, skipped: false, started_at: iso(-30) })),
+  teams: [{ id: TEAM, name: "Harbor City Rowing", coach_id: COACH, join_code: "HARBOR", primary_color: "#0B2545", logo_url: null, created_at: iso(-200), slug: "harbor-city", team_members: MEMBERS }],
   team_coaches: [{ id: "c1", team_id: TEAM, user_id: COACH, role: "head_coach" }],
-  team_members: athleteIds.map((id, i) => ({ id: `m${i}`, team_id: TEAM, user_id: id, role: "athlete", side: i % 2 ? "port" : "starboard", joined_at: iso(-100), profiles: F_profile(id) })),
+  team_members: MEMBERS,
   attendance: athleteIds.map((id, i) => ({ id: `a${i}`, team_id: TEAM, user_id: id, date: day(0), status: i === 4 ? "absent" : "present" })),
   erg_workouts: Array.from({ length: 8 }, (_, i) => ({
     id: `w${i}`, user_id: ATHLETE, workout_date: day(-i * 2), workout_type: i % 3 ? "steady_state" : "2k", distance: i % 3 ? 10000 : 2000,
@@ -146,7 +148,7 @@ for (const s of shots) {
     let clicked = null;
     if (s.tab) {
       const btn = page.locator("nav[aria-label=Main] button").filter({ hasText: s.tab }).first();
-      if (await btn.count()) { await btn.click(); clicked = await btn.innerText(); await page.waitForTimeout(800); }
+      if (await btn.count()) { await btn.click({ force: true, timeout: 5000 }); clicked = await btn.innerText(); await page.waitForTimeout(800); }
     }
     await page.keyboard.press("Escape").catch(() => {});
     await page.waitForTimeout(1200);

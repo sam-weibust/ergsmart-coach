@@ -70,14 +70,18 @@ const Coaches = () => {
         .nav-link { color: rgb(var(--text-secondary)); text-decoration: none; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; transition: color .15s cubic-bezier(.4,0,.2,1); }
         .nav-link:hover { color: rgb(var(--text-primary)); }
         .feature-card { background: rgb(var(--surface-1)); border: 1px solid var(--border-strong); border-radius: 6px; padding: 24px; transition: background .2s cubic-bezier(.4,0,.2,1), transform .2s cubic-bezier(.4,0,.2,1); }
-        .feature-card:hover { background: rgb(var(--surface-2)); transform: translateY(-2px); }
+        .feature-card:hover { border-color: rgb(var(--accent) / 0.4); }
         .pricing-card { background: rgb(var(--surface-1)); border: 1px solid var(--border-strong); border-radius: 6px; padding: 28px; }
-        /* Pill buttons, matching the marketing site. White on accent is 4.27:1,
-           the documented primary-button exception (no token pair passes). */
-        .btn-primary { background: rgb(var(--accent)); color: rgb(var(--text-primary)); border: 1px solid rgb(var(--accent)); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: background .2s cubic-bezier(.4,0,.2,1), transform .15s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
-        .btn-primary:hover { background: rgb(var(--accent-hover)); border-color: rgb(var(--accent-hover)); transform: translateY(-1px); }
-        .btn-outline { background: transparent; color: rgb(var(--text-primary)); border: 1px solid var(--border-strong); padding: 14px 28px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; transition: border-color .2s cubic-bezier(.4,0,.2,1); text-decoration: none; display: inline-block; }
+        /* Same buttons as the landing page: navy fill, white text, 6px radius. */
+        .btn-primary { background: rgb(var(--accent)); color: rgb(var(--on-accent)); border: 1px solid rgb(var(--accent)); padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s ease; text-decoration: none; display: inline-block; }
+        .btn-primary:hover { background: rgb(var(--accent-hover)); border-color: rgb(var(--accent-hover)); }
+        .btn-outline { background: transparent; color: rgb(var(--text-primary)); border: 1px solid var(--border-strong); padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color .15s ease; text-decoration: none; display: inline-block; }
         .btn-outline:hover { border-color: rgb(var(--text-primary)); }
+        /* On the navy hero: white button with navy text, white outline. */
+        .on-navy .btn-primary { background: rgb(var(--on-accent)); color: rgb(var(--accent)); border-color: rgb(var(--on-accent)); }
+        .on-navy .btn-primary:hover { background: rgb(var(--accent-subtle)); }
+        .on-navy .btn-outline { color: rgb(var(--on-accent)); border-color: rgb(var(--on-accent) / 0.4); }
+        .on-navy .btn-outline:hover { border-color: rgb(var(--on-accent)); }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
         @media (max-width: 768px) {
           .coaches-features-grid { grid-template-columns: 1fr !important; }
@@ -120,18 +124,18 @@ const Coaches = () => {
       </nav>
 
       {/* ── HERO ───────────────────────────────────────────────── */}
-      <section className="bg-background" style={{
+      <section className="on-navy bg-app-bar text-on-accent" style={{
         padding: "90px 24px 80px", textAlign: "center",
         display: "flex", flexDirection: "column", alignItems: "center", position: "relative", overflow: "hidden",
       }}>
         <div style={{ position: "relative", maxWidth: "800px", animation: "fadeInUp 0.7s ease both" }}>
-          <span className="bg-surface-2 border border-border-strong text-foreground" style={{ display: "inline-block", fontSize: "12px", fontWeight: 700, padding: "6px 16px", borderRadius: "100px", marginBottom: "28px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-            FOR COACHES
+          <span className="label-caption !text-on-accent/70" style={{ display: "inline-block", marginBottom: "20px" }}>
+            For coaches
           </span>
-          <h1 className="text-foreground" style={{ fontSize: "clamp(2.2rem, 4.6vw, 3.4rem)", fontWeight: 700, lineHeight: 1, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
+          <h1 style={{ fontSize: "clamp(2.6rem, 6vw, 4.5rem)", fontWeight: 700, lineHeight: 0.95, margin: "0 0 20px" }}>
             Run Your Whole Team<br />From One Place.
           </h1>
-          <p className="text-muted-foreground" style={{ fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 0 44px", maxWidth: "600px" }}>
+          <p className="text-on-accent/80" style={{ fontSize: "clamp(1rem, 2vw, 1.125rem)", lineHeight: 1.5, margin: "0 auto 40px", maxWidth: "600px" }}>
             Workouts, lineups, attendance, erg pieces, seat racing and team training plans for high school, club and college programs. Athletes join your team with a code.
           </p>
           <div className="hero-btns" style={{ display: "flex", gap: "14px", justifyContent: "center", marginBottom: "20px" }}>
@@ -152,7 +156,7 @@ const Coaches = () => {
               Download Quick Start Guide
             </a>
           </div>
-          <p className="text-subtle" style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600, margin: 0 }}>
+          <p className="text-on-accent/70" style={{ fontSize: "13px", margin: 0 }}>
             Free during beta.
           </p>
         </div>

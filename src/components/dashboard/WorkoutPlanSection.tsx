@@ -279,7 +279,7 @@ const PlanPreferencesWizard = ({ onSave, initialPrefs }: WizardProps) => {
               onClick={() => setIncludeLift(!includeLift)}
               className={`relative w-11 h-6 rounded-full transition-colors ${includeLift ? "bg-primary" : "bg-muted"}`}
             >
-              <div className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-foreground shadow transition-transform ${includeLift ? "translate-x-5" : ""}`} />
+              <div className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-card shadow transition-transform ${includeLift ? "translate-x-5" : ""}`} />
             </button>
           </div>
           {includeLift && (
@@ -313,7 +313,7 @@ const PlanPreferencesWizard = ({ onSave, initialPrefs }: WizardProps) => {
             onClick={() => setTwoADays(!twoADays)}
             className={`relative w-11 h-6 rounded-full transition-colors ${twoADays ? "bg-primary" : "bg-muted"}`}
           >
-            <div className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-foreground shadow transition-transform ${twoADays ? "translate-x-5" : ""}`} />
+            <div className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-card shadow transition-transform ${twoADays ? "translate-x-5" : ""}`} />
           </button>
         </div>
 

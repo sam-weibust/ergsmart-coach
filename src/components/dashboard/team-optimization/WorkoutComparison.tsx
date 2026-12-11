@@ -390,7 +390,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
           {selectedIds.size >= 2 && (
             <Button
               onClick={() => setComparing(true)}
-              className="bg-primary hover:bg-primary/90 text-foreground gap-2"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
             >
               <GitCompare className="h-4 w-4" />
               Compare {selectedIds.size} Sessions
@@ -768,7 +768,7 @@ const WorkoutComparison = ({ teamId, isCoach, profile, seasonId, boats = [] }: P
               <Button
                 onClick={runAiAnalysis}
                 disabled={aiLoading}
-                className="bg-primary hover:bg-primary/90 text-foreground gap-2 h-8 text-xs"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 h-8 text-xs"
               >
                 {aiLoading ? (
                   <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing…</>
