@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { localToday } from "@/lib/dates";
+import BoathouseCodeBox from "./BoathouseCodeBox";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +34,7 @@ const AthleteTeamTab = ({
 }: Props) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localToday();
   const todayLabel = new Date(todayStr + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
   });
@@ -184,6 +186,7 @@ const AthleteTeamTab = ({
 
   const attendanceByUser = Object.fromEntries(todayAttendance.map((a: any) => [a.user_id, a]));
   const myStatus = myCheckIn?.status as "present" | "absent" | undefined;
+  const myArrived = !!myCheckIn?.arrived_at;
   const publishedWorkout = (practiceEntry as any)?.workout_description;
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -201,11 +204,13 @@ const AthleteTeamTab = ({
             <div className="space-y-3">
               <div className={cn(
                 "flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium",
-                myStatus === "present"
+                myStatus === "present" || myArrived
                   ? "bg-success/10 text-success border-success/30"
                   : "bg-destructive/10 text-foreground border-destructive/30"
               )}>
-                {myStatus === "present"
+                {myArrived
+                  ? <><CheckCircle2 className="h-4 w-4 shrink-0" />You're checked in at the boathouse</>
+                  : myStatus === "present"
                   ? <><CheckCircle2 className="h-4 w-4 shrink-0" />You're confirmed for practice</>
                   : <><XCircle className="h-4 w-4 shrink-0" />You marked yourself absent</>
                 }
@@ -244,6 +249,15 @@ const AthleteTeamTab = ({
                 Can't Make It
               </Button>
             </div>
+          )}
+          {!myArrived && (
+            <BoathouseCodeBox
+              teamId={teamId}
+              onCheckedIn={() => {
+                queryClient.invalidateQueries({ queryKey: ["my-team-checkin", teamId, todayStr, profile?.id] });
+                queryClient.invalidateQueries({ queryKey: ["today-attendance-team", teamId, todayStr] });
+              }}
+            />
           )}
         </CardContent>
       </Card>

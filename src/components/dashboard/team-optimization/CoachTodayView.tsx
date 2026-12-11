@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -35,7 +37,7 @@ interface Props {
 const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonId, onNavigate }: Props) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localToday();
 
   const [editingWorkout, setEditingWorkout] = useState(false);
   const [workoutEditText, setWorkoutEditText] = useState("");
@@ -553,6 +555,12 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
             </button>
           </CollapsibleTrigger>
           <CollapsibleContent>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sunken px-3 py-2">
+              <span className="text-sm text-muted-foreground">Leave a tablet at the boathouse so athletes can check in as they arrive.</span>
+              <Button asChild size="sm" variant="outline">
+                <Link to={`/checkin/${teamId}`} target="_blank" rel="noopener">Open check-in screen</Link>
+              </Button>
+            </div>
             <div className="mt-3 divide-y divide-border">
               {teamMembers.map((m: any) => {
                 const att = attendanceByUser[m.user_id];
@@ -569,7 +577,7 @@ const CoachTodayView = ({ teamId, teamName, teamMembers, profile, boats, seasonI
                       status === "absent" ? "bg-destructive/15 text-destructive" :
                       "bg-sunken text-muted-foreground"
                     )}>
-                      {status === "present" ? "Confirmed" : status === "absent" ? "Absent" : away ? `Away: ${away}` : "No response"}
+                      {att?.arrived_at ? "Here" : status === "present" ? "Confirmed" : status === "absent" ? "Absent" : away ? `Away: ${away}` : "No response"}
                     </span>
                   </div>
                 );

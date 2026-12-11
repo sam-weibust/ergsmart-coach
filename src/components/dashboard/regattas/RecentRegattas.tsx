@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,7 +53,7 @@ export default function RecentRegattas({ profile }: { profile: any }) {
     onSettled: () => setFetchingId(null),
   });
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localToday();
   const sixMonthsAgo = new Date(Date.now() - 180 * 86400000).toISOString().split("T")[0];
 
   const { data: regattas = [], isLoading: regattasLoading } = useQuery<Regatta[]>({

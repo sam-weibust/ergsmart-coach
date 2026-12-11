@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -209,7 +210,7 @@ const ErgWorkoutBuilder = ({ teamId, teamMembers, profile, boats, onClose, editA
               coach_id: profile.id,
               athlete_id: athleteId,
               erg_number: ergNum,
-              date: scheduledDate || new Date().toISOString().split("T")[0],
+              date: scheduledDate || localToday(),
             }))
           );
         }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlannedAbsences } from "@/hooks/usePlannedAbsences";
@@ -100,7 +101,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
   const [newName, setNewName] = useState("");
   const [newBoatClass, setNewBoatClass] = useState<string>("8+");
   const [selectedBoatId, setSelectedBoatId] = useState<string>("");
-  const [practiceDate, setPracticeDate] = useState(new Date().toISOString().split("T")[0]);
+  const [practiceDate, setPracticeDate] = useState(localToday());
   const [practiceTime, setPracticeTime] = useState("07:00");
   const [seats, setSeats] = useState<SeatAssignment[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
@@ -215,7 +216,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
     setNewName("");
     setNewBoatClass("8+");
     setSelectedBoatId("");
-    setPracticeDate(new Date().toISOString().split("T")[0]);
+    setPracticeDate(localToday());
     setPracticeTime("07:00");
     setSeats(initSeats("8+"));
     setBalanceScore(null);
@@ -229,7 +230,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
     setNewName(lineup.name);
     setNewBoatClass(lineup.boat_class);
     setSelectedBoatId(lineup.boat_id || "");
-    setPracticeDate(lineup.practice_date || new Date().toISOString().split("T")[0]);
+    setPracticeDate(lineup.practice_date || localToday());
     setPracticeTime(lineup.practice_start_time ? lineup.practice_start_time.slice(0, 5) : "07:00");
     const savedSeats: SeatAssignment[] = Array.isArray(lineup.seats) ? lineup.seats : [];
     const basedSeats = initSeats(lineup.boat_class).map(s => {
@@ -393,7 +394,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
 
       // Upsert workout data so athletes can see it in the Today tab
       if (lineup.workout_plan) {
-        const workoutDate = lineup.practice_date || new Date().toISOString().split("T")[0];
+        const workoutDate = lineup.practice_date || localToday();
         await (supabase as any)
           .from("team_daily_workouts")
           .upsert(

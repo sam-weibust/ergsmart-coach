@@ -21,6 +21,7 @@ import TodayRedirect from "./components/routing/TodayRedirect";
 import { getRoleHomePath } from "./components/routing/roleHome";
 import NotFound from "./pages/NotFound";
 import RegattaPage from "./pages/RegattaPage";
+import BoathouseCheckIn from "./pages/BoathouseCheckIn";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import PricingPage from "./pages/PricingPage";
@@ -288,6 +289,7 @@ function AppRouter() {
       <Route path="/directory" element={<DirectoryPage />} />
       <Route path="/auth/concept2/callback" element={<Concept2Callback />} />
       <Route path="/regatta/:id" element={<RegattaPage />} />
+      <Route path="/checkin/:teamId" element={<BoathouseCheckIn />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
       {/* Retired individual/social routes: send old links to the role-based Today view. */}

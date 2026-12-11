@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { localToday } from "@/lib/dates";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export default function UpcomingRegattas({ profile }: { profile: any }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localToday();
   const future = new Date(Date.now() + 120 * 86400000).toISOString().split("T")[0];
 
   const { data: regattas = [], isLoading } = useQuery<Regatta[]>({

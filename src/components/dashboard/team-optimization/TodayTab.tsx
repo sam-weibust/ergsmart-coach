@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,7 +44,7 @@ const TodayTab = ({ teamId, teamName, teamMembers = [], isCoach, profile, boats 
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { logoUrl, fallbackLogo } = useTeamBranding();
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localToday();
   const [editingWorkout, setEditingWorkout] = useState(false);
   const [workoutText, setWorkoutText] = useState("");
   const [weather, setWeather] = useState<any>(null);

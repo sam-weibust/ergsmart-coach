@@ -127,4 +127,4 @@ SELECT pg_temp.expect(NOT has_function_privilege('anon', 'public.notify_user(uui
 -- ── Whoop jobs (no pg_cron here: the migration must be a no-op) ────────────
 SELECT pg_temp.expect(to_regnamespace('cron') IS NULL, 'whoop migration ran without pg_cron');
 
-\echo 'All database checks passed'
+\echo 'Database checks for the coach tools passed'

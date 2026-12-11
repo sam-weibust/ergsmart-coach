@@ -23,8 +23,12 @@ export interface NoShowInput {
   roster: RosterMember[];
   /** Today's lineups. Published ones with seats narrow who is expected. */
   lineups?: LineupLike[];
-  /** attendance rows for today: { user_id, status } */
-  checkIns?: { user_id: string; status?: string | null }[];
+  /**
+   * attendance rows for today: { user_id, status, arrived_at }. "I'll be
+   * there" in the app writes status "present" with no arrived_at. Once anyone
+   * checks in at the boathouse that day, only arrivals count as here.
+   */
+  checkIns?: { user_id: string; status?: string | null; arrived_at?: string | null }[];
   /** practice_attendance RSVPs for today's lineups: { user_id, status } */
   rsvps?: { user_id: string; status?: string | null }[];
   /** Athletes with a planned absence covering today */
@@ -70,9 +74,10 @@ export function findNoShows(input: NoShowInput): NoShowResult {
   const expected = expectedAthletes(input.roster, input.lineups);
   const here = new Set<string>();
   const out = new Set<string>(input.excusedUserIds ?? []);
+  const usesBoathouse = usesBoathouseCheckIn(input.checkIns);
   for (const c of input.checkIns ?? []) {
     const s = (c.status ?? "").toLowerCase();
-    if (HERE.has(s)) here.add(c.user_id);
+    if (usesBoathouse ? !!c.arrived_at : HERE.has(s)) here.add(c.user_id);
     else if (KNOWN_OUT.has(s)) out.add(c.user_id);
   }
   for (const r of input.rsvps ?? []) {
@@ -86,6 +91,11 @@ export function findNoShows(input: NoShowInput): NoShowResult {
     excused: expected.filter((m) => !here.has(m.user_id) && out.has(m.user_id)).sort(byName),
     noShows: expected.filter((m) => !here.has(m.user_id) && !out.has(m.user_id)).sort(byName),
   };
+}
+
+/** True once anyone on the team has checked in at the boathouse today. */
+export function usesBoathouseCheckIn(checkIns: { arrived_at?: string | null }[] = []): boolean {
+  return checkIns.some((c) => !!c.arrived_at);
 }
 
 /** Earliest start time (minutes after midnight) among today's lineups. */

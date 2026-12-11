@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -141,7 +142,7 @@ const ErgScoreManager = ({ teamId, teamMembers, isCoach, profile }: Props) => {
         if (!current || time_seconds < current) {
           await supabase.from("profiles").update({
             [profileField]: time_seconds,
-            [dateField]: new Date().toISOString().split("T")[0],
+            [dateField]: localToday(),
           }).eq("id", data.user_id);
         }
       }

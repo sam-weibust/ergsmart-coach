@@ -8,7 +8,7 @@
  */
 import { localClock, timeToMinutes, formatMinutes, addDays } from '../../supabase/functions/_shared/coach/time.ts';
 import {
-  findNoShows, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
+  findNoShows, usesBoathouseCheckIn, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
 } from '../../supabase/functions/_shared/coach/noShow.ts';
 import {
   buildTeamCalendar, escapeText, foldLine, zonedToUtc, safeRRule, practicesFromLineups, isFeedToken, feedUrls,
@@ -29,6 +29,10 @@ import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
+import {
+  checkInTiles, filterTiles, countIn, cleanCode, secondsLeft, resultMessage, initialsOf, displayName,
+} from '../../src/lib/checkin.ts';
+import { localToday } from '../../src/lib/dates.ts';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
@@ -495,6 +499,84 @@ check('empty and cut-off SpeedCoach files are refused, not crashed on', () => {
 check('a parent email for a week with no practices says so', () => {
   const c = weekPracticeCount({ athleteId: 'a', weekStart: '2026-12-21', through: '2026-12-27', lineups: [], checkIns: [] });
   eq(c, { attended: 0, total: 0, excused: 0 }); eq(practiceLabel(c), 'No practices');
+});
+
+// ── Boathouse check-in ──────────────────────────────────────────────────────
+console.log('\nboathouse check-in');
+const bhMembers = [
+  { user_id: 'a', profile: { full_name: 'Avery Stone', role: 'athlete' } },
+  { user_id: 'b', profile: { full_name: 'blake moss', role: 'athlete' } },
+  { user_id: 'c', profile: { full_name: 'Casey Lee', role: 'coxswain' } },
+  { user_id: 'd', profile: { username: 'drew', role: 'athlete' } },
+  { user_id: 'e', profile: { full_name: 'Eli Park', role: 'athlete' } },
+  { user_id: 'k', profile: { full_name: 'Coach Kim', role: 'coach' } },
+  { user_id: 'a', profile: { full_name: 'Avery Stone', role: 'athlete' } },
+];
+check('the screen shows athletes and coxes once each, coaches left out, by name', () => {
+  const t = checkInTiles(bhMembers, []);
+  eq(t.map((x) => x.name), ['Avery Stone', 'blake moss', 'Casey Lee', 'drew', 'Eli Park']);
+  eq(t.map((x) => x.initials), ['AS', 'BM', 'CL', 'D', 'EP']);
+  eq(initialsOf('  '), '?');
+  eq(displayName({ user_id: 'x', profile: null }), 'Unnamed');
+});
+check('only an arrival counts as in; "I\'ll be there" is coming', () => {
+  const t = checkInTiles(bhMembers, [
+    { user_id: 'a', status: 'present', arrived_at: '2026-12-11T10:58:00Z' },
+    { user_id: 'b', status: 'present', arrived_at: null },
+    { user_id: 'c', status: 'absent' },
+    { user_id: 'e', status: 'absent', arrived_at: '2026-12-11T11:02:00Z' },
+  ], new Map([['d', 'College visit'], ['e', 'Exam or school']]));
+  const by = Object.fromEntries(t.map((x) => [x.user_id, [x.state, x.note ?? '']]));
+  eq(by, {
+    a: ['in', ''], b: ['coming', "Said they're coming"], c: ['cant', "Said they can't make it"],
+    d: ['away', 'College visit'], e: ['in', ''],
+  });
+  eq(countIn(t), { in: 2, total: 3 }, 'away and can\'t-make-it are not expected, unless they showed up');
+});
+check('finding your name', () => {
+  const t = checkInTiles(bhMembers, []);
+  eq(filterTiles(t, 'mo').map((x) => x.user_id), ['b'], 'matches the last name');
+  eq(filterTiles(t, 'AV').map((x) => x.user_id), ['a'], 'ignores case');
+  eq(filterTiles(t, '  ').length, 5);
+  eq(filterTiles(t, 'zz'), []);
+});
+check('codes, countdown and messages', () => {
+  eq(cleanCode(' 48 21 '), '4821'); eq(cleanCode('482'), null); eq(cleanCode('48210'), null); eq(cleanCode(''), null);
+  const now = new Date('2026-12-11T11:00:00Z');
+  eq(secondsLeft('2026-12-11T11:01:30Z', now), 90); eq(secondsLeft('2026-12-11T10:59:00Z', now), 0);
+  eq(secondsLeft(null, now), 0); eq(secondsLeft('soon', now), 0);
+  eq(resultMessage('checked_in', 'Avery'), { text: 'Avery is checked in.', ok: true });
+  ok(!resultMessage('wrong_code').ok && !resultMessage('too_many_tries').ok && !resultMessage(undefined).ok);
+  eq(resultMessage('already').text, 'You were already checked in.');
+});
+check('once anyone checks in at the boathouse, the no-show alert goes by arrivals', () => {
+  const roster = [{ user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' }, { user_id: 'c', name: 'Casey' }];
+  const replies = [{ user_id: 'a', status: 'present' }, { user_id: 'b', status: 'present' }];
+  eq(findNoShows({ roster, checkIns: replies }).noShows.map((m) => m.user_id), ['c'], 'without the screen, a reply counts');
+  const withScreen = [{ user_id: 'a', status: 'present', arrived_at: 'x' }, { user_id: 'b', status: 'present' }];
+  ok(usesBoathouseCheckIn(withScreen) && !usesBoathouseCheckIn(replies));
+  eq(findNoShows({ roster, checkIns: withScreen }).noShows.map((m) => m.user_id), ['b', 'c'], 'saying yes but not arriving is a no-show');
+});
+check('team dates are local, not UTC', () => {
+  // 8:30 PM in New York on Dec 11 is already Dec 12 in UTC
+  const d = new Date(2026, 11, 11, 20, 30);
+  eq(localToday(d), '2026-12-11');
+  eq(localToday(new Date(2027, 0, 1, 0, 5)), '2027-01-01');
+});
+check('the app writes nothing to attendance on anyone else\'s behalf', () => {
+  const root = join(__dirname, '../../src');
+  const hits: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!/\.(ts|tsx)$/.test(name)) continue;
+      const text = readFileSync(p, 'utf8').replace(/\s+/g, '');
+      if (/arrived_at:/.test(text) && /from\(["']attendance["']\)\.(insert|upsert|update)/.test(text)) hits.push(p);
+    }
+  };
+  walk(root);
+  eq(hits, [], 'arrivals are written only by the database functions');
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

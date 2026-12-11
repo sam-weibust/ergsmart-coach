@@ -41,6 +41,21 @@ CREATE POLICY "Authenticated users can insert notifications" ON public.notificat
   FOR INSERT TO authenticated WITH CHECK (true);
 CREATE POLICY "Users can view their own notifications" ON public.notifications
   FOR SELECT USING (auth.uid() = user_id);
+CREATE TABLE public.attendance (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE CASCADE,
+  date date NOT NULL DEFAULT CURRENT_DATE,
+  status text NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'absent')),
+  created_at timestamptz DEFAULT now(),
+  UNIQUE (user_id, team_id, date)
+);
+ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users manage own attendance" ON public.attendance
+  FOR ALL USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Team members view attendance" ON public.attendance FOR SELECT USING (
+  EXISTS (SELECT 1 FROM public.team_members WHERE team_id = attendance.team_id AND user_id = auth.uid())
+  OR EXISTS (SELECT 1 FROM public.team_coaches WHERE team_id = attendance.team_id AND user_id = auth.uid()));
 CREATE TABLE public.notification_preferences (user_id uuid PRIMARY KEY, lineup_published boolean DEFAULT true);
 
 CREATE FUNCTION public.is_team_member(_user_id uuid, _team_id uuid) RETURNS boolean

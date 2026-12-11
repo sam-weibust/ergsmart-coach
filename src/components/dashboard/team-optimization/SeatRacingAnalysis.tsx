@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
@@ -38,7 +39,7 @@ const SeatRacingAnalysis = ({ teamId, teamMembers, isCoach, profile }: Props) =>
   const [selectedSession, setSelectedSession] = useState<any | null>(null);
   const [aiResult, setAiResult] = useState<any | null>(null);
   const [form, setForm] = useState({
-    race_date: new Date().toISOString().split("T")[0],
+    race_date: localToday(),
     boat_class: "8+",
     notes: "",
   });
@@ -95,7 +96,7 @@ const SeatRacingAnalysis = ({ teamId, teamMembers, isCoach, profile }: Props) =>
       queryClient.invalidateQueries({ queryKey: ["seat-races", teamId] });
       setAddOpen(false);
       setPieces([]);
-      setForm({ race_date: new Date().toISOString().split("T")[0], boat_class: "8+", notes: "" });
+      setForm({ race_date: localToday(), boat_class: "8+", notes: "" });
     },
     onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
