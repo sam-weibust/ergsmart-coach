@@ -8,7 +8,7 @@
  */
 import { localClock, timeToMinutes, formatMinutes, addDays } from '../../supabase/functions/_shared/coach/time.ts';
 import {
-  findNoShows, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
+  findNoShows, usesBoathouseCheckIn, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
 } from '../../supabase/functions/_shared/coach/noShow.ts';
 import {
   buildTeamCalendar, escapeText, foldLine, zonedToUtc, safeRRule, practicesFromLineups, isFeedToken, feedUrls,
@@ -26,9 +26,23 @@ import {
   isSendTime, weekAround, weekPracticeCount, practiceLabel,
 } from '../../supabase/functions/_shared/coach/parentEmail.ts';
 import {
+  forecastUrl, geocodeUrl, parsePlaces, validLatLon, parseForecast, practiceWindow, evaluateConditions, hourLabel, limitsFrom,
+  DEFAULT_LIMITS,
+} from '../../supabase/functions/_shared/coach/conditions.ts';
+import {
+  seatOf, seatLabel, subCandidates, swapMessage,
+} from '../../supabase/functions/_shared/coach/seatSwap.ts';
+import {
+  parseParentOverview, dayLabel, byDay, cleanParentCode, parentCodeMessage, parentInviteNote, timeLabel, seatText,
+} from '../../supabase/functions/_shared/coach/parentView.ts';
+import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
+import {
+  checkInTiles, filterTiles, countIn, cleanCode, secondsLeft, resultMessage, initialsOf, displayName,
+} from '../../src/lib/checkin.ts';
+import { localToday } from '../../src/lib/dates.ts';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
@@ -495,6 +509,270 @@ check('empty and cut-off SpeedCoach files are refused, not crashed on', () => {
 check('a parent email for a week with no practices says so', () => {
   const c = weekPracticeCount({ athleteId: 'a', weekStart: '2026-12-21', through: '2026-12-27', lineups: [], checkIns: [] });
   eq(c, { attended: 0, total: 0, excused: 0 }); eq(practiceLabel(c), 'No practices');
+});
+
+// ── Boathouse check-in ──────────────────────────────────────────────────────
+console.log('\nboathouse check-in');
+const bhMembers = [
+  { user_id: 'a', profile: { full_name: 'Avery Stone', role: 'athlete' } },
+  { user_id: 'b', profile: { full_name: 'blake moss', role: 'athlete' } },
+  { user_id: 'c', profile: { full_name: 'Casey Lee', role: 'coxswain' } },
+  { user_id: 'd', profile: { username: 'drew', role: 'athlete' } },
+  { user_id: 'e', profile: { full_name: 'Eli Park', role: 'athlete' } },
+  { user_id: 'k', profile: { full_name: 'Coach Kim', role: 'coach' } },
+  { user_id: 'a', profile: { full_name: 'Avery Stone', role: 'athlete' } },
+];
+check('the screen shows athletes and coxes once each, coaches left out, by name', () => {
+  const t = checkInTiles(bhMembers, []);
+  eq(t.map((x) => x.name), ['Avery Stone', 'blake moss', 'Casey Lee', 'drew', 'Eli Park']);
+  eq(t.map((x) => x.initials), ['AS', 'BM', 'CL', 'D', 'EP']);
+  eq(initialsOf('  '), '?');
+  eq(displayName({ user_id: 'x', profile: null }), 'Unnamed');
+});
+check('only an arrival counts as in; "I\'ll be there" is coming', () => {
+  const t = checkInTiles(bhMembers, [
+    { user_id: 'a', status: 'present', arrived_at: '2026-12-11T10:58:00Z' },
+    { user_id: 'b', status: 'present', arrived_at: null },
+    { user_id: 'c', status: 'absent' },
+    { user_id: 'e', status: 'absent', arrived_at: '2026-12-11T11:02:00Z' },
+  ], new Map([['d', 'College visit'], ['e', 'Exam or school']]));
+  const by = Object.fromEntries(t.map((x) => [x.user_id, [x.state, x.note ?? '']]));
+  eq(by, {
+    a: ['in', ''], b: ['coming', "Said they're coming"], c: ['cant', "Said they can't make it"],
+    d: ['away', 'College visit'], e: ['in', ''],
+  });
+  eq(countIn(t), { in: 2, total: 3 }, 'away and can\'t-make-it are not expected, unless they showed up');
+});
+check('finding your name', () => {
+  const t = checkInTiles(bhMembers, []);
+  eq(filterTiles(t, 'mo').map((x) => x.user_id), ['b'], 'matches the last name');
+  eq(filterTiles(t, 'AV').map((x) => x.user_id), ['a'], 'ignores case');
+  eq(filterTiles(t, '  ').length, 5);
+  eq(filterTiles(t, 'zz'), []);
+});
+check('codes, countdown and messages', () => {
+  eq(cleanCode(' 48 21 '), '4821'); eq(cleanCode('482'), null); eq(cleanCode('48210'), null); eq(cleanCode(''), null);
+  const now = new Date('2026-12-11T11:00:00Z');
+  eq(secondsLeft('2026-12-11T11:01:30Z', now), 90); eq(secondsLeft('2026-12-11T10:59:00Z', now), 0);
+  eq(secondsLeft(null, now), 0); eq(secondsLeft('soon', now), 0);
+  eq(resultMessage('checked_in', 'Avery'), { text: 'Avery is checked in.', ok: true });
+  ok(!resultMessage('wrong_code').ok && !resultMessage('too_many_tries').ok && !resultMessage(undefined).ok);
+  eq(resultMessage('already').text, 'You were already checked in.');
+});
+check('once anyone checks in at the boathouse, the no-show alert goes by arrivals', () => {
+  const roster = [{ user_id: 'a', name: 'Avery' }, { user_id: 'b', name: 'Blake' }, { user_id: 'c', name: 'Casey' }];
+  const replies = [{ user_id: 'a', status: 'present' }, { user_id: 'b', status: 'present' }];
+  eq(findNoShows({ roster, checkIns: replies }).noShows.map((m) => m.user_id), ['c'], 'without the screen, a reply counts');
+  const withScreen = [{ user_id: 'a', status: 'present', arrived_at: 'x' }, { user_id: 'b', status: 'present' }];
+  ok(usesBoathouseCheckIn(withScreen) && !usesBoathouseCheckIn(replies));
+  eq(findNoShows({ roster, checkIns: withScreen }).noShows.map((m) => m.user_id), ['b', 'c'], 'saying yes but not arriving is a no-show');
+});
+check('team dates are local, not UTC', () => {
+  // 8:30 PM in New York on Dec 11 is already Dec 12 in UTC
+  const d = new Date(2026, 11, 11, 20, 30);
+  eq(localToday(d), '2026-12-11');
+  eq(localToday(new Date(2027, 0, 1, 0, 5)), '2027-01-01');
+});
+check('the app writes nothing to attendance on anyone else\'s behalf', () => {
+  const root = join(__dirname, '../../src');
+  const hits: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!/\.(ts|tsx)$/.test(name)) continue;
+      const text = readFileSync(p, 'utf8').replace(/\s+/g, '');
+      if (/arrived_at:/.test(text) && /from\(["']attendance["']\)\.(insert|upsert|update)/.test(text)) hits.push(p);
+    }
+  };
+  walk(root);
+  eq(hits, [], 'arrivals are written only by the database functions');
+});
+
+// ── Go or no-go conditions ──────────────────────────────────────────────────
+console.log('\ngo or no-go conditions');
+const fxHours = (rows: [string, number | null, number | null, number | null, number | null][]) => ({
+  hourly: {
+    time: rows.map((r) => r[0]),
+    wind_speed_10m: rows.map((r) => r[1]),
+    wind_gusts_10m: rows.map((r) => r[2]),
+    weather_code: rows.map((r) => r[3]),
+    temperature_2m: rows.map((r) => r[4]),
+    precipitation_probability: rows.map(() => 10),
+  },
+});
+const calm = fxHours([
+  ['2026-12-11T04:00', 3, 6, 0, 38], ['2026-12-11T05:00', 4, 7, 1, 39], ['2026-12-11T06:00', 5, 9, 2, 40],
+  ['2026-12-11T07:00', 6, 10, 3, 41], ['2026-12-11T08:00', 7, 11, 3, 42], ['2026-12-11T09:00', 30, 45, 95, 44],
+]);
+check('the forecast address asks for mph and °F in the boathouse\'s own time', () => {
+  const u = new URL(forecastUrl(42.50011, -70.85781));
+  eq(u.host, 'api.open-meteo.com');
+  eq([u.searchParams.get('latitude'), u.searchParams.get('longitude')], ['42.5001', '-70.8578']);
+  eq([u.searchParams.get('wind_speed_unit'), u.searchParams.get('temperature_unit'), u.searchParams.get('timezone')], ['mph', 'fahrenheit', 'auto']);
+  ok(new URL(geocodeUrl('  Marblehead ' + 'x'.repeat(200))).searchParams.get('name')!.length <= 80, 'place searches are cut short');
+});
+check('place search results become "Town, State, Country" and junk is skipped', () => {
+  eq(parsePlaces({ results: [
+    { name: 'Marblehead', admin1: 'Massachusetts', country: 'United States', latitude: 42.5, longitude: -70.86 },
+    { name: 'Nowhere', latitude: 200, longitude: 0 },
+    { name: 'Singapore', admin1: 'Singapore', country: 'Singapore', latitude: 1.29, longitude: 103.85 },
+  ] }), [
+    { name: 'Marblehead, Massachusetts, United States', latitude: 42.5, longitude: -70.86 },
+    { name: 'Singapore', latitude: 1.29, longitude: 103.85 },
+  ]);
+  eq(parsePlaces(null), []);
+  eq(parsePlaces({ results: 'nope' }), []);
+  eq([validLatLon(0, 0), validLatLon(91, 0), validLatLon(NaN, 0), validLatLon('1', 2)], [true, false, false, false]);
+});
+check('the forecast is read hour by hour; bad values become blanks', () => {
+  const h = parseForecast(fxHours([['2026-12-11T06:00', 5, null, 2, 40], ['bad', 1, 1, 1, 1]]));
+  eq(h, [{ time: '2026-12-11T06:00', wind: 5, gust: null, code: 2, temp: 40, rain: 10 }]);
+  eq(parseForecast({}), []);
+  eq(parseForecast('<html>'), []);
+});
+check('the practice window starts an hour early and runs the practice length', () => {
+  eq(practiceWindow('2026-12-11', 6 * 60, 4 * 60 + 30, 2), { from: '2026-12-11T05:00', to: '2026-12-11T08:00', label: 'practice at 6:00 AM' });
+  eq(practiceWindow('2026-12-11', 15 * 60 + 30, 0, 1.5).from, '2026-12-11T14:00');
+  eq(practiceWindow('2026-12-11', 23 * 60, 0, 2).to, '2026-12-12T01:00', 'a late practice runs past midnight');
+  eq(practiceWindow('2026-12-11', null, 13 * 60 + 20, 2), { from: '2026-12-11T13:00', to: '2026-12-11T15:20', label: 'the next few hours' });
+});
+check('calm water in the practice window is a go; a storm after practice does not count', () => {
+  const r = evaluateConditions({ hours: parseForecast(calm), window: practiceWindow('2026-12-11', 6 * 60, 0, 2), limits: null });
+  eq(r.status, 'go');
+  eq([r.peakWind, r.peakGust, r.airTemp, r.hours.length], [7, 11, 39, 4]);
+  eq(r.reasons, []);
+});
+check('wind over the limit is a no-go, close to it is caution, worst reason first', () => {
+  const win = practiceWindow('2026-12-11', 6 * 60, 0, 2);
+  const hours = parseForecast(calm);
+  const caution = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 8, max_gust_mph: 40 } });
+  eq(caution.status, 'caution');
+  eq(caution.reasons[0].text, 'Wind up to 7 mph, close to your 8 mph limit.');
+  const nogo = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 8, max_gust_mph: 10 } });
+  eq(nogo.status, 'no_go');
+  eq(nogo.reasons.map((r) => r.level), ['no_go', 'caution']);
+  eq(nogo.reasons[0].text, 'Gusts up to 11 mph, over your 10 mph limit.');
+});
+check('thunder in the window is a no-go unless the coach turned that off', () => {
+  const hours = parseForecast(calm);
+  const win = practiceWindow('2026-12-11', 8 * 60, 0, 2);
+  const r = evaluateConditions({ hours, window: win, limits: { max_wind_mph: 60, max_gust_mph: 80 } });
+  eq(r.status, 'no_go');
+  ok(r.reasons.some((x) => x.text === 'Thunderstorms forecast around 9 AM.'));
+  eq(evaluateConditions({ hours, window: win, limits: { max_wind_mph: 60, max_gust_mph: 80, stop_for_lightning: false } }).status, 'go');
+});
+check('the water minimum: cold water is a no-go, no reading is caution, no minimum ignores it', () => {
+  const hours = parseForecast(calm);
+  const win = practiceWindow('2026-12-11', 6 * 60, 0, 2);
+  const lim = { min_water_temp_f: 50 };
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 44 }).reasons[0].text, 'Water is 44°F, under your 50°F minimum.');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 44 }).status, 'no_go');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: null }).status, 'caution');
+  eq(evaluateConditions({ hours, window: win, limits: lim, waterTempF: 55 }).status, 'go');
+  eq(evaluateConditions({ hours, window: win, limits: null, waterTempF: 33 }).status, 'go');
+});
+check('no forecast for the window says so instead of guessing', () => {
+  const r = evaluateConditions({ hours: parseForecast(calm), window: practiceWindow('2026-12-13', 6 * 60, 0, 2), limits: null });
+  eq(r.status, 'unknown');
+  eq(evaluateConditions({ hours: [], window: practiceWindow('2026-12-11', 6 * 60, 0, 2), limits: null }).status, 'unknown');
+});
+check('hours read as a clock and saved limits are cleaned up', () => {
+  eq(['2026-12-11T00:00', '2026-12-11T09:00', '2026-12-11T12:00', '2026-12-11T15:00'].map(hourLabel), ['12 AM', '9 AM', '12 PM', '3 PM']);
+  eq(limitsFrom(null), DEFAULT_LIMITS);
+  eq(limitsFrom({ max_wind_mph: '12', max_gust_mph: -4, min_water_temp_f: '50', stop_for_lightning: false, practice_hours: 99 }),
+    { max_wind_mph: 12, max_gust_mph: 25, min_water_temp_f: 50, stop_for_lightning: false, practice_hours: 2 });
+});
+
+// ── Seat swap ───────────────────────────────────────────────────────────────
+console.log('\nseat swap');
+const swMembers = [
+  { user_id: 'ada', name: 'Ada', role: 'athlete' },
+  { user_id: 'ben', name: 'Ben', role: 'athlete' },
+  { user_id: 'cox', name: 'Cox Lee', role: 'coxswain' },
+  { user_id: 'dev', name: 'Dev', role: 'athlete' },
+  { user_id: 'eve', name: 'Eve', role: 'athlete' },
+  { user_id: 'fay', name: 'Fay', role: 'athlete' },
+  { user_id: 'gus', name: 'Gus', role: 'athlete' },
+  { user_id: 'kim', name: 'Coach Kim', role: 'coach' },
+  { user_id: 'dev', name: 'Dev', role: 'athlete' },
+];
+const swLineups = [
+  { id: 'l1', seats: [{ seat_number: 1, user_id: 'ada', name: 'Ada' }, { seat_number: 2, user_id: 'ben', name: 'Ben' }] },
+  { id: 'l2', seats: [{ seat_number: 1, user_id: 'gus', name: 'Gus' }, 'junk', { seat_number: 'x', user_id: 'q' }] },
+  { id: 'l3', seats: null },
+];
+check('finds the seat a person holds, and names seats plainly', () => {
+  eq([seatOf(swLineups[0].seats, 'ben'), seatOf(swLineups[0].seats, 'gus'), seatOf(null, 'ada')], [2, null, null]);
+  eq([seatLabel(0), seatLabel(4)], ['cox seat', '4 seat']);
+});
+check('subs are teammates not in a boat, best first: here, then coming, then unknown', () => {
+  const c = subCandidates({
+    members: swMembers, lineups: swLineups, seatNumber: 1, requesterId: 'ada',
+    attendance: [
+      { user_id: 'fay', status: 'present', arrived_at: '2026-12-11T10:00:00Z' },
+      { user_id: 'dev', status: 'present', arrived_at: null },
+      { user_id: 'eve', status: 'absent', arrived_at: null },
+    ],
+  });
+  eq(c.map((x) => [x.user_id, x.why]), [['fay', 'At the boathouse'], ['dev', "Said they're coming"], ['cox', "Hasn't said, coxes"]]);
+});
+check('away athletes are left out; a cox seat offers coxes first', () => {
+  const c = subCandidates({ members: swMembers, lineups: swLineups, seatNumber: 0, requesterId: 'ada', awayIds: ['eve'] });
+  eq(c.map((x) => x.user_id), ['cox', 'dev', 'fay']);
+  eq(c[1].why, "Hasn't said, rows");
+});
+check('every swap answer has a plain message', () => {
+  for (const code of ['requested', 'already', 'cancelled', 'filled', 'not_in_lineup', 'not_published', 'past', 'not_open', 'seat_changed', 'sub_not_on_team', 'sub_busy']) {
+    ok(swapMessage(code).text.length > 10, code);
+  }
+  eq(swapMessage('filled').ok, true);
+  eq(swapMessage('sub_busy').ok, false);
+  eq(swapMessage(undefined).text, "That didn't go through. Try again.");
+});
+
+// ── Parent view ─────────────────────────────────────────────────────────────
+console.log('\nparent view');
+const pvJson = [{
+  link_id: 'l1', athlete_name: 'Dev Rao', team_name: 'Team T', today: '2026-12-11',
+  practices: [
+    { date: '2026-12-12', start_time: '06:00:00', boat: 'Varsity 4+', boat_class: '4+', seat: 2 },
+    { date: '2026-12-11', start_time: '15:30:00', boat: 'Single', seat: 0 },
+    { date: 'garbage', start_time: '06:00:00' },
+  ],
+  events: [{ title: 'Erg test', type: 'erg_testing', date: '2026-12-12', start_time: '05:30:00', end_time: '07:00:00', location: 'Boathouse' }],
+  races: [{ name: 'Head of the Charles', date: '2026-12-21', boat_class: '4+', seat: 4 }],
+  regattas: [{ name: 'Snow Row', date: '2026-12-21', end_date: '2026-12-22', location: 'Hull, MA' }],
+}, { athlete_name: 'no link id' }, 'junk'];
+check('the parent overview becomes one list in date and time order', () => {
+  const [a, ...rest] = parseParentOverview(pvJson);
+  eq(rest, [], 'rows without a link are dropped');
+  eq([a.athlete_name, a.team_name, a.today], ['Dev Rao', 'Team T', '2026-12-11']);
+  eq(a.items.map((i) => [i.date, i.time, i.title, i.detail]), [
+    ['2026-12-11', '3:30 PM', 'Practice', 'Single, Coxing'],
+    ['2026-12-12', '5:30 AM', 'Erg test', 'until 7:00 AM, Boathouse'],
+    ['2026-12-12', '6:00 AM', 'Practice', 'Varsity 4+, 2 seat'],
+    ['2026-12-21', null, 'Snow Row', 'Hull, MA, through 2026-12-22'],
+    ['2026-12-21', null, 'Head of the Charles', '4+, 4 seat'],
+  ]);
+  eq(parseParentOverview(null), []);
+  eq(parseParentOverview({ not: 'a list' }), []);
+});
+check('days read as Today, Tomorrow or a short date', () => {
+  eq([dayLabel('2026-12-11', '2026-12-11'), dayLabel('2026-12-12', '2026-12-11'), dayLabel('2026-12-14', '2026-12-11'),
+    dayLabel('2027-01-01', '2026-12-31')], ['Today', 'Tomorrow', 'Mon, Dec 14', 'Tomorrow']);
+  eq(byDay(parseParentOverview(pvJson)[0].items).map((d) => [d.date, d.items.length]),
+    [['2026-12-11', 1], ['2026-12-12', 2], ['2026-12-21', 2]]);
+  eq([timeLabel('18:05:00'), timeLabel(null), timeLabel('nope'), seatText(0), seatText(3), seatText('3')],
+    ['6:05 PM', null, null, 'Coxing', '3 seat', null]);
+});
+check('parent codes are cleaned up as typed, and every answer has a message', () => {
+  eq([cleanParentCode(' ab3d-ef7h '), cleanParentCode('ABCD EF0H'), cleanParentCode('ABC'), cleanParentCode('')],
+    ['AB3DEF7H', null, null, null], 'letters O and I and digits 0 and 1 are never in a code');
+  for (const c of ['linked', 'wrong_code', 'expired', 'used', 'own_athlete', 'too_many_tries']) ok(parentCodeMessage(c).text.length > 5, c);
+  eq(parentCodeMessage('linked').ok, true);
+  eq(parentInviteNote('Maria Rao', 'Dev Rao', 'AB3DEF7H', 'https://example.test/parent', 'Dec 25'),
+    "Hi Maria, you can follow Dev Rao's practices and races on CrewSync. Sign in or create an account at https://example.test/parent, then enter this code: AB3DEF7H. It works once and expires Dec 25.");
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,7 +38,7 @@ const ErgAssignments = ({ teamId, teamMembers, isCoach, profile, boats, initialA
   const [coxswainLogging, setCoxswainLogging] = useState<any>(null);
 
   const isCoxswain = profile?.is_coxswain === true;
-  const today = new Date().toISOString().split("T")[0];
+  const today = localToday();
 
   const { data: assignments = [], isLoading } = useQuery({
     queryKey: ["erg-assignments", teamId, isCoach ? "coach" : profile?.id],

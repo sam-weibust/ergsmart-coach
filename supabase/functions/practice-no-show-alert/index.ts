@@ -54,7 +54,8 @@ serve(async (req) => {
 
       const [{ data: members }, { data: checkIns }, { data: rsvps }, { data: absences }] = await Promise.all([
         supabase.from("team_members").select("user_id, profiles!inner(full_name, username, role)").eq("team_id", teamId),
-        supabase.from("attendance").select("user_id, status").eq("team_id", teamId).eq("date", clock.date),
+        // "*" so this works before and after arrived_at exists
+        supabase.from("attendance").select("*").eq("team_id", teamId).eq("date", clock.date),
         supabase.from("practice_attendance").select("user_id, status").in("lineup_id", today.map((l) => l.id)),
         supabase.from("planned_absences").select("user_id, start_date, end_date").eq("team_id", teamId)
           .lte("start_date", clock.date).gte("end_date", clock.date),

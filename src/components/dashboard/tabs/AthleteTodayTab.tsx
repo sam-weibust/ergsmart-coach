@@ -8,7 +8,7 @@ import {
   isLiftSession, sessionZone, sessionTitle, sessionTargetSplit, sessionRate, sessionPieces,
 } from "@/lib/planSchema";
 import type { AthleteTabProps } from "./types";
-import { AttendanceCard, WorkoutCard, LineupCard, localToday } from "./teamSections";
+import { AttendanceCard, WorkoutCard, LineupCard, localToday, useTodayLineups } from "./teamSections";
 import { SubViewSheet } from "./athleteUi";
 import { useAthleteTeam } from "./useAthleteTeam";
 import { planDayForToday } from "./planToday";
@@ -17,6 +17,7 @@ import TeamMessageBoard from "@/components/dashboard/team-optimization/TeamMessa
 import DirectMessages from "@/components/dashboard/team-optimization/DirectMessages";
 import PracticeDetail from "@/components/dashboard/team-optimization/PracticeDetail";
 import PlannedAbsencesCard from "@/components/dashboard/team-optimization/PlannedAbsencesCard";
+import ConditionsPanel from "@/components/dashboard/team-optimization/ConditionsPanel";
 
 /**
  * ATHLETE TODAY — everything an athlete needs for today's practice, in order:
@@ -269,6 +270,7 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
   const tid = teamId as string;
   const { teamMembers, boats } = useAthleteTeam(tid);
   const [logPracticeOpen, setLogPracticeOpen] = useState(false);
+  const { data: todayLineups = [] } = useTodayLineups(tid);
 
   return (
     <div className="space-y-3 pb-6">
@@ -276,6 +278,8 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
         <AttendanceCard userId={userId} teamId={tid} />
       </div>
       <PlannedAbsencesCard teamId={tid} userId={userId} />
+      {/* Go or no-go from the forecast; hidden until the coach sets a location. */}
+      <ConditionsPanel teamId={tid} lineups={todayLineups} canEdit={false} />
       <div className="panel">
         <WorkoutCard teamId={tid} />
       </div>

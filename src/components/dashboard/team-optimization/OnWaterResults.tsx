@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyUser } from "@/lib/notify";
@@ -49,7 +50,7 @@ const OnWaterResults = ({ teamId, isCoach, profile, teamMembers, seasonId, boats
   const queryClient = useQueryClient();
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState({
-    result_date: new Date().toISOString().split("T")[0],
+    result_date: localToday(),
     piece_type: "2k",
     distance_meters: "2000",
     boat_class: "8+",
@@ -202,7 +203,7 @@ const OnWaterResults = ({ teamId, isCoach, profile, teamMembers, seasonId, boats
       queryClient.invalidateQueries({ queryKey: ["onwater-results", teamId] });
       setAddOpen(false);
       setManualAthletes([]);
-      setForm({ result_date: new Date().toISOString().split("T")[0], piece_type: "2k", distance_meters: "2000", boat_class: "8+", boat_id: "", time: "", conditions: "", notes: "", wind_conditions: "", water_conditions: "", stroke_rate: "", splits: "" });
+      setForm({ result_date: localToday(), piece_type: "2k", distance_meters: "2000", boat_class: "8+", boat_id: "", time: "", conditions: "", notes: "", wind_conditions: "", water_conditions: "", stroke_rate: "", splits: "" });
     },
     onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });

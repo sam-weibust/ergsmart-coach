@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/collapsible";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import BoathouseCodeBox from "@/components/dashboard/team-optimization/BoathouseCodeBox";
+import GiveUpSeat from "@/components/dashboard/team-optimization/GiveUpSeat";
 import {
   Loader2, ChevronDown, ChevronUp, Users,
 } from "@/lib/icons";
@@ -261,6 +263,13 @@ export function AttendanceCard({
           </button>
         </div>
       )}
+      {/* Arriving at the boathouse: the 4-digit code on the coach's screen. */}
+      {!myCheckIn?.arrived_at && (
+        <BoathouseCodeBox
+          teamId={teamId}
+          onCheckedIn={() => queryClient.invalidateQueries({ queryKey: checkInKey })}
+        />
+      )}
     </div>
   );
 }
@@ -348,12 +357,10 @@ export function WorkoutCard({ teamId }: { teamId: string }) {
 
 // ─── Section 3: Lineups (published only, own seat highlighted) ────────────────
 
-export function LineupCard({
-  teamId, userId,
-}: { teamId: string; userId: string }) {
+/** Today's published lineups for a team (shared by the lineup and conditions cards). */
+export function useTodayLineups(teamId: string) {
   const today = localToday();
-
-  const { data: lineups = [] } = useQuery({
+  return useQuery({
     queryKey: ["team-tab-lineups", teamId, today],
     queryFn: async () => {
       const { data } = await (supabase as any)
@@ -364,9 +371,15 @@ export function LineupCard({
         // PUBLISHED only: a draft has published_at = null.
         .not("published_at", "is", null)
         .order("created_at", { ascending: true });
-      return data || [];
+      return (data || []) as any[];
     },
   });
+}
+
+export function LineupCard({
+  teamId, userId,
+}: { teamId: string; userId: string }) {
+  const { data: lineups = [] } = useTodayLineups(teamId);
 
   const list = lineups as any[];
 
@@ -421,6 +434,9 @@ export function LineupCard({
                       </div>
                     );
                   })
+                )}
+                {rawSeats.some((s: any) => s.user_id === userId) && (
+                  <GiveUpSeat teamId={teamId} lineupId={lineup.id} userId={userId} />
                 )}
               </div>
             );

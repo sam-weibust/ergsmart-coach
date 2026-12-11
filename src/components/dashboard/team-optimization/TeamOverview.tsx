@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { invokeAI } from "@/lib/aiInvoke";
@@ -74,7 +75,7 @@ const TeamOverview = ({ teamId, teamName, teamMembers, isCoach, profile, seasonI
     }
   };
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localToday();
 
   const { data: upcomingPractices = [] } = useQuery({
     queryKey: ["upcoming-practices", teamId, profile.id],
@@ -116,7 +117,7 @@ const TeamOverview = ({ teamId, teamName, teamMembers, isCoach, profile, seasonI
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `season-report-${new Date().toISOString().split("T")[0]}.pdf`;
+        a.download = `season-report-${localToday()}.pdf`;
         a.click();
         URL.revokeObjectURL(url);
         toast({ title: "Report downloaded!" });

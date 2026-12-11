@@ -1,0 +1,46 @@
+# Click-through of the main new screens in a real browser. Supabase and the
+# forecast are mocked inside the browser, so no secrets, real data,
+# notifications or emails are involved. Results show as annotations on the run
+# and the screenshots are kept as an artifact.
+name: Click-through
+on:
+  push:
+    branches: ["feature/**", "fix/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clickthrough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build
+        run: npm ci --legacy-peer-deps --no-audit --no-fund && npm run build
+      - name: Install Playwright
+        run: |
+          mkdir runner && cp scripts/e2e/clickthrough.mjs runner/
+          cd runner && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.49.1 wait-on@8
+          npx playwright install --with-deps chromium
+      - name: Click through
+        run: |
+          nohup npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          cd runner
+          npx wait-on -t 60000 http://localhost:4173
+          set +e
+          node clickthrough.mjs http://localhost:4173 ../e2e-out | tee ../e2e-out.log
+          code=${PIPESTATUS[0]}
+          set -e
+          grep '^FAIL' ../e2e-out.log | sed 's/^FAIL  /::error title=Click-through::/' || true
+          echo "::notice title=Click-through::$(tail -1 ../e2e-out.log)"
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clickthrough
+          path: |
+            e2e-out
+            e2e-out.log
+          retention-days: 14

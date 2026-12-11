@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localToday } from "@/lib/dates";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -102,7 +103,7 @@ const AthleteRosterTab = ({ teamMembers, profile }: { teamMembers: any[]; profil
 // ── Regattas tab ──────────────────────────────────────────────────────────────
 
 const AthleteRegattasTab = ({ teamId }: { teamId: string }) => {
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localToday();
 
   const { data: regattas = [], isLoading } = useQuery({
     queryKey: ["athlete-regattas", teamId],

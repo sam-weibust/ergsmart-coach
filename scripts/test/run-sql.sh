@@ -19,10 +19,13 @@ export PGOPTIONS="-c client_min_messages=warning"
 PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$ROOT/scripts/test/sql/00_stub_schema.sql"
 for m in 20261212000000_no_show_alert 20261212000001_team_calendar_feed 20261212000002_planned_absences \
-         20261213000000_remove_whoop_sync_jobs 20261213000001_notify_user_rpc; do
+         20261213000000_remove_whoop_sync_jobs 20261213000001_notify_user_rpc \
+         20261214000000_boathouse_checkin 20261214000001_go_no_go_conditions 20261214000002_seat_swap 20261214000003_parent_view; do
   "${PSQL[@]}" -f "$ROOT/supabase/migrations/$m.sql"
   # Migrations must be safe to run twice.
   "${PSQL[@]}" -f "$ROOT/supabase/migrations/$m.sql" >/dev/null 2>&1 || { echo "FAIL: $m is not safe to run twice"; exit 1; }
 done
-PGOPTIONS="" "${PSQL[@]}" -f "$ROOT/scripts/test/sql/10_checks.sql" 2>&1 | sed -n 's/^.*NOTICE:  //p; /All database/p; /ERROR/p'
-exit "${PIPESTATUS[0]}"
+for f in "$ROOT"/scripts/test/sql/[1-9]*.sql; do
+  PGOPTIONS="" "${PSQL[@]}" -f "$f" 2>&1 | sed -n 's/^.*NOTICE:  //p; /Database checks/p; /ERROR/p'
+  rc="${PIPESTATUS[0]}"; [[ "$rc" == 0 ]] || exit "$rc"
+done
