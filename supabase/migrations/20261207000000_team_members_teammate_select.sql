@@ -13,6 +13,8 @@
 --
 -- NOT APPLIED by the team-focus-rework branch. Apply on merge/deploy.
 
+drop policy if exists "Team members can view teammates" on public.team_members;
+
 create policy "Team members can view teammates"
   on public.team_members
   for select

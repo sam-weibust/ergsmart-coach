@@ -151,10 +151,10 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.lineup_seat_of(jsonb, uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.request_seat_swap(uuid, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.cancel_seat_swap(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.fill_seat_swap(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.lineup_seat_of(jsonb, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.request_seat_swap(uuid, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.cancel_seat_swap(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.fill_seat_swap(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.lineup_seat_of(jsonb, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.request_seat_swap(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cancel_seat_swap(uuid) TO authenticated;

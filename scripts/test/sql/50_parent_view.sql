@@ -35,10 +35,10 @@ INSERT INTO public.boat_lineups (team_id, name, boat_class, seats, published_at,
      NULL, team_local_date(:T) + 2, '06:00'),
   (:T, 'Last week', '1x', jsonb_build_array(jsonb_build_object('seat_number', 1, 'user_id', :DEV, 'name', 'Dev Rao')),
      now(), team_local_date(:T) - 7, '06:00');
-INSERT INTO public.team_events (team_id, title, event_type, date, start_time, location, description, visible_to) VALUES
-  (:T, 'Erg test', 'erg_testing', team_local_date(:T) + 3, '15:00', 'Boathouse', 'Private coach note', '{"type":"all"}'),
-  (:T, 'Coaches meeting', 'meeting', team_local_date(:T) + 3, '18:00', NULL, NULL, '{"type":"coaches_only"}'),
-  (:T, 'Varsity only', 'practice', team_local_date(:T) + 4, NULL, NULL, NULL, '{"type":"specific_boat","boat_id":"x"}');
+INSERT INTO public.team_events (team_id, coach_id, title, event_type, date, start_time, location, description, visible_to) VALUES
+  (:T, :COACH, 'Erg test', 'erg_testing', team_local_date(:T) + 3, '15:00', 'Boathouse', 'Private coach note', '{"type":"all"}'),
+  (:T, :COACH, 'Coaches meeting', 'meeting', team_local_date(:T) + 3, '18:00', NULL, NULL, '{"type":"coaches_only"}'),
+  (:T, :COACH, 'Varsity only', 'other', team_local_date(:T) + 4, NULL, NULL, NULL, '{"type":"specific_boat","boat_id":"x"}');
 INSERT INTO public.race_lineups (team_id, race_name, race_date, boat_class, seats) VALUES
   (:T, 'Head of the Charles', team_local_date(:T) + 10, '4+', jsonb_build_array(jsonb_build_object('seat_number', 4, 'user_id', :DEV))),
   (:T, 'Other crew', team_local_date(:T) + 10, '2x', jsonb_build_array(jsonb_build_object('seat_number', 1, 'user_id', :BEN)));

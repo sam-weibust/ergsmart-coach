@@ -203,10 +203,10 @@ AS $$
   ) s;
 $$;
 
-REVOKE ALL ON FUNCTION public.parent_invite_code(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.claim_parent_invite(text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.leave_parent_access(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.parent_overview() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.parent_invite_code(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.claim_parent_invite(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.leave_parent_access(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.parent_overview() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.parent_invite_code(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_parent_invite(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.leave_parent_access(uuid) TO authenticated;
