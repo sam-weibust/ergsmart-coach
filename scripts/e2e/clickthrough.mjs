@@ -150,6 +150,7 @@ async function signedIn(page, userId, F) {
   const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: userId, exp: 4102444800, role: "authenticated" })}.sig`;
   const session = { access_token: token, refresh_token: "r", token_type: "bearer", expires_in: 3600 * 24 * 365, expires_at: 4102444800, user };
   await page.addInitScript(([key, value]) => {
+    if (window.top !== window) return; // init scripts run in every frame; only the app's own page needs the session
     localStorage.setItem(key, value);
     localStorage.setItem("crewsync_tour_completed", "true");
     localStorage.setItem("tour_completed", "true");
@@ -160,9 +161,10 @@ async function signedIn(page, userId, F) {
 
 async function mockRoutes(page, ctx, user, session) {
   // The live ad script loads Google's ad frames, whose own security notices show up as console errors at random.
-  // Keep it out of the test so a page's errors are only ever the app's.
+  // Keep it out of the test so a page's errors are only ever the app's. The context's route also catches what the
+  // app's service worker fetches, which the page's route does not.
   for (const host of ["https://pagead2.googlesyndication.com/**", "https://*.doubleclick.net/**", "https://www.google.com/**"]) {
-    await page.route(host, (r) => r.abort());
+    await page.context().route(host, (r) => r.abort());
   }
   await page.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(forecast()) }));
   await page.route(`${SB}/**`, async (route) => {
