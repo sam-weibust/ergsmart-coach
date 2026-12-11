@@ -154,3 +154,7 @@ verify_jwt = false
 
 [functions.practice-no-show-alert]
 verify_jwt = false
+
+# Calendar apps fetch the feed with no sign-in; the per-team token is the key.
+[functions.team-calendar-feed]
+verify_jwt = false

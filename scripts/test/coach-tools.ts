@@ -10,6 +10,9 @@ import { localClock, timeToMinutes, formatMinutes, addDays } from '../../supabas
 import {
   findNoShows, expectedAthletes, practiceStartMinutes, isNoShowWindow, practiceHasStarted, noShowMessage,
 } from '../../supabase/functions/_shared/coach/noShow.ts';
+import {
+  buildTeamCalendar, escapeText, foldLine, zonedToUtc, safeRRule, practicesFromLineups, isFeedToken, feedUrls,
+} from '../../supabase/functions/_shared/coach/ics.ts';
 
 let passed = 0;
 const failures: string[] = [];
@@ -101,6 +104,63 @@ check('alert text lists names and counts the rest', () => {
   eq(two.body, 'Avery and Blake. Tap to message them.');
   const many = noShowMessage(roster.slice(0, 4).concat([{ user_id: 'e', name: 'Emery' }, { user_id: 'f', name: 'Finn' }]), 'V');
   eq(many.body, 'Avery, Blake, Casey, Drew and 2 more. Tap to message them.');
+});
+
+// ── team calendar subscription ─────────────────────────────────────────────
+console.log('\nteam calendar');
+check('zonedToUtc handles standard and daylight time', () => {
+  eq(zonedToUtc('2026-12-12', 6 * 60, 'America/New_York').toISOString(), '2026-12-12T11:00:00.000Z');
+  eq(zonedToUtc('2026-06-12', 6 * 60, 'America/New_York').toISOString(), '2026-06-12T10:00:00.000Z');
+  eq(zonedToUtc('2026-06-12', 6 * 60, 'America/Los_Angeles').toISOString(), '2026-06-12T13:00:00.000Z');
+});
+check('text is escaped and long lines are folded at 75 octets', () => {
+  eq(escapeText('Head, of; the\\Charles\nDay 2'), 'Head\\, of\; the\\\\Charles\\nDay 2');
+  const folded = foldLine('DESCRIPTION:' + 'é'.repeat(80));
+  ok(folded.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75), 'line over 75 octets');
+  eq(folded.replace(/\r\n /g, ''), 'DESCRIPTION:' + 'é'.repeat(80));
+});
+check('only simple recurrence rules pass through', () => {
+  eq(safeRRule('FREQ=WEEKLY'), 'FREQ=WEEKLY'); eq(safeRRule('freq=weekly;byday=mo,we'), 'FREQ=WEEKLY;BYDAY=MO,WE');
+  eq(safeRRule('FREQ=WEEKLY\r\nATTENDEE:x'), null); eq(safeRRule(null), null);
+});
+check('one practice per date, earliest start, boats listed', () => {
+  const p = practicesFromLineups([
+    { practice_date: '2026-12-14', practice_start_time: '06:30:00', published_at: 'x', name: 'Varsity', boat_class: '8+' },
+    { practice_date: '2026-12-14', practice_start_time: '06:00:00', published_at: 'x', name: 'JV', boat_class: '4+' },
+    { practice_date: '2026-12-15', practice_start_time: null, published_at: 'x', name: 'Varsity', boat_class: '8+' },
+    { practice_date: '2026-12-16', practice_start_time: '06:00:00', published_at: null, name: 'Draft' },
+  ]);
+  eq(p, [
+    { date: '2026-12-14', startMinutes: 360, boats: ['Varsity 8+', 'JV 4+'] },
+    { date: '2026-12-15', startMinutes: null, boats: ['Varsity 8+'] },
+  ]);
+});
+check('feed holds practices and events, not coaches-only ones', () => {
+  const ics = buildTeamCalendar({
+    teamId: 't1', teamName: 'Marblehead Varsity', timeZone: 'America/New_York', now: new Date('2026-12-11T12:00:00Z'),
+    lineups: [{ practice_date: '2026-12-14', practice_start_time: '06:00:00', published_at: 'x', name: 'Varsity', boat_class: '8+' }],
+    events: [
+      { id: 'e1', title: 'Head of the Charles', event_type: 'regatta', date: '2027-10-17', location: 'Boston, MA' },
+      { id: 'e2', title: 'Lift', event_type: 'strength', date: '2026-12-15', start_time: '15:00:00', end_time: '16:00:00', is_recurring: true, recurrence_rule: 'FREQ=WEEKLY' },
+      { id: 'e3', title: 'Coaches meeting', date: '2026-12-15', visible_to: { type: 'coaches_only' } },
+    ],
+  });
+  ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'));
+  ok(ics.includes('X-WR-CALNAME:Marblehead Varsity (CrewSync)'));
+  ok(ics.includes('UID:practice-t1-2026-12-14@crewsync'));
+  ok(ics.includes('DTSTART:20261214T110000Z') && ics.includes('DTEND:20261214T123000Z'), 'practice is 6:00 to 7:30 local');
+  ok(ics.includes('DTSTART;VALUE=DATE:20271017') && ics.includes('DTEND;VALUE=DATE:20271018'), 'all-day regatta');
+  ok(ics.includes('LOCATION:Boston\\, MA'));
+  ok(ics.includes('RRULE:FREQ=WEEKLY'));
+  ok(!ics.includes('Coaches meeting'), 'coaches-only event leaked');
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, 3);
+});
+check('feed tokens and links', () => {
+  const t = 'a'.repeat(64);
+  ok(isFeedToken(t)); ok(!isFeedToken('a'.repeat(63))); ok(!isFeedToken('../etc')); ok(!isFeedToken(null));
+  const u = feedUrls('https://x.supabase.co/', t);
+  eq(u.https, `https://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
+  eq(u.webcal, `webcal://x.supabase.co/functions/v1/team-calendar-feed?token=${t}`);
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────
