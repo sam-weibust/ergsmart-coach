@@ -18,6 +18,11 @@ import DirectMessages from "@/components/dashboard/team-optimization/DirectMessa
 import PracticeDetail from "@/components/dashboard/team-optimization/PracticeDetail";
 import PlannedAbsencesCard from "@/components/dashboard/team-optimization/PlannedAbsencesCard";
 import ConditionsPanel from "@/components/dashboard/team-optimization/ConditionsPanel";
+import CaptainTools from "@/components/dashboard/team-optimization/CaptainTools";
+import MakeupCard from "@/components/dashboard/team-optimization/MakeupCard";
+import RacePlanCard from "@/components/dashboard/team-optimization/RacePlanCard";
+import PollsPanel from "@/components/dashboard/team-optimization/PollsPanel";
+import { useCaptains } from "@/components/dashboard/team-optimization/CaptainsPanel";
 
 /**
  * ATHLETE TODAY — everything an athlete needs for today's practice, in order:
@@ -210,8 +215,8 @@ function ErgAssignmentsCard({
 // ─── Messages: team board + coach DMs ────────────────────────────────────────
 
 function MessagesSection({
-  teamId, teamName, teamMembers, profile,
-}: { teamId: string; teamName: string; teamMembers: any[]; profile: any }) {
+  teamId, teamName, teamMembers, profile, canPin,
+}: { teamId: string; teamName: string; teamMembers: any[]; profile: any; canPin: boolean }) {
   const [open, setOpen] = useState<"board" | "dm" | null>(null);
 
   const { data: latest } = useQuery({
@@ -254,7 +259,7 @@ function MessagesSection({
       </div>
 
       <SubViewSheet open={open === "board"} title={teamName ? `${teamName} board` : "Team board"} onClose={() => setOpen(null)}>
-        <TeamMessageBoard teamId={teamId} teamName={teamName} teamMembers={teamMembers} isCoach={false} profile={profile} />
+        <TeamMessageBoard teamId={teamId} teamName={teamName} teamMembers={teamMembers} isCoach={false} profile={profile} canPin={canPin} />
       </SubViewSheet>
       <SubViewSheet open={open === "dm"} title="Messages with coaches" onClose={() => setOpen(null)}>
         <DirectMessages teamId={teamId} teamMembers={teamMembers} isCoach={false} profile={profile} safesportMode={true} />
@@ -271,6 +276,9 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
   const { teamMembers, boats } = useAthleteTeam(tid);
   const [logPracticeOpen, setLogPracticeOpen] = useState(false);
   const { data: todayLineups = [] } = useTodayLineups(tid);
+  const { data: captains = [] } = useCaptains(tid);
+  const isCaptain = !!userId && captains.includes(userId);
+  const today = localToday();
 
   return (
     <div className="space-y-3 pb-6">
@@ -278,6 +286,12 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
         <AttendanceCard userId={userId} teamId={tid} />
       </div>
       <PlannedAbsencesCard teamId={tid} userId={userId} />
+      {/* Captains run check-in and take attendance */}
+      {isCaptain && <CaptainTools teamId={tid} teamMembers={teamMembers} today={today} />}
+      {/* Practices missed this week that had a workout */}
+      <MakeupCard teamId={tid} />
+      {/* The cox's race plan, on race day and the day before */}
+      {userId && <RacePlanCard teamId={tid} me={userId} today={today} />}
       {/* Go or no-go from the forecast; hidden until the coach sets a location. */}
       <ConditionsPanel teamId={tid} lineups={todayLineups} canEdit={false} />
       <div className="panel">
@@ -292,8 +306,9 @@ export default function AthleteTodayTab(props: AthleteTabProps & { onOpenPlan: (
       <div className="panel">
         <ErgAssignmentsCard teamId={tid} profile={profile} boats={boats} />
       </div>
+      {userId && <PollsPanel teamId={tid} teamMembers={teamMembers} me={userId} canAsk={isCaptain} isCoach={false} look="panel" />}
       <div className="panel">
-        <MessagesSection teamId={tid} teamName={teamName || "Team"} teamMembers={teamMembers} profile={profile} />
+        <MessagesSection teamId={tid} teamName={teamName || "Team"} teamMembers={teamMembers} profile={profile} canPin={isCaptain} />
       </div>
 
       {isCoxswain && (

@@ -373,7 +373,8 @@ await scenario("athlete-team-tools", {
   c("voting sends the poll and answer", vote?.args?._poll_id === "PO1" && vote?.args?._choice === 0, JSON.stringify(vote?.args));
   c("the vote shows as yours", await visible(page.getByText(/7 AM \(your vote\)/)));
   // Board: shout-out label, and a captain can pin
-  await page.getByText("Messages", { exact: true }).first().click();
+  await page.getByRole("button", { name: /Team board/ }).first().click();
+  await page.waitForTimeout(600);
   c("a shout-out shows as a new best", await visible(page.getByText("new best")));
   await page.getByTitle("Pin").first().click();
   await page.waitForTimeout(500);
