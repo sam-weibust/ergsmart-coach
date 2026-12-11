@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Plus, Trash2, Sparkles } from "@/lib/icons";
 import { displayName } from "./constants";
+import ParentCodeButton from "./ParentCodeButton";
 
 function BetaBadge() {
   return (
@@ -260,14 +261,18 @@ export default function ParentEmailSection({ teamId, teamMembers, isCoach, profi
                 <div key={c.id} className="flex items-center justify-between text-xs text-muted-foreground pl-2">
                   <span>{c.parent_name} ({c.relationship}) · {c.parent_email}</span>
                   {isCoach && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-6 w-6"
-                      onClick={() => removeContact.mutate(c.id)}
-                    >
-                      <Trash2 className="h-3 w-3 text-destructive" />
-                    </Button>
+                    <span className="flex items-center gap-1">
+                      <ParentCodeButton contactId={c.id} parentName={c.parent_name} athleteName={name} />
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        aria-label={`Remove ${c.parent_name}`}
+                        onClick={() => removeContact.mutate(c.id)}
+                      >
+                        <Trash2 className="h-3 w-3 text-destructive" />
+                      </Button>
+                    </span>
                   )}
                 </div>
               ))}

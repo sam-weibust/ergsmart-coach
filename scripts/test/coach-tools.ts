@@ -33,6 +33,9 @@ import {
   seatOf, seatLabel, subCandidates, swapMessage,
 } from '../../supabase/functions/_shared/coach/seatSwap.ts';
 import {
+  parseParentOverview, dayLabel, byDay, cleanParentCode, parentCodeMessage, parentInviteNote, timeLabel, seatText,
+} from '../../supabase/functions/_shared/coach/parentView.ts';
+import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
@@ -726,6 +729,50 @@ check('every swap answer has a plain message', () => {
   eq(swapMessage('filled').ok, true);
   eq(swapMessage('sub_busy').ok, false);
   eq(swapMessage(undefined).text, "That didn't go through. Try again.");
+});
+
+// ── Parent view ─────────────────────────────────────────────────────────────
+console.log('\nparent view');
+const pvJson = [{
+  link_id: 'l1', athlete_name: 'Dev Rao', team_name: 'Team T', today: '2026-12-11',
+  practices: [
+    { date: '2026-12-12', start_time: '06:00:00', boat: 'Varsity 4+', boat_class: '4+', seat: 2 },
+    { date: '2026-12-11', start_time: '15:30:00', boat: 'Single', seat: 0 },
+    { date: 'garbage', start_time: '06:00:00' },
+  ],
+  events: [{ title: 'Erg test', type: 'erg_testing', date: '2026-12-12', start_time: '05:30:00', end_time: '07:00:00', location: 'Boathouse' }],
+  races: [{ name: 'Head of the Charles', date: '2026-12-21', boat_class: '4+', seat: 4 }],
+  regattas: [{ name: 'Snow Row', date: '2026-12-21', end_date: '2026-12-22', location: 'Hull, MA' }],
+}, { athlete_name: 'no link id' }, 'junk'];
+check('the parent overview becomes one list in date and time order', () => {
+  const [a, ...rest] = parseParentOverview(pvJson);
+  eq(rest, [], 'rows without a link are dropped');
+  eq([a.athlete_name, a.team_name, a.today], ['Dev Rao', 'Team T', '2026-12-11']);
+  eq(a.items.map((i) => [i.date, i.time, i.title, i.detail]), [
+    ['2026-12-11', '3:30 PM', 'Practice', 'Single, Coxing'],
+    ['2026-12-12', '5:30 AM', 'Erg test', 'until 7:00 AM, Boathouse'],
+    ['2026-12-12', '6:00 AM', 'Practice', 'Varsity 4+, 2 seat'],
+    ['2026-12-21', null, 'Snow Row', 'Hull, MA, through 2026-12-22'],
+    ['2026-12-21', null, 'Head of the Charles', '4+, 4 seat'],
+  ]);
+  eq(parseParentOverview(null), []);
+  eq(parseParentOverview({ not: 'a list' }), []);
+});
+check('days read as Today, Tomorrow or a short date', () => {
+  eq([dayLabel('2026-12-11', '2026-12-11'), dayLabel('2026-12-12', '2026-12-11'), dayLabel('2026-12-14', '2026-12-11'),
+    dayLabel('2027-01-01', '2026-12-31')], ['Today', 'Tomorrow', 'Mon, Dec 14', 'Tomorrow']);
+  eq(byDay(parseParentOverview(pvJson)[0].items).map((d) => [d.date, d.items.length]),
+    [['2026-12-11', 1], ['2026-12-12', 2], ['2026-12-21', 2]]);
+  eq([timeLabel('18:05:00'), timeLabel(null), timeLabel('nope'), seatText(0), seatText(3), seatText('3')],
+    ['6:05 PM', null, null, 'Coxing', '3 seat', null]);
+});
+check('parent codes are cleaned up as typed, and every answer has a message', () => {
+  eq([cleanParentCode(' ab3d-ef7h '), cleanParentCode('ABCD EF0H'), cleanParentCode('ABC'), cleanParentCode('')],
+    ['AB3DEF7H', null, null, null], 'letters O and I and digits 0 and 1 are never in a code');
+  for (const c of ['linked', 'wrong_code', 'expired', 'used', 'own_athlete', 'too_many_tries']) ok(parentCodeMessage(c).text.length > 5, c);
+  eq(parentCodeMessage('linked').ok, true);
+  eq(parentInviteNote('Maria Rao', 'Dev Rao', 'AB3DEF7H', 'https://example.test/parent', 'Dec 25'),
+    "Hi Maria, you can follow Dev Rao's practices and races on CrewSync. Sign in or create an account at https://example.test/parent, then enter this code: AB3DEF7H. It works once and expires Dec 25.");
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

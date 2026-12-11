@@ -4,7 +4,7 @@
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
 CREATE SCHEMA auth;
-CREATE TABLE auth.users (id uuid PRIMARY KEY);
+CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, email_confirmed_at timestamptz);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
   $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated;
@@ -78,6 +78,34 @@ CREATE POLICY boat_lineups_select_team ON public.boat_lineups FOR SELECT
 CREATE POLICY boat_lineups_update_coach ON public.boat_lineups FOR UPDATE
   USING (is_team_coach(auth.uid(), team_id)) WITH CHECK (is_team_coach(auth.uid(), team_id));
 CREATE POLICY boat_lineups_insert_coach ON public.boat_lineups FOR INSERT WITH CHECK (is_team_coach(auth.uid(), team_id));
+
+CREATE TABLE public.parent_contacts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid NOT NULL REFERENCES public.teams(id),
+  athlete_id uuid NOT NULL, parent_name text NOT NULL, parent_email text NOT NULL, relationship text,
+  opted_in boolean DEFAULT true, created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.parent_contacts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY athlete_view_own_parent_contact ON public.parent_contacts FOR SELECT USING (athlete_id = auth.uid());
+CREATE POLICY coach_manage_parent_contacts ON public.parent_contacts FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.teams WHERE teams.id = parent_contacts.team_id AND teams.coach_id = auth.uid()));
+CREATE TABLE public.team_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid, coach_id uuid, title text, event_type text, date date,
+  start_time time, end_time time, location text, description text, visible_to jsonb, is_recurring boolean,
+  recurrence_rule text, notify_team boolean, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.team_events ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.race_lineups (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid, race_name text, race_date date, boat_class text,
+  seats jsonb, ai_rationale text, ai_factors jsonb, created_at timestamptz DEFAULT now(), created_by uuid
+);
+ALTER TABLE public.race_lineups ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.regattas (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text, event_date date, end_date date, location text
+);
+CREATE TABLE public.regatta_attendees (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, regatta_id uuid REFERENCES public.regattas(id),
+  created_at timestamptz DEFAULT now()
+);
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
