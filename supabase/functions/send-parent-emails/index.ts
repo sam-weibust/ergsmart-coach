@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { recordApiError, recordApiSuccess } from "../_shared/aiGuard.ts";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
+import { escapeHtml, getCaller, hmacHex, isCronCall } from "../_shared/callerAuth.ts";
 
 const MODEL = "claude-haiku-4-5";
 const FN = "send-parent-emails";
@@ -9,11 +10,13 @@ const FN = "send-parent-emails";
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "CrewSync <noreply@crewsync.app>";
 const APP_URL = "https://crewsync.app";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+// send_day / send_hour in parent_email_settings are read in this zone.
+const SEND_TZ = "America/New_York";
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-);
+const supabase = createClient(SUPABASE_URL, SERVICE_KEY);
 
 function formatSplit(seconds: number | null): string {
   if (!seconds) return "N/A";
@@ -22,22 +25,33 @@ function formatSplit(seconds: number | null): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-function getWeekStart(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - d.getDay() + 1); // Monday
+/** Today's date, weekday and hour in SEND_TZ. */
+function localNow(): { date: string; weekday: string; hour: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: SEND_TZ, year: "numeric", month: "2-digit", day: "2-digit",
+      weekday: "long", hour: "2-digit", hourCycle: "h23",
+    }).formatToParts(new Date()).map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, weekday: parts.weekday, hour: Number(parts.hour) };
+}
+
+function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().split("T")[0];
 }
 
+/** Monday–Sunday of the current week in SEND_TZ (Sunday belongs to the week that ends that day). */
 function getWeekRange(): { start: string; end: string } {
-  const now = new Date();
-  const mon = new Date(now);
-  mon.setDate(now.getDate() - now.getDay() + 1);
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
-  return {
-    start: mon.toISOString().split("T")[0],
-    end: sun.toISOString().split("T")[0],
-  };
+  const { date, weekday } = localNow();
+  const sinceMonday = (DAYS.indexOf(weekday) + 6) % 7;
+  const start = addDays(date, -sinceMonday);
+  return { start, end: addDays(start, 6) };
+}
+
+function unsubscribeMessage(contactId: string): string {
+  return `parent-unsub:${contactId}`;
 }
 
 /**
@@ -149,39 +163,31 @@ Season average per week: ${roundedSeasonAvg.toLocaleString()}m`;
   }
 }
 
-function buildEmailHtml(params: {
+function buildEmailHtml(raw: {
   athleteName: string;
   parentName: string;
   teamName: string;
   teamColor: string;
   weekMeters: number;
-  waterMeters: number;
   practicesAttended: number;
   practicesTotal: number;
   workoutsCompleted: number;
-  prs: string[];
-  upcomingEvents: string[];
   coachNote: string;
   teamNote: string;
   aiSummary: string;
-  unsubscribeToken: string;
+  unsubscribeUrl: string;
 }): string {
-  const c = params.teamColor || "#0a1628";
-  const prHtml = params.prs.length ? `
-    <tr><td style="padding:0 32px 20px;">
-      <p style="margin:0 0 8px;font-weight:600;color:#0a1628;font-size:14px;">🏆 Personal Bests This Week</p>
-      <ul style="margin:0;padding-left:20px;color:#4a5568;font-size:14px;line-height:1.8;">
-        ${params.prs.map(pr => `<li>${pr}</li>`).join("")}
-      </ul>
-    </td></tr>` : "";
-
-  const upcomingHtml = params.upcomingEvents.length ? `
-    <tr><td style="padding:0 32px 20px;">
-      <p style="margin:0 0 8px;font-weight:600;color:#0a1628;font-size:14px;">📅 Coming Up This Week</p>
-      <ul style="margin:0;padding-left:20px;color:#4a5568;font-size:14px;line-height:1.8;">
-        ${params.upcomingEvents.map(e => `<li>${e}</li>`).join("")}
-      </ul>
-    </td></tr>` : "";
+  // Everything here can come from people (names, notes, AI text), so escape it.
+  const params = {
+    ...raw,
+    athleteName: escapeHtml(raw.athleteName),
+    parentName: escapeHtml(raw.parentName),
+    teamName: escapeHtml(raw.teamName),
+    coachNote: escapeHtml(raw.coachNote),
+    teamNote: escapeHtml(raw.teamNote),
+    aiSummary: escapeHtml(raw.aiSummary),
+  };
+  const c = /^#[0-9a-fA-F]{6}$/.test(raw.teamColor) ? raw.teamColor : "#0a1628";
 
   const noteHtml = params.coachNote ? `
     <tr><td style="padding:0 32px 20px;">
@@ -198,6 +204,12 @@ function buildEmailHtml(params: {
         <p style="margin:0;color:#2c5282;font-size:14px;line-height:1.6;">${params.teamNote}</p>
       </div>
     </td></tr>` : "";
+
+  const stat = (value: string, label: string) => `
+              <td style="background:#f7fafc;border-radius:8px;padding:16px;text-align:center;width:33%;">
+                <p style="margin:0;font-size:22px;font-weight:700;color:${c};">${value}</p>
+                <p style="margin:4px 0 0;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.05em;">${label}</p>
+              </td>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -217,37 +229,21 @@ function buildEmailHtml(params: {
         <tr><td style="padding:20px 32px;">
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr>
-              <td style="background:#f7fafc;border-radius:8px;padding:16px;text-align:center;width:25%;">
-                <p style="margin:0;font-size:22px;font-weight:700;color:${c};">${(params.weekMeters / 1000).toFixed(1)}k</p>
-                <p style="margin:4px 0 0;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.05em;">Erg Meters</p>
-              </td>
+              ${stat(`${(params.weekMeters / 1000).toFixed(1)}k`, "Erg Meters")}
               <td style="width:8px;"></td>
-              <td style="background:#f7fafc;border-radius:8px;padding:16px;text-align:center;width:25%;">
-                <p style="margin:0;font-size:22px;font-weight:700;color:${c};">${(params.waterMeters / 1000).toFixed(1)}k</p>
-                <p style="margin:4px 0 0;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.05em;">Water Meters</p>
-              </td>
+              ${stat(params.practicesTotal ? `${params.practicesAttended}/${params.practicesTotal}` : "–", "Practices")}
               <td style="width:8px;"></td>
-              <td style="background:#f7fafc;border-radius:8px;padding:16px;text-align:center;width:25%;">
-                <p style="margin:0;font-size:22px;font-weight:700;color:${c};">${params.practicesAttended}/${params.practicesTotal}</p>
-                <p style="margin:4px 0 0;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.05em;">Practices</p>
-              </td>
-              <td style="width:8px;"></td>
-              <td style="background:#f7fafc;border-radius:8px;padding:16px;text-align:center;width:25%;">
-                <p style="margin:0;font-size:22px;font-weight:700;color:${c};">${params.workoutsCompleted}</p>
-                <p style="margin:4px 0 0;font-size:11px;color:#718096;text-transform:uppercase;letter-spacing:0.05em;">Workouts</p>
-              </td>
+              ${stat(String(params.workoutsCompleted), "Assigned Pieces")}
             </tr>
           </table>
         </td></tr>
         ${params.aiSummary ? `<tr><td style="padding:0 32px 20px;"><p style="margin:0;color:#4a5568;font-size:14px;line-height:1.8;font-style:italic;">${params.aiSummary}</p></td></tr>` : ""}
-        ${prHtml}
-        ${upcomingHtml}
         ${teamNoteHtml}
         ${noteHtml}
         <tr><td style="background:${c};padding:20px 32px;text-align:center;">
           <p style="margin:0;color:rgba(255,255,255,0.5);font-size:11px;">
             © 2026 CrewSync · <a href="${APP_URL}" style="color:rgba(255,255,255,0.7);text-decoration:none;">crewsync.app</a>
-            · <a href="${APP_URL}/unsubscribe?token=${params.unsubscribeToken}" style="color:rgba(255,255,255,0.5);text-decoration:none;">Unsubscribe</a>
+            · <a href="${params.unsubscribeUrl}" style="color:rgba(255,255,255,0.5);text-decoration:none;">Unsubscribe</a>
           </p>
         </td></tr>
       </table>
@@ -257,116 +253,151 @@ function buildEmailHtml(params: {
 </html>`;
 }
 
-serve(async (req) => {
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  };
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
+};
 
+const json = (payload: unknown, status = 200) =>
+  new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const page = (title: string, body: string, status = 200) =>
+  new Response(
+    `<html><body style="font-family:-apple-system,sans-serif;max-width:480px;margin:60px auto;text-align:center;color:#0a1628;">
+      <h2>${title}</h2><p style="color:#4a5568;">${body}</p></body></html>`,
+    { status, headers: { "Content-Type": "text/html" } },
+  );
+
+serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
-    const { week } = getWeekRange();
-    const weekStart = getWeekStart();
+  const url = new URL(req.url);
 
-    // Get all teams with parent emails enabled
-    const { data: settings } = await supabase
+  // ── Unsubscribe (signed link in every email, no sign-in needed) ──────────
+  if (req.method === "GET" && url.searchParams.get("action") === "unsubscribe") {
+    const contactId = url.searchParams.get("c") ?? "";
+    const sig = url.searchParams.get("s") ?? "";
+    const expected = await hmacHex(SERVICE_KEY, unsubscribeMessage(contactId));
+    if (!contactId || sig !== expected) {
+      return page("Link expired or invalid.", "This unsubscribe link is no longer valid.", 400);
+    }
+    await supabase.from("parent_contacts").update({ opted_in: false }).eq("id", contactId);
+    return page("Unsubscribed", "You won't get weekly training updates for this athlete any more. The coach can add you back.");
+  }
+
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    // Who may send: the scheduled job (cron secret), server code (service
+    // role), or a team's coach sending their own team's update now.
+    const cron = isCronCall(req);
+    const caller = cron ? null : await getCaller(req, supabase);
+    if (!cron && !caller) return json({ error: "Not signed in" }, 401);
+
+    const reqBody = await req.json().catch(() => ({})) as { team_id?: string; force?: boolean };
+
+    let query = supabase
       .from("parent_email_settings")
-      .select("team_id, team_note")
+      .select("team_id, team_note, send_day, send_hour")
       .eq("enabled", true);
 
-    if (!settings || settings.length === 0) {
-      return new Response(JSON.stringify({ sent: 0 }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (caller?.kind === "user") {
+      if (!reqBody.team_id) return json({ error: "team_id required" }, 400);
+      const { data: isCoach } = await supabase.rpc("is_team_coach", { _team_id: reqBody.team_id, _user_id: caller.id });
+      if (!isCoach) return json({ error: "Not allowed" }, 403);
+      query = query.eq("team_id", reqBody.team_id);
+    } else if (reqBody.team_id) {
+      query = query.eq("team_id", reqBody.team_id);
     }
 
+    const { data: allSettings } = await query;
+
+    // The cron runs hourly; each team sends only at its own day and hour.
+    const now = localNow();
+    const settings = (allSettings ?? []).filter((s: any) =>
+      !cron || reqBody.force ||
+      ((s.send_day || "Sunday") === now.weekday && (s.send_hour ?? 18) === now.hour)
+    );
+
+    if (settings.length === 0) return json({ sent: 0 });
+
+    const weekRange = getWeekRange();
+    const weekStart = weekRange.start;
     let totalSent = 0;
 
-    for (const setting of settings) {
+    for (const setting of settings as any[]) {
       const { team_id, team_note } = setting;
 
-      // Get team info
       const { data: team } = await supabase
         .from("teams")
         .select("name, primary_color")
         .eq("id", team_id)
         .maybeSingle();
 
-      // Get parent contacts for this team
       const { data: contacts } = await supabase
         .from("parent_contacts")
-        .select("athlete_id, parent_name, parent_email, opted_in")
+        .select("id, athlete_id, parent_name, parent_email, opted_in")
         .eq("team_id", team_id)
         .eq("opted_in", true);
 
       if (!contacts || contacts.length === 0) continue;
 
-      for (const contact of contacts) {
-        const { athlete_id, parent_name, parent_email } = contact;
+      // This week's assignments for the team, to count completed pieces.
+      const { data: weekAssignments } = await supabase
+        .from("erg_assignments")
+        .select("id")
+        .eq("team_id", team_id);
+      const assignmentIds = (weekAssignments ?? []).map((a: any) => a.id);
 
-        // Fetch athlete profile
+      for (const contact of contacts as any[]) {
+        const { id: contactId, athlete_id, parent_name, parent_email } = contact;
+
         const { data: profile } = await supabase
           .from("profiles")
-          .select("full_name, username, best_2k_seconds")
+          .select("full_name, username")
           .eq("id", athlete_id)
           .maybeSingle();
 
         const athleteName = profile?.full_name || profile?.username || "Your athlete";
-        const weekRange = getWeekRange();
 
-        // Erg workouts this week
         const { data: ergWorkouts } = await supabase
           .from("erg_workouts")
-          .select("distance, workout_date, avg_split")
+          .select("distance")
           .eq("user_id", athlete_id)
           .gte("workout_date", weekRange.start)
           .lte("workout_date", weekRange.end);
-
         const weekMeters = (ergWorkouts || []).reduce((sum: number, w: any) => sum + (w.distance || 0), 0);
 
-        // On-water meters this week (approximate from on_water_results)
-        const { data: waterWorkouts } = await supabase
-          .from("on_water_results" as any)
-          .select("distance")
-          .eq("team_id", team_id)
-          .gte("result_date", weekRange.start)
-          .lte("result_date", weekRange.end);
-
-        const waterMeters = 0; // Will be 0 if table not available
-
-        // Attendance this week
         const { data: attendanceRecords } = await supabase
-          .from("attendance_records" as any)
+          .from("attendance")
           .select("status")
           .eq("user_id", athlete_id)
           .eq("team_id", team_id)
-          .gte("practice_date", weekRange.start)
-          .lte("practice_date", weekRange.end);
-
+          .gte("date", weekRange.start)
+          .lte("date", weekRange.end);
         const practicesTotal = (attendanceRecords || []).length;
         const practicesAttended = (attendanceRecords || []).filter((a: any) => a.status === "present").length;
 
-        // Assigned workouts completed this week
-        const { data: assignedWorkouts } = await supabase
-          .from("erg_assignment_results" as any)
-          .select("id")
-          .eq("user_id", athlete_id)
-          .eq("team_id", team_id)
-          .gte("completed_at", weekRange.start + "T00:00:00Z")
-          .lte("completed_at", weekRange.end + "T23:59:59Z");
+        let workoutsCompleted = 0;
+        if (assignmentIds.length) {
+          const { count } = await supabase
+            .from("erg_assignment_results")
+            .select("id", { count: "exact", head: true })
+            .eq("athlete_id", athlete_id)
+            .eq("status", "completed")
+            .in("assignment_id", assignmentIds)
+            .gte("completed_at", `${weekRange.start}T00:00:00Z`)
+            .lte("completed_at", `${weekRange.end}T23:59:59Z`);
+          workoutsCompleted = count ?? 0;
+        }
 
-        const workoutsCompleted = (assignedWorkouts || []).length;
-
-        // Season average weekly meters
         const { data: allErg } = await supabase
           .from("erg_workouts")
           .select("distance")
           .eq("user_id", athlete_id)
-          .gte("workout_date", new Date(Date.now() - 90 * 86400000).toISOString().split("T")[0]);
+          .gte("workout_date", addDays(weekRange.start, -91));
+        const seasonAvgWeekly = (allErg || []).reduce((sum: number, w: any) => sum + (w.distance || 0), 0) / 13;
 
-        const totalSeasonMeters = (allErg || []).reduce((sum: number, w: any) => sum + (w.distance || 0), 0);
-        const seasonAvgWeekly = totalSeasonMeters / 13; // ~90 days = 13 weeks
-
-        // Coach note for this athlete
         const { data: note } = await supabase
           .from("parent_email_notes")
           .select("individual_note")
@@ -375,34 +406,27 @@ serve(async (req) => {
           .eq("week_of", weekStart)
           .maybeSingle();
 
-        // AI summary (cached per athlete + week + stats; see generateAISummary)
         const aiSummary = await generateAISummary(
-          athlete_id,
-          athleteName,
-          weekStart,
-          weekMeters,
-          practicesAttended,
-          seasonAvgWeekly,
+          athlete_id, athleteName, weekStart, weekMeters, practicesAttended, seasonAvgWeekly,
         );
 
-        // Build and send email
-        const unsubscribeToken = btoa(`${team_id}:${athlete_id}:${parent_email}`);
+        const sig = await hmacHex(SERVICE_KEY, unsubscribeMessage(contactId));
+        const unsubscribeUrl =
+          `${SUPABASE_URL}/functions/v1/send-parent-emails?action=unsubscribe&c=${encodeURIComponent(contactId)}&s=${sig}`;
+
         const html = buildEmailHtml({
           athleteName,
-          parentName: parent_name,
+          parentName: parent_name || "there",
           teamName: team?.name || "Your Team",
           teamColor: team?.primary_color || "#0a1628",
           weekMeters,
-          waterMeters,
           practicesAttended,
           practicesTotal,
           workoutsCompleted,
-          prs: [], // Could add PR detection logic here
-          upcomingEvents: [],
           coachNote: note?.individual_note || "",
           teamNote: team_note || "",
           aiSummary,
-          unsubscribeToken,
+          unsubscribeUrl,
         });
 
         const emailResp = await fetch("https://api.resend.com/emails", {
@@ -411,26 +435,20 @@ serve(async (req) => {
           body: JSON.stringify({
             from: FROM_EMAIL,
             to: [parent_email],
-            subject: `${athleteName} Weekly Training Update — CrewSync`,
+            subject: `${athleteName}'s weekly training update`,
             html,
+            headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
           }),
         });
 
         if (emailResp.ok) totalSent++;
-        else {
-          const err = await emailResp.json();
-          console.error("Resend error for", parent_email, err);
-        }
+        else console.error("Resend error for contact", contactId, await emailResp.text());
       }
     }
 
-    return new Response(JSON.stringify({ sent: totalSent }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ sent: totalSent });
   } catch (e) {
     console.error("send-parent-emails error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500, headers: { "Content-Type": "application/json" },
-    });
+    return json({ error: e instanceof Error ? e.message : "Unknown error" }, 500);
   }
 });
