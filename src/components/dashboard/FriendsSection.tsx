@@ -361,7 +361,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
       supabase.functions.invoke("send-notification-email", {
         body: {
           type: "friend_request",
-          recipientEmail: targetUser.email,
+          recipientUserId: targetUser.id,
           recipientName: targetUser.username,
           senderName: profile.full_name || profile.username || profile.email,
         },
@@ -387,11 +387,11 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
             body: `${profile.full_name || profile.username || profile.email} accepted your friend request.`,
           }).then(({ error: e }) => e && console.error("Notification error:", e));
         }
-        if (requester?.email) {
+        if (requester?.id) {
           supabase.functions.invoke("send-notification-email", {
             body: {
               type: "friend_accepted",
-              recipientEmail: requester.email,
+              recipientUserId: requester.id,
               recipientName: requester.full_name || requester.username,
               senderName: profile.full_name || profile.username || profile.email,
             },
@@ -789,7 +789,7 @@ const FriendsSection = ({ profile }: FriendsSectionProps) => {
                     <div key={user.id} className="flex items-center justify-between p-3 rounded-xl border bg-card hover:bg-accent/50 transition-colors">
                       <div>
                         <p className="font-semibold">{user.username || "User"}</p>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                        {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
                       </div>
                       <Button size="sm" onClick={() => sendRequest(user)} disabled={sending} className="gap-1.5">
                         {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

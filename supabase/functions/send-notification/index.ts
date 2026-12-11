@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, getReachableUserIds, isTeamCoach } from "../_shared/callerAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -149,7 +150,41 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
+    const json = (status: number, payload: unknown) =>
+      new Response(JSON.stringify(payload), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+
+    // verify_jwt is off for this function, so authenticate the caller here.
+    // Without this, anyone with the public functions URL could push any text
+    // to every user's phone.
+    const caller = await getCaller(req, supabase);
+    if (!caller) return json(401, { error: "Not signed in" });
+
     const { user_id, user_ids, notify_all, team_id, exclude_coaches = true, title, body, type, data } = await req.json();
+
+    if (typeof title !== "string" || typeof body !== "string" || title.length > 120 || body.length > 500) {
+      return json(400, { error: "Title and body must be text (title up to 120, body up to 500 characters)" });
+    }
+
+    if (caller.kind === "user") {
+      // Broadcasting to the whole user base is for server-side jobs only.
+      if (notify_all) return json(403, { error: "Not allowed" });
+      // Notifying a whole team is a coach action.
+      if (team_id && !(await isTeamCoach(supabase, caller.id, team_id))) {
+        return json(403, { error: "Only a coach of this team can notify the whole team" });
+      }
+      // Direct recipients must be the caller or someone who shares a team with them.
+      if (!team_id) {
+        const requested: string[] = user_ids ?? (user_id ? [user_id] : []);
+        if (requested.length > 200) return json(400, { error: "Too many recipients" });
+        const reachable = await getReachableUserIds(supabase, caller.id);
+        if (requested.some((id) => !reachable.has(id))) {
+          return json(403, { error: "You can only notify people on your team" });
+        }
+      }
+    }
+
     let recipients: string[];
 
     if (team_id) {
