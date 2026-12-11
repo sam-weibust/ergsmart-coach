@@ -159,6 +159,11 @@ async function signedIn(page, userId, F) {
 }
 
 async function mockRoutes(page, ctx, user, session) {
+  // The live ad script loads Google's ad frames, whose own security notices show up as console errors at random.
+  // Keep it out of the test so a page's errors are only ever the app's.
+  for (const host of ["https://pagead2.googlesyndication.com/**", "https://*.doubleclick.net/**", "https://www.google.com/**"]) {
+    await page.route(host, (r) => r.abort());
+  }
   await page.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(forecast()) }));
   await page.route(`${SB}/**`, async (route) => {
     const req = route.request();
