@@ -19,6 +19,11 @@ import {
 import {
   excusedOn, awayLabels, excusedChecker, validateAbsence, formatRange, reasonLabel,
 } from '../../supabase/functions/_shared/coach/absences.ts';
+import {
+  parseSpeedCoachCsv, parseCsvLine, parseDuration, parseStartTime, splitsFromStrokes, pieceTypeFor, guessLineup,
+} from '../../supabase/functions/_shared/coach/speedcoach.ts';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 let passed = 0;
 const failures: string[] = [];
@@ -269,6 +274,68 @@ check('planned absences count as excused in the weekly summary', () => {
     checkIns: [], isExcused: excusedChecker(absences),
   });
   eq(s.missedTwoPlus, []); eq(s.athletes[0].excused, 3); eq(s.attendanceRate, null);
+});
+
+// ── SpeedCoach import ──────────────────────────────────────────────────────
+console.log('\nSpeedCoach import');
+check('CSV cells, durations and start times', () => {
+  eq(parseCsvLine('a,"b,c",,"d ""e"""'), ['a', 'b,c', '', 'd "e"']);
+  eq(parseDuration('01:00.0'), 60); eq(parseDuration('00:02:37.2'), 157.2); eq(parseDuration('43:05.0'), 2585);
+  eq(parseDuration('---'), null);
+  eq(parseStartTime('11/14/16 07:38am'), { date: '2016-11-14', minutes: 458 });
+  eq(parseStartTime('10/22/2017 07:11PM'), { date: '2017-10-22', minutes: 19 * 60 + 11 });
+  eq(parseStartTime('12/01/26 12:05am'), { date: '2026-12-01', minutes: 5 });
+  eq(parseStartTime('11/05/16 10:02'), { date: '2016-11-05', minutes: 602 });
+  eq(parseStartTime('garbage'), { date: null, minutes: null });
+});
+check('an interval session becomes pieces with 500 m splits', () => {
+  const r = parseSpeedCoachCsv(readFileSync(join(__dirname, 'fixtures/speedcoach-intervals.csv'), 'utf8'));
+  ok(r.ok, (r as any).error);
+  if (!r.ok) return;
+  const s = r.session;
+  eq([s.name, s.type, s.date, s.startMinutes, s.speedInput], ['2x1000M', 'Interval', '2026-12-09', 372, 'gps']);
+  eq(s.pieces.map((p) => p.index), [1, 3], 'the 60 m paddle is skipped');
+  eq(s.pieces[0], {
+    index: 1, distance_m: 1000, time_s: 210, split_s: 105, stroke_rate: 32, strokes: 112,
+    splits: [{ interval: 500, split_seconds: 100 }, { interval: 1000, split_seconds: 110 }],
+  });
+});
+check('kilometer units and impeller speed input', () => {
+  const csv = [
+    'Session Information:,,,', 'Name:,Dist-2KM,,', 'Start Time:,07/28/26 06:27pm,,', 'Speed Input:,Impeller,,', ',,,',
+    'Interval Summaries:,,,', ',,,',
+    'Interval,Total Distance (GPS),Total Distance (IMP),Total Elapsed Time,Avg Stroke Rate',
+    '(Interval),(Kilometers),(Kilometers),(HH:MM:SS.tenths),(SPM)',
+    '1,1.950,2.000,00:07:20.0,24', ',,,',
+  ].join('\r\n');
+  const r = parseSpeedCoachCsv(csv);
+  ok(r.ok); if (!r.ok) return;
+  eq(r.session.speedInput, 'impeller');
+  eq(r.session.pieces[0].distance_m, 2000);
+  eq(r.session.pieces[0].split_s, 110);
+  eq(r.session.pieces[0].splits.length, 4, 'splits fall back to even pacing with no stroke data');
+});
+check('files that are not SpeedCoach exports are refused with a reason', () => {
+  const r = parseSpeedCoachCsv('Date,Distance,Time\n2026-12-01,2000,7:00');
+  ok(!r.ok && r.error.includes("doesn't look like a SpeedCoach export"));
+});
+check('a short last bit is paced per 500 m', () => {
+  eq(splitsFromStrokes([], 1200, 240), [
+    { interval: 500, split_seconds: 100 }, { interval: 1000, split_seconds: 100 }, { interval: 1200, split_seconds: 100 },
+  ]);
+  eq(splitsFromStrokes([], 1050, 210).length, 2, 'under 100 m left over is dropped');
+});
+check('piece types', () => {
+  eq(pieceTypeFor(2004, 400), '2k'); eq(pieceTypeFor(1001, 192), '1000m'); eq(pieceTypeFor(9213, 2585), 'steady state');
+  eq(pieceTypeFor(750, 150), '750m'); eq(pieceTypeFor(3000, 1300), 'steady state');
+});
+check('the session is matched to the lineup nearest its start time', () => {
+  const L = [{ id: 'am', practice_start_time: '06:00:00' }, { id: 'pm', practice_start_time: '15:30:00' }];
+  eq(guessLineup(L, 6 * 60 + 12, timeToMinutes)?.id, 'am');
+  eq(guessLineup(L, 15 * 60, timeToMinutes)?.id, 'pm');
+  eq(guessLineup(L, null, timeToMinutes), null);
+  eq(guessLineup(L, 23 * 60, timeToMinutes)?.id ?? null, null, 'too far from any start');
+  eq(guessLineup([{ id: 'only' }], null, timeToMinutes)?.id, 'only');
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────
