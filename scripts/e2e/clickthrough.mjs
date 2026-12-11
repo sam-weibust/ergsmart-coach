@@ -31,7 +31,9 @@ ids[0] = ATHLETE;
 const profile = (id, full_name, extra = {}) => ({
   id, full_name, username: full_name.toLowerCase().replace(/ /g, ""), email: `${full_name.split(" ")[0].toLowerCase()}@example.com`,
   user_type: "rower", role: "rower", avatar_url: null, onboarding_completed: true, last_active_at: iso(0), is_coxswain: false,
-  best_2k_seconds: 400, weight: 75, height: 183, grad_year: 2027, school: "Harbor City High", ...extra,
+  best_2k_seconds: 400, weight: 75, height: 183, grad_year: 2027, school: "Harbor City High",
+  // a finished profile, so the "complete your profile" dialog stays closed
+  experience_level: "intermediate", goals: "Faster 2k", ...extra,
 });
 
 function fixtures() {
@@ -199,7 +201,10 @@ async function scenario(name, { userId = null, vp = PHONE, F = fixtures() } = {}
   try {
     await body({ page, ctx, go, shot, c: (n, ok, d) => check(name, n, ok, d) });
   } catch (e) {
-    check(name, "finished without a script error", false, String(e.message || e).split("\n")[0].slice(0, 200));
+    const lines = String(e.message || e).split("\n");
+    const why = lines.filter((l) => /intercepts|waiting for|not enabled|not visible/.test(l)).slice(-2).join(" / ");
+    const dialog = await page.locator("[role=dialog]").first().innerText().catch(() => "");
+    check(name, "finished without a script error", false, `${lines[0].slice(0, 160)} ${why.slice(0, 200)}${dialog ? ` | open dialog: ${dialog.slice(0, 120)}` : ""}`);
     await shot("error");
   }
   check(name, "no errors in the page", errors.length === 0, errors.slice(0, 3).join(" | "));
@@ -234,7 +239,8 @@ await scenario("coach-today", {
   c("forecast says Go", await visible(page.getByText(/^Go$/)));
   c("coach can change the limits", await visible(page.getByRole("button", { name: /Limits/ })));
   c("open seats panel shows Riley's seat", await visible(page.getByText("Open seats")) && await visible(page.getByText(/Riley Brooks/)));
-  c("check-in screen link shows", await visible(page.getByText(/Open check-in screen/)));
+  await page.getByRole("button", { name: /Attendance/ }).first().click();
+  c("check-in screen link shows", await visible(page.getByRole("link", { name: /Open check-in screen/ })));
   const put = page.getByRole("button", { name: /Put in/ }).first();
   const label = await put.innerText().catch(() => "");
   await put.click();
