@@ -3,7 +3,7 @@ const TermsOfService = () => (
     <div className="max-w-3xl mx-auto px-6 py-16">
       <h1 className="text-3xl font-bold mb-2">Terms of Service</h1>
       <p className="text-sm text-muted-foreground mb-10">
-        Last updated: May 27, 2026 &nbsp;·&nbsp;{" "}
+        Last updated: December 10, 2026 &nbsp;·&nbsp;{" "}
         <a href="https://crewsync.app" className="underline hover:text-foreground">
           crewsync.app
         </a>
