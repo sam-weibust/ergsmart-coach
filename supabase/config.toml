@@ -161,3 +161,10 @@ verify_jwt = false
 
 [functions.weekly-coach-summary]
 verify_jwt = false
+
+# Listed so the GitHub deploy picks them up. Both check the caller themselves.
+[functions.send-notification]
+verify_jwt = false
+
+[functions.send-parent-emails]
+verify_jwt = false
