@@ -47,7 +47,7 @@ CREATE TABLE public.attendance (
   team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE CASCADE,
   date date NOT NULL DEFAULT CURRENT_DATE,
   status text NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'absent')),
-  created_at timestamptz DEFAULT now(),
+  marked_by uuid, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now(),
   UNIQUE (user_id, team_id, date)
 );
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
@@ -106,6 +106,44 @@ CREATE TABLE public.regatta_attendees (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, regatta_id uuid REFERENCES public.regattas(id),
   created_at timestamptz DEFAULT now()
 );
+CREATE TABLE public.practice_entries (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid NOT NULL, practice_date date NOT NULL,
+  workout_description text, workout_published_at timestamptz, created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.practice_entries ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.erg_assignments (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid NOT NULL, coach_id uuid NOT NULL, title text NOT NULL,
+  description text, pieces jsonb DEFAULT '[]', assigned_to jsonb DEFAULT '[]', scheduled_date date,
+  status text DEFAULT 'active', created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.erg_assignments ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.erg_assignment_results (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), assignment_id uuid NOT NULL, athlete_id uuid NOT NULL,
+  status text DEFAULT 'pending', completed_at timestamptz, UNIQUE (assignment_id, athlete_id)
+);
+ALTER TABLE public.erg_assignment_results ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.erg_scores (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid, user_id uuid, test_type text NOT NULL,
+  time_seconds integer, recorded_at date NOT NULL DEFAULT CURRENT_DATE, source text DEFAULT 'manual',
+  is_verified boolean NOT NULL DEFAULT false, created_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.erg_scores ENABLE ROW LEVEL SECURITY;
+CREATE POLICY erg_scores_insert_own_or_coach ON public.erg_scores FOR INSERT TO authenticated
+  WITH CHECK ((user_id = auth.uid() OR is_team_coach(auth.uid(), team_id)) AND is_verified IS NOT TRUE);
+CREATE POLICY erg_scores_select ON public.erg_scores FOR SELECT
+  USING (user_id = auth.uid() OR is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id));
+CREATE TABLE public.team_board_posts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), team_id uuid, author_id uuid, parent_id uuid,
+  category text DEFAULT 'general' CONSTRAINT team_board_posts_category_check
+    CHECK (category = ANY (ARRAY['announcement', 'lineup', 'general'])),
+  content text NOT NULL, is_pinned boolean DEFAULT false, is_edited boolean DEFAULT false,
+  created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now()
+);
+ALTER TABLE public.team_board_posts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY team_board_posts_select_team ON public.team_board_posts FOR SELECT TO authenticated
+  USING (is_team_member(auth.uid(), team_id) OR is_team_coach(auth.uid(), team_id));
+CREATE POLICY team_board_posts_update_author ON public.team_board_posts FOR UPDATE TO authenticated
+  USING (author_id = auth.uid()) WITH CHECK (author_id = auth.uid());
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;

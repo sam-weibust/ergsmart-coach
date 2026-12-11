@@ -67,6 +67,12 @@ function fixtures() {
     parent_email_notes: [],
     team_board_posts: [{ id: "p1", team_id: TEAM, user_id: COACH, author_id: COACH, content: "Bus leaves 6:15 Saturday.", created_at: iso(-0.2), pinned: true, profiles: P(COACH) }],
     team_events: [{ id: "e1", team_id: TEAM, coach_id: COACH, title: "Head of the Harbor", event_type: "race", date: day(3), start_time: "08:00", location: "Harbor Boathouse" }],
+    team_captains: [],
+    team_polls: [],
+    team_poll_votes: [],
+    race_lineups: [],
+    race_plans: [],
+    makeups: [],
   };
 }
 
@@ -120,11 +126,25 @@ const RPC = {
     races: [], regattas: [],
   }],
   claim_parent_invite: () => "linked",
+  team_makeups: (ctx) => ctx.F.makeups,
+  finish_makeup: (ctx, a) => { const m = ctx.F.makeups.find((x) => x.user_id === ctx.userId && x.missed_date === a._missed_date); if (!m) return "not_owed"; m.status = "done"; m.note = a._note; return "done"; },
+  excuse_makeup: (ctx, a) => { const m = ctx.F.makeups.find((x) => x.user_id === a._user_id && x.missed_date === a._missed_date); if (!m) return "not_owed"; m.status = "excused"; return "excused"; },
+  captain_mark_attendance: (ctx, a) => { const r = ctx.F.attendance.find((x) => x.user_id === a._user_id); if (r) r.status = a._status; return "marked"; },
+  set_board_post_pinned: (ctx, a) => !!a._pinned,
+  vote_in_poll: (ctx, a) => {
+    ctx.F.team_poll_votes = ctx.F.team_poll_votes.filter((v) => !(v.poll_id === a._poll_id && v.user_id === ctx.userId));
+    ctx.F.team_poll_votes.push({ poll_id: a._poll_id, user_id: ctx.userId, choice: a._choice }); return "voted";
+  },
+  save_race_plan: (ctx, a) => {
+    ctx.F.race_plans = ctx.F.race_plans.filter((p) => p.race_lineup_id !== a._race_lineup_id);
+    ctx.F.race_plans.push({ race_lineup_id: a._race_lineup_id, start_plan: a._start, base_plan: a._base, moves: a._moves, sprint_plan: a._sprint, notes: a._notes });
+    return "saved";
+  },
   leave_parent_access: (ctx) => { ctx.F.parentLinked = false; return "left"; },
 };
 
 async function signedIn(page, userId, F) {
-  const ctx = { userId, F, calls: [], network: [] };
+  const ctx = { userId, F, calls: [], network: [], writes: [] };
   const user = { id: userId, aud: "authenticated", role: "authenticated", email: F.profiles.find((p) => p.id === userId).email, user_metadata: {}, app_metadata: { provider: "email" }, created_at: iso(-200) };
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: userId, exp: 4102444800, role: "authenticated" })}.sig`;
@@ -165,7 +185,16 @@ async function mockRoutes(page, ctx, user, session) {
       const single = (req.headers()["accept"] || "").includes("vnd.pgrst.object");
       const range = { "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}`, "access-control-expose-headers": "content-range" };
       if (req.method() === "HEAD") return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", ...range } });
-      if (req.method() !== "GET") return json(single ? rows[0] ?? null : [], 201);
+      if (req.method() !== "GET") {
+        let body = null;
+        try { body = req.postDataJSON(); } catch { body = null; }
+        ctx.writes.push({ method: req.method(), table, body, query: url.search });
+        if (["team_polls", "team_captains"].includes(table)) {
+          if (req.method() === "POST" && body) ctx.F[table].push({ id: `new-${ctx.writes.length}`, created_at: new Date().toISOString(), closes_at: null, ...body });
+          if (req.method() === "DELETE") { const gone = new Set(rows); ctx.F[table] = ctx.F[table].filter((r) => !gone.has(r)); }
+        }
+        return json(single ? rows[0] ?? null : [], 201);
+      }
       if (single) return rows[0] ? json(rows[0], 200, range) : json({ code: "PGRST116", message: "no rows" }, 406);
       return json(rows, 200, range);
     }
@@ -189,7 +218,7 @@ async function scenario(name, { userId = null, vp = PHONE, F = fixtures() } = {}
   const errors = [];
   page.on("pageerror", (e) => errors.push(`uncaught: ${String(e.message || e).slice(0, 300)}`));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
-  const ctx = userId ? await signedIn(page, userId, F) : { F, calls: [], network: [] };
+  const ctx = userId ? await signedIn(page, userId, F) : { F, calls: [], network: [], writes: [] };
   if (!userId) await mockRoutes(page, ctx, null, null);
   const go = async (p) => {
     await page.goto(BASE + p, { waitUntil: "networkidle", timeout: 30000 });
@@ -290,6 +319,106 @@ await scenario("athlete-today", { userId: ATHLETE }, async ({ page, ctx, go, sho
   await page.getByRole("button", { name: /Take it back/ }).click();
   await page.waitForTimeout(500);
   c("take it back cancels the request", lastCall(ctx, "cancel_seat_swap")?.args?._request_id === "S9");
+});
+
+// Athlete who is a captain and the cox of tomorrow's race: make-up, captain tools, race plan, poll, shout-out
+await scenario("athlete-team-tools", {
+  userId: ATHLETE,
+  F: Object.assign(fixtures(), {
+    team_captains: [{ team_id: TEAM, user_id: ATHLETE, added_by: COACH }],
+    makeups: [{ user_id: ATHLETE, name: "Jordan Ellis", missed_date: day(-2), title: "Practice workout", detail: "3 x 2k at rate 24", status: "owed", note: null }],
+    team_polls: [{ id: "PO1", team_id: TEAM, author_id: COACH, question: "Saturday row: 7 or 8 AM?", options: ["7 AM", "8 AM"], closes_at: null, created_at: iso(-0.1) }],
+    team_poll_votes: [{ poll_id: "PO1", user_id: ids[1], choice: 1 }],
+    race_lineups: [{ id: "RL1", team_id: TEAM, race_name: "Head of the Harbor", race_date: day(1), boat_class: "4+", seats: [
+      { seat_number: 0, user_id: ATHLETE, name: "Jordan Ellis" }, { seat_number: 1, user_id: ids[1], name: "Maya Chen" }] }],
+  }),
+}, async ({ page, ctx, go, shot, c }) => {
+  ctx.F.team_board_posts.push({ id: "p2", team_id: TEAM, author_id: ids[1], category: "shout_out", content: "New 2k best for Maya Chen: 6:41.0, down from 6:45.0.", created_at: iso(-0.05), is_pinned: false, profiles: ctx.F.profiles.find((p) => p.id === ids[1]) });
+  await go("/dashboard"); await shot("1");
+  // Captain tools
+  c("captain tools show for a captain", await visible(page.getByText("Captain tools")));
+  const href = await page.getByRole("link", { name: "Open check-in screen" }).first().getAttribute("href").catch(() => "");
+  c("captains can open the check-in screen", href === `/checkin/${TEAM}?from=athlete`, href);
+  await page.getByRole("button", { name: "Take attendance" }).click();
+  await page.getByRole("button", { name: "Maya Chen is not here" }).click();
+  await page.waitForTimeout(600);
+  const mark = lastCall(ctx, "captain_mark_attendance");
+  c("a captain marks a teammate not here", mark?.args?._user_id === ids[1] && mark?.args?._status === "absent" && mark?.args?._team_id === TEAM, JSON.stringify(mark?.args));
+  c("the captain sees it saved", await visible(page.getByText("Maya Chen marked not here.")));
+  // Make-up
+  c("the make-up owed shows", await visible(page.getByText(/3 x 2k at rate 24/)));
+  await page.getByRole("button", { name: "I did it" }).click();
+  await page.getByLabel("Note for your coach").fill("Home erg");
+  await page.getByRole("button", { name: "Mark done" }).click();
+  await page.waitForTimeout(600); await shot("2-makeup-done");
+  const fin = lastCall(ctx, "finish_makeup");
+  c("marking it done sends the day and the note", fin?.args?._missed_date === day(-2) && fin?.args?._note === "Home erg", JSON.stringify(fin?.args));
+  c("done message shows", await visible(page.getByText(/Marked done/)));
+  // Race plan, as the cox
+  c("the cox sees tomorrow's race plan card", await visible(page.getByText(/Tomorrow: Head of the Harbor/)));
+  await page.getByRole("button", { name: /Write the plan/ }).click();
+  await page.getByLabel("Start", { exact: true }).fill("3/4, 1/2, 3/4, full, 15 high");
+  await page.getByLabel("Moves and calls", { exact: true }).fill("Power 10 at the bridge");
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await page.waitForTimeout(800); await shot("3-race-plan");
+  const plan = lastCall(ctx, "save_race_plan");
+  c("saving sends the plan for that race", plan?.args?._race_lineup_id === "RL1" && plan?.args?._moves === "Power 10 at the bridge", JSON.stringify(plan?.args));
+  c("the saved plan shows on the card", await visible(page.getByText("Power 10 at the bridge")));
+  // Poll
+  c("the team poll shows", await visible(page.getByText("Saturday row: 7 or 8 AM?")));
+  c("a captain can ask a poll", await visible(page.getByRole("button", { name: /Ask the team/ })));
+  await page.getByRole("button", { name: /^7 AM/ }).click();
+  await page.waitForTimeout(800); await shot("4-voted");
+  const vote = lastCall(ctx, "vote_in_poll");
+  c("voting sends the poll and answer", vote?.args?._poll_id === "PO1" && vote?.args?._choice === 0, JSON.stringify(vote?.args));
+  c("the vote shows as yours", await visible(page.getByText(/7 AM \(your vote\)/)));
+  // Board: shout-out label, and a captain can pin
+  await page.getByRole("button", { name: /Team board/ }).first().click();
+  await page.waitForTimeout(600);
+  c("a shout-out shows as a new best", await visible(page.getByText("new best")));
+  await page.getByTitle("Pin").first().click();
+  await page.waitForTimeout(500);
+  c("a captain pins through the checked call", !!lastCall(ctx, "set_board_post_pinned"));
+});
+
+// Coach: make-ups, polls and captains
+await scenario("coach-team-tools", {
+  userId: COACH, vp: DESKTOP,
+  F: Object.assign(fixtures(), {
+    team_captains: [{ team_id: TEAM, user_id: ids[1], added_by: COACH }],
+    makeups: [
+      { user_id: ids[2], name: "Sam Ortiz", missed_date: day(-1), title: "60 min steady", detail: "UT2", status: "owed", note: null },
+      { user_id: ids[3], name: "Riley Brooks", missed_date: day(-2), title: "Practice workout", detail: "3 x 2k", status: "done", note: "Rowed at home" }],
+    team_polls: [{ id: "PO1", team_id: TEAM, author_id: COACH, question: "Saturday row: 7 or 8 AM?", options: ["7 AM", "8 AM"], closes_at: null, created_at: iso(-0.1) }],
+    team_poll_votes: ids.slice(0, 7).map((id, i) => ({ poll_id: "PO1", user_id: id, choice: i % 2 })),
+  }),
+}, async ({ page, ctx, go, shot, c }) => {
+  await go("/coach/today"); await shot("1");
+  c("make-up panel shows the count", await visible(page.getByText("1 owed, 1 done")));
+  c("a finished make-up shows the athlete's note", await visible(page.getByText(/Rowed at home/)));
+  await page.getByTestId("makeup-panel").getByRole("button", { name: "Excuse" }).click();
+  await page.waitForTimeout(600);
+  const ex = lastCall(ctx, "excuse_makeup");
+  c("Excuse sends that athlete and day", ex?.args?._user_id === ids[2] && ex?.args?._missed_date === day(-1), JSON.stringify(ex?.args));
+  c("the poll shows who hasn't answered", await visible(page.getByText(/Not answered: Eli Fischer, Zoe Grant/)));
+  await page.getByTestId("polls-panel").getByRole("button", { name: /Ask the team/ }).click();
+  await page.getByLabel("Poll question").fill("Team dinner Friday?");
+  await page.getByLabel("Answer 1").fill("Yes");
+  await page.getByLabel("Answer 2").fill("No");
+  await page.getByRole("button", { name: "Post poll" }).click();
+  await page.waitForTimeout(800); await shot("2-poll");
+  const w = ctx.writes.find((x) => x.table === "team_polls" && x.method === "POST");
+  c("posting a poll saves the question and answers", w?.body?.question === "Team dinner Friday?" && JSON.stringify(w?.body?.options) === '["Yes","No"]' && w?.body?.author_id === COACH, JSON.stringify(w?.body));
+  c("the new poll shows", await visible(page.getByText("Team dinner Friday?")));
+  c("current captain shows", await visible(page.getByRole("button", { name: "Remove Maya Chen as captain" })));
+  await page.getByRole("combobox", { name: "Add a captain" }).click();
+  await page.getByRole("option", { name: "Sam Ortiz" }).click();
+  await page.waitForTimeout(600); await shot("3-captain");
+  const cap = ctx.writes.find((x) => x.table === "team_captains" && x.method === "POST");
+  c("adding a captain saves that athlete", cap?.body?.user_id === ids[2] && cap?.body?.team_id === TEAM, JSON.stringify(cap?.body));
+  await page.getByRole("button", { name: "Remove Maya Chen as captain" }).click();
+  await page.waitForTimeout(600);
+  c("removing a captain deletes that row", ctx.writes.some((x) => x.table === "team_captains" && x.method === "DELETE" && x.query.includes(ids[1])));
 });
 
 // Coach: parent view code

@@ -3,6 +3,11 @@ import { localToday } from "@/lib/dates";
 import BoathouseCodeBox from "./BoathouseCodeBox";
 import ConditionsPanel from "./ConditionsPanel";
 import GiveUpSeat from "./GiveUpSeat";
+import MakeupCard from "./MakeupCard";
+import CaptainTools from "./CaptainTools";
+import { useCaptains } from "./CaptainsPanel";
+import PollsPanel from "./PollsPanel";
+import RacePlanCard from "./RacePlanCard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,6 +48,8 @@ const AthleteTeamTab = ({
 
   const [rosterOpen, setRosterOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const { data: captains = [] } = useCaptains(teamId);
+  const isCaptain = !!profile?.id && captains.includes(profile.id);
   const [pendingStatus, setPendingStatus] = useState<"present" | "absent" | null>(null);
 
   // ── Queries ───────────────────────────────────────────────────────────────
@@ -264,6 +271,15 @@ const AthleteTeamTab = ({
         </CardContent>
       </Card>
 
+      {/* Captains run check-in and take attendance */}
+      {isCaptain && <CaptainTools teamId={teamId} teamMembers={teamMembers} today={todayStr} />}
+
+      {/* Practices missed this week that had a workout */}
+      <MakeupCard teamId={teamId} />
+
+      {/* The cox's race plan, on race day and the day before */}
+      {profile?.id && <RacePlanCard teamId={teamId} me={profile.id} today={todayStr} />}
+
       {/* Go or no-go for today's practice (read-only for athletes) */}
       <ConditionsPanel teamId={teamId} lineups={todayLineups} canEdit={false} />
 
@@ -418,6 +434,7 @@ const AthleteTeamTab = ({
                 teamName={teamName}
                 teamMembers={teamMembers}
                 isCoach={false}
+                canPin={isCaptain}
                 profile={profile}
                 seasonId={seasonId ?? null}
                 boats={boats}
@@ -427,6 +444,11 @@ const AthleteTeamTab = ({
           </CollapsibleContent>
         </Card>
       </Collapsible>
+
+      {/* ── Team polls ────────────────────────────────────────────────────── */}
+      {profile?.id && (
+        <PollsPanel teamId={teamId} teamMembers={teamMembers} me={profile.id} canAsk={isCaptain} isCoach={false} />
+      )}
 
       {/* ── Coxswain: Log Practice button ────────────────────────────────────── */}
       {isCox && onLogPractice && (

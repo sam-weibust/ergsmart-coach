@@ -20,13 +20,20 @@ type Result = { data: unknown; error: { message: string } | null };
 interface Query extends PromiseLike<Result> {
   eq: (col: string, v: unknown) => Query;
   in: (col: string, v: unknown[]) => Query;
+  gte: (col: string, v: unknown) => Query;
+  limit: (n: number) => Query;
   order: (col: string, opts?: { ascending?: boolean }) => Query;
   maybeSingle: () => PromiseLike<Result>;
+}
+interface Filter extends PromiseLike<{ error: { message: string } | null }> {
+  eq: (col: string, v: unknown) => Filter;
 }
 type Untyped = {
   from: (table: string) => {
     select: (cols: string) => Query;
     upsert: (row: Record<string, unknown>, opts: { onConflict: string }) => PromiseLike<{ error: { message: string } | null }>;
+    insert: (row: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+    delete: () => Filter;
   };
 };
 

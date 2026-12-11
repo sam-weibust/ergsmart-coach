@@ -36,6 +36,10 @@ import {
   parseParentOverview, dayLabel, byDay, cleanParentCode, parentCodeMessage, parentInviteNote, timeLabel, seatText,
 } from '../../supabase/functions/_shared/coach/parentView.ts';
 import {
+  parseMakeups, shortDay, makeupCounts, makeupMessage, attendanceMessage, cleanPoll, tallyPoll, pollIsOpen, voteMessage,
+  hasRacePlan, raceIsSoon, racePlanMessage, seatsWithCox, RACE_PLAN_PARTS,
+} from '../../supabase/functions/_shared/coach/teamTools.ts';
+import {
   resolvePlan, teamSizeFor, ANNUAL_MONTHS as SERVER_ANNUAL_MONTHS,
 } from '../../supabase/functions/_shared/plans.ts';
 import { TEAM_TIERS, annualPrice, ANNUAL_MONTHS } from '../../src/lib/pricing.ts';
@@ -773,6 +777,59 @@ check('parent codes are cleaned up as typed, and every answer has a message', ()
   eq(parentCodeMessage('linked').ok, true);
   eq(parentInviteNote('Maria Rao', 'Dev Rao', 'AB3DEF7H', 'https://example.test/parent', 'Dec 25'),
     "Hi Maria, you can follow Dev Rao's practices and races on CrewSync. Sign in or create an account at https://example.test/parent, then enter this code: AB3DEF7H. It works once and expires Dec 25.");
+});
+
+console.log('\nmake-ups, captains, polls and race plans');
+check('make-ups are cleaned up, owed first, newest first', () => {
+  const list = parseMakeups([
+    { user_id: 'a', name: 'Ada', missed_date: '2026-12-08', title: 'Practice workout', detail: '3 x 2k', status: 'done', note: 'home erg' },
+    { user_id: 'b', name: 'Ben', missed_date: '2026-12-07', title: '60 min', detail: null, status: 'owed' },
+    { user_id: 'c', name: 'Cy', missed_date: '2026-12-09', title: null, status: 'owed' },
+    { user_id: 'd', missed_date: 'nope', status: 'owed' }, null, 'junk',
+  ]);
+  eq(list.map((m) => m.name), ['Cy', 'Ben', 'Ada']);
+  eq(list[0].title, 'Practice workout');
+  eq(makeupCounts(list), '2 owed, 1 done');
+  eq(makeupCounts([]), 'Nobody owes a make-up');
+  eq(shortDay('2026-12-09'), 'Wed, Dec 9');
+  eq(parseMakeups({}), []);
+  for (const r of ['done', 'excused', 'cleared', 'not_owed', null]) ok(makeupMessage(r).text.length > 5, String(r));
+  eq(makeupMessage('done').ok, true);
+});
+check('captain attendance answers read plainly', () => {
+  eq(attendanceMessage('marked', 'Ada', 'present'), { text: 'Ada marked here.', ok: true });
+  eq(attendanceMessage('marked', 'Ada', 'absent').text, 'Ada marked not here.');
+  eq(attendanceMessage('not_on_team', 'Ada', 'present').ok, false);
+});
+check('a poll needs a question and 2 to 6 different answers', () => {
+  eq(cleanPoll(' Saturday? ', [' 7 AM ', '8 AM', '', '7 am']), { question: 'Saturday?', options: ['7 AM', '8 AM'] });
+  ok('error' in cleanPoll('', ['a', 'b']));
+  ok('error' in cleanPoll('Q', ['a', 'A']));
+  ok('error' in cleanPoll('Q', ['1', '2', '3', '4', '5', '6', '7']));
+});
+check('poll counts use one vote each, and list who has not answered', () => {
+  const roster = [{ user_id: 'a', name: 'Ada' }, { user_id: 'b', name: 'Ben' }, { user_id: 'c', name: 'Cy' }];
+  const t = tallyPoll(['7', '8'], [{ user_id: 'a', choice: 1 }, { user_id: 'a', choice: 0 }, { user_id: 'b', choice: 1 }, { user_id: 'x', choice: 9 }], roster, 'a');
+  eq(t, { counts: [0, 2], total: 2, waiting: ['Cy'], mine: 1 });
+  eq(tallyPoll(null, [], roster, null).counts, []);
+  const now = new Date('2026-12-11T12:00:00Z');
+  eq([pollIsOpen(null, now), pollIsOpen('2026-12-11T11:59:00Z', now), pollIsOpen('2026-12-12T00:00:00Z', now)], [true, false, true]);
+  for (const r of ['voted', 'closed', 'bad_choice', 'not_on_team', undefined]) ok(voteMessage(r).text.length > 5, String(r));
+});
+check('race plans show on race day and the day before', () => {
+  eq([raceIsSoon('2026-12-11', '2026-12-11'), raceIsSoon('2026-12-12', '2026-12-11'), raceIsSoon('2026-12-13', '2026-12-11'),
+    raceIsSoon('2027-01-01', '2026-12-31'), raceIsSoon(null, '2026-12-11')], ['today', 'tomorrow', null, 'tomorrow', null]);
+  eq([hasRacePlan(null), hasRacePlan({ moves: '  ' }), hasRacePlan({ sprint_plan: 'Go at 500' })], [false, false, true]);
+  eq(RACE_PLAN_PARTS.length, 5);
+  for (const r of ['saved', 'not_allowed', 'no_lineup', null]) ok(racePlanMessage(r).text.length > 5, String(r));
+});
+check('a saved race lineup keeps the cox as seat 0', () => {
+  const seats = [{ seat_number: 1, user_id: 'a' }, { seat_number: 2, user_id: 'b' }];
+  eq(seatsWithCox(seats, { user_id: 'c', name: 'Cox Lee' }).map((s) => s.seat_number), [0, 1, 2]);
+  eq(seatsWithCox(seats, { user_id: 'c' })[0], { seat_number: 0, user_id: 'c', name: 'Cox' });
+  eq(seatsWithCox([{ seat_number: 0, user_id: 'old' }, ...seats], { user_id: 'c', name: 'C' }).filter((s) => s.seat_number === 0).length, 1);
+  eq(seatsWithCox(seats, null), seats);
+  eq(seatsWithCox(null, null), []);
 });
 
 // ── summary ─────────────────────────────────────────────────────────────────

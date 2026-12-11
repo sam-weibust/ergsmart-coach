@@ -11,7 +11,7 @@
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCaller } from "../_shared/callerAuth.ts";
+import { getCaller, isCronCall } from "../_shared/callerAuth.ts";
 import { localClock, timeToMinutes } from "../_shared/coach/time.ts";
 import { excusedOn } from "../_shared/coach/absences.ts";
 import { findNoShows, isNoShowWindow, noShowMessage, practiceStartMinutes } from "../_shared/coach/noShow.ts";
@@ -23,7 +23,7 @@ const json = (status: number, payload: unknown) =>
 serve(async (req) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
   const caller = await getCaller(req, supabase);
-  if (caller?.kind !== "service") return json(401, { error: "Service role only" });
+  if (!isCronCall(req) && caller?.kind !== "service") return json(401, { error: "Scheduled job or service role only" });
 
   const live = coachAlertsEnabled();
   const now = new Date();

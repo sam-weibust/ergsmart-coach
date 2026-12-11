@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { MessageSquare, Loader2, Pin, Trash2, Reply, ChevronDown, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { callRpc } from "@/lib/rpc";
 
 interface Props {
   teamId: string;
@@ -16,12 +17,22 @@ interface Props {
   teamMembers: any[];
   isCoach: boolean;
   profile: any;
+  /** coaches and captains can pin anyone's post */
+  canPin?: boolean;
+  // Passed by the Today screens; not used here.
+  seasonId?: string | null;
+  boats?: any[];
+  onNavigate?: (section: string) => void;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
   announcement: "bg-primary text-primary-foreground",
   lineup: "bg-primary/10 text-foreground",
   general: "bg-muted text-muted-foreground",
+  shout_out: "bg-success/15 text-success",
+};
+const CATEGORY_LABELS: Record<string, string> = {
+  announcement: "announcement", lineup: "lineup", general: "general", shout_out: "new best",
 };
 
 function timeAgo(dateStr: string): string {
@@ -35,7 +46,7 @@ function timeAgo(dateStr: string): string {
   return `${days}d ago`;
 }
 
-const TeamMessageBoard = ({ teamId, teamName, isCoach, profile }: Props) => {
+const TeamMessageBoard = ({ teamId, teamName, teamMembers, isCoach, profile, canPin = isCoach }: Props) => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [newContent, setNewContent] = useState("");
@@ -153,8 +164,10 @@ const TeamMessageBoard = ({ teamId, teamName, isCoach, profile }: Props) => {
 
   const pinPost = useMutation({
     mutationFn: async ({ id, pinned }: { id: string; pinned: boolean }) => {
-      const { error } = await supabase.from("team_board_posts").update({ is_pinned: !pinned }).eq("id", id);
-      if (error) throw error;
+      // The table only lets authors change their own posts, so pinning goes
+      // through a call that checks for a coach or captain.
+      const { error } = await callRpc<boolean>("set_board_post_pinned", { _post_id: id, _pinned: !pinned });
+      if (error) throw new Error(error.message);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["team-board-posts", teamId] }),
     onError: (e: Error) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -252,14 +265,14 @@ const TeamMessageBoard = ({ teamId, teamName, isCoach, profile }: Props) => {
                         {post.is_pinned && <Pin className="h-3.5 w-3.5 text-primary shrink-0" />}
                         <span className="text-sm font-semibold">{author?.full_name || author?.username || "Unknown"}</span>
                         <Badge className={cn("text-xs", CATEGORY_COLORS[post.category] || CATEGORY_COLORS.general)}>
-                          {post.category}
+                          {CATEGORY_LABELS[post.category] ?? post.category}
                         </Badge>
                         <span className="text-xs text-muted-foreground">{timeAgo(post.created_at)}</span>
                         {post.is_edited && <span className="text-xs text-muted-foreground italic">(edited)</span>}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      {isCoach && (
+                      {canPin && (
                         <Button size="sm" variant="ghost" className="h-7 w-7 p-0" title={post.is_pinned ? "Unpin" : "Pin"} onClick={() => pinPost.mutate({ id: post.id, pinned: post.is_pinned })}>
                           <Pin className={cn("h-3.5 w-3.5", post.is_pinned ? "text-primary fill-primary" : "text-muted-foreground")} />
                         </Button>
