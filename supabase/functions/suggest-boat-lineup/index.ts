@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, jsonError } from "../_shared/aiGuard.ts";
+import { buildLineupPrompt, readLineupResponse, LINEUP_SCHEMA } from "../_shared/coach/lineupSuggestion.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,7 +35,7 @@ serve(async (req) => {
     // locked_seats is NOT sorted — those entries are seat assignments and
     // their ordering is part of the input.
     const athleteIds = athlete_pool.map((a: any) => a.id);
-    const cacheKey = `suggest_lineup:${team_id}:${boat_class}:${hashKey({ athleteIds: [...athleteIds].sort(), locked_seats })}`;
+    const cacheKey = `suggest_lineup:v2:${team_id}:${boat_class}:${hashKey({ athleteIds: [...athleteIds].sort(), locked_seats })}`;
     const cached = await getCached(supabase, cacheKey);
     if (cached) {
       await logUsage(supabase, { user_id: null, function_name: "suggest-boat-lineup", model: MODEL, input_tokens: 0, output_tokens: 0, cache_hit: true });
@@ -72,48 +73,22 @@ serve(async (req) => {
       best_2k_seconds: latestErg[a.id]?.time_seconds || null,
     }));
 
-    const SEAT_COUNTS: Record<string, number> = { "8+": 9, "4+": 5, "4-": 4, "2x": 2, "2-": 3, "1x": 1 };
-    const totalSeats = SEAT_COUNTS[boat_class] || 8;
-    const hasCox = boat_class.includes("+");
-
-    const prompt = `Expert rowing coach optimizing a boat lineup.
-
-Boat class: ${boat_class} (${totalSeats} seats${hasCox ? ", seat 1 is coxswain" : ""})
-Locked seats (do not change): ${JSON.stringify(locked_seats)}
-
-Athletes:
-${JSON.stringify(athleteData)}
-
-RULES:
-- Seat 1 = bow (usually lightest), highest seat number = stroke
-${hasCox ? "- Seat 1 is COXSWAIN: lightest, best race IQ and leadership" : ""}
-- Balance port (even seats) vs starboard (odd seats) by weight
-- Strongest 2k performers at the stroke end (highest seats)
-- Respect side_preference where possible
-
-Respond with ONLY valid JSON, no extra text:
-{
-  "seats": [
-    {"seat_number": 1, "user_id": "...", "name": "...", "rationale": "one sentence"},
-    ...
-  ],
-  "cox": {"user_id": "...", "name": "...", "rationale": "..."} or null if no cox,
-  "balance_score": 0-100,
-  "balance_notes": "brief port/starboard weight balance note",
-  "overall_rationale": "2-3 sentence lineup strategy explanation"
-}`;
+    const prompt = buildLineupPrompt(boat_class, locked_seats, athleteData);
 
     const resp = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
-        // Haiku 4.5 does not think by default, so the `thinking` block that
-        // Sonnet 5 needed here is gone. 500 would truncate an 8+: 9 seats x
-        // ~50 tokens (uuid + name + one-sentence rationale) + cox + balance
-        // notes + a 2-3 sentence overall_rationale is ~600 tokens.
-        max_tokens: 900,
+        // An 8+ is ~600 tokens of output (9 x uuid + name + one-sentence
+        // rationale, plus notes). 2000 leaves room for long names and a chatty
+        // rationale without cutting the JSON off.
+        max_tokens: 2000,
         messages: [{ role: "user", content: prompt }],
+        // Structured output: the API holds the reply to LINEUP_SCHEMA, so it is
+        // always valid JSON (the old prose instruction let the model write
+        // things like `"cox": ... or null`, which JSON.parse rejects).
+        output_config: { format: { type: "json_schema", schema: LINEUP_SCHEMA } },
       }),
     });
 
@@ -126,10 +101,13 @@ Respond with ONLY valid JSON, no extra text:
 
     const result = await resp.json();
     const usage = result?.usage ?? {};
-    const text = result?.content?.[0]?.text ?? "{}";
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
-    const suggestion = JSON.parse(text.slice(start, end + 1));
+    const read = readLineupResponse(result, { boatClass: boat_class, athleteIds });
+    if (!read.ok) {
+      // Not cached and not a 500: the coach gets a plain "try again".
+      console.error(`suggest-boat-lineup: unusable reply (${read.reason}), stop_reason=${result?.stop_reason}`);
+      return jsonError(corsHeaders, 502, read.message);
+    }
+    const suggestion = read.suggestion;
 
     const tokens = tokensFrom(usage);
     await setCached(supabase, cacheKey, suggestion, TTL.HOUR, MODEL, tokens.input_tokens, tokens.output_tokens);

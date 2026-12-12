@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { serverMessage } from "@/lib/fnError";
 
 /**
  * Failsafe 3 (network layer): a guarded wrapper around
@@ -48,7 +49,9 @@ export async function invokeAI(
 
   const promise = (async () => {
     try {
-      return await supabase.functions.invoke(name, options as any);
+      const res = await supabase.functions.invoke(name, options as any);
+      if (res.error) return { data: res.data, error: { ...res.error, message: await serverMessage(res.error) } };
+      return res;
     } finally {
       inFlight.delete(key);
       lastCompleted.set(key, Date.now());
