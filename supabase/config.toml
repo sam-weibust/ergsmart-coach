@@ -33,6 +33,9 @@ verify_jwt = false
 [functions.send-notification-email]
 verify_jwt = false
 
+[functions.send-welcome-email]
+verify_jwt = true
+
 [functions.analyze-workout]
 verify_jwt = false
 
