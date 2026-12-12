@@ -43,9 +43,8 @@ function buildWelcomeEmail(firstName: string, userId: string, unsubscribeToken: 
           </p>
 
           <p style="margin:0 0 24px;color:#4a5568;font-size:15px;line-height:1.7;">
-            You are one of our early beta users — which means <strong style="color:#0a1628;">everything is completely free right now</strong>.
-            When paid plans launch in Fall 2026, you will automatically get <strong style="color:#2d6be4;">20% off for life</strong> — no code needed,
-            it applies to your account automatically.
+            <strong style="color:#0a1628;">Everything in CrewSync is free right now.</strong>
+            Paid team plans are coming soon, and every team uses CrewSync free until then.
           </p>
 
           <!-- Steps -->
@@ -80,7 +79,7 @@ function buildWelcomeEmail(firstName: string, userId: string, unsubscribeToken: 
           </div>
 
           <p style="margin:0 0 28px;color:#4a5568;font-size:15px;line-height:1.7;">
-            One question — would you like us to notify you when paid plans launch so you can lock in your beta discount?
+            Want a heads-up before paid team plans launch?
             Reply <strong style="color:#0a1628;">YES</strong> to this email or click the button below.
           </p>
         </td></tr>
@@ -89,7 +88,7 @@ function buildWelcomeEmail(firstName: string, userId: string, unsubscribeToken: 
         <tr><td style="padding:0 32px 36px;">
           <a href="${notifyUrl}"
              style="display:inline-block;background:#2d6be4;color:#ffffff;text-decoration:none;padding:16px 32px;border-radius:8px;font-weight:700;font-size:15px;letter-spacing:0.1px;">
-            Yes, notify me when plans launch
+            Yes, let me know before plans launch
           </a>
         </td></tr>
 
