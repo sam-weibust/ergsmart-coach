@@ -1,0 +1,4 @@
+-- Intentionally empty.
+-- On Dec 11 2026 this change was applied to the live database by hand and recorded under
+-- version 20261211165225. The same change is in 20261211000000_secure_friend_search.sql. This file only matches that
+-- record, so the GitHub deploy sees the same migration history as the live database.
