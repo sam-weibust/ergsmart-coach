@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, recordUsage, jsonError } from "../_shared/aiGuard.ts";
+import { requireTeamCoach, readJsonReply, responseText } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -150,6 +151,8 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const access = await requireTeamCoach(req, supabase, team_id, corsHeaders);
+    if (access instanceof Response) return access;
 
     // Call Anthropic to parse the spreadsheet
     const userMessage = `Parse this rowing training plan spreadsheet into a structured weekly plan. Return valid JSON matching this schema exactly:
@@ -243,12 +246,12 @@ ${file_content}`;
       if (!claudeResponse.ok) {
         console.error("Anthropic error:", await claudeResponse.text());
         await recordApiError(supabase, FN);
-        return jsonError(corsHeaders, 503, "AI service unavailable");
+        return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
       }
       await recordApiSuccess(supabase, FN);
 
       const claudeData = await claudeResponse.json();
-      const rawText = claudeData.content?.[0]?.text || "";
+      const rawText = responseText(claudeData);
       const tok = tokensFrom(claudeData?.usage);
       await logUsage(supabase, {
         user_id: coach_id ?? null,
@@ -262,13 +265,16 @@ ${file_content}`;
       });
       await recordUsage(supabase, coach_id, tok.input_tokens + tok.output_tokens);
 
-      try {
-        // Strip markdown fences if present
-        const cleaned = rawText.replace(/```json?\n?/g, "").replace(/```/g, "").trim();
-        planData = JSON.parse(cleaned);
-      } catch {
-        throw new Error("Failed to parse Claude response as JSON");
+      // Never throw on a bad reply: a cut-off or unreadable answer goes back to
+      // the coach as "please try again" (502), not a raw JSON.parse error (500).
+      const read = readJsonReply(claudeData);
+      if (!read.ok) {
+        console.error(`${FN}: unusable reply (${read.reason}), stop_reason=${claudeData?.stop_reason}, raw: ${rawText.slice(0, 300)}`);
+        return jsonError(corsHeaders, 502, read.reason === "max_tokens"
+          ? "This plan is too long to import in one go. Try splitting the spreadsheet into shorter blocks of weeks."
+          : read.message);
       }
+      planData = read.value;
 
       // A week: parsing a fixed document is stable, and re-importing the same
       // spreadsheet (retry, second team, corrected title) is the common case.
@@ -317,8 +323,9 @@ ${file_content}`;
       { headers: { ...corsHeaders, "content-type": "application/json", "X-Cache": cacheHit ? "HIT" : "MISS" } },
     );
   } catch (err: any) {
+    console.error("import-team-plan error:", err);
     return new Response(
-      JSON.stringify({ error: err.message }),
+      JSON.stringify({ error: "Something went wrong on our side. Please try again." }),
       { status: 500, headers: { ...corsHeaders, "content-type": "application/json" } },
     );
   }

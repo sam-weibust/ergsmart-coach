@@ -95,7 +95,7 @@ const RaceLineupOptimizer = ({ teamId, teamName, teamMembers, isCoach, profile }
       if (error) throw new Error(error.message);
       setAiResult(data);
     } catch (e: any) {
-      toast({ title: "AI Error", description: e.message, variant: "destructive" });
+      toast({ title: "Couldn't finish that", description: e.message, variant: "destructive" });
     } finally {
       setAiLoading(false);
     }

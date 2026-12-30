@@ -177,7 +177,21 @@ async function mockRoutes(page, ctx, user, session) {
     if (!user) return p.startsWith("/auth/v1/") ? json({ code: 401, msg: "no session" }, 401) : json([]);
     if (p.startsWith("/auth/v1/user")) return json(user);
     if (p.startsWith("/auth/v1/")) return json(session);
-    if (p.startsWith("/functions/v1/")) return json({});
+    if (p.startsWith("/functions/v1/")) {
+      const fn = p.slice("/functions/v1/".length);
+      let body = null;
+      try { body = req.postDataJSON(); } catch { body = null; }
+      (ctx.fnCalls ??= []).push({ fn, body, auth: req.headers()["authorization"] ?? "" });
+      const reply = ctx.fn?.[fn];
+      if (typeof reply === "string") {
+        return route.fulfill({ status: 200, contentType: "text/event-stream", headers: { "access-control-allow-origin": "*" }, body: reply });
+      }
+      if (reply && reply.__status) {
+        const { __status, ...rest } = reply;
+        return json(rest, __status);
+      }
+      return json(reply ?? {});
+    }
     if (p.startsWith("/storage/")) return route.fulfill({ status: 404, body: "" });
     if (p.startsWith("/rest/v1/rpc/")) {
       const fn = p.slice("/rest/v1/rpc/".length);
@@ -219,7 +233,7 @@ const PHONE = { width: 390, height: 844 };
 const DESKTOP = { width: 1280, height: 900 };
 
 const browser = await chromium.launch();
-async function scenario(name, { userId = null, vp = PHONE, F = fixtures() } = {}, body) {
+async function scenario(name, { userId = null, vp = PHONE, F = fixtures(), fn = {} } = {}, body) {
   const context = await browser.newContext({ viewport: vp, timezoneId: TZ, locale: "en-US", colorScheme: "light" });
   const page = await context.newPage();
   const errors = [];
@@ -227,6 +241,7 @@ async function scenario(name, { userId = null, vp = PHONE, F = fixtures() } = {}
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
   const ctx = userId ? await signedIn(page, userId, F) : { F, calls: [], network: [], writes: [] };
   if (!userId) await mockRoutes(page, ctx, null, null);
+  ctx.fn = fn;
   const go = async (p) => {
     await page.goto(BASE + p, { waitUntil: "networkidle", timeout: 30000 });
     if (new URL(page.url()).pathname !== p.split("?")[0]) await page.goto(BASE + p, { waitUntil: "networkidle", timeout: 30000 });
@@ -467,6 +482,88 @@ await scenario("parent-signed-out", {}, async ({ page, go, shot, c }) => {
 
 await browser.close();
 fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 2));
+// Every screen of the coach Team tab opens without an error
+const COACH_TOOLS = ["Lineup Builder", "Seat Racing", "AI Lineup Optimizer", "Coach AI Assistant", "Lineup History",
+  "Practice Calendar", "Practice Log", "On-Water Results", "Boat Performance", "Generate Team Plan",
+  "Import Your Existing Plan", "Team Plans", "Erg Assignments", "Erg Results", "Team Leaderboard", "Workout History",
+  "Concept2", "Coaching Staff", "Team Branding", "Direct Messages", "Message Board", "Team Overview & Season Recap",
+  "Season Management", "Multi-Season Analytics", "Regattas", "Recruiting Hub", "Recruiting Gaps", "Parent Emails",
+  "Equipment Inventory"];
+const openTool = async (page, label) => {
+  await page.getByRole("button", { name: "Team", exact: true }).first().click();
+  await page.waitForTimeout(400);
+  await page.getByText(label, { exact: true }).first().click();
+  await page.waitForTimeout(900);
+};
+for (const vp of [["desktop", DESKTOP], ["phone", PHONE]]) {
+  await scenario(`coach-every-tool-${vp[0]}`, { userId: COACH, vp: vp[1] }, async ({ page, go, shot, c }) => {
+    let current = "Today";
+    const perTool = {};
+    page.on("pageerror", (e) => (perTool[current] ??= []).push(String(e.message || e).slice(0, 160)));
+    page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) (perTool[current] ??= []).push(m.text().slice(0, 160)); });
+    await go("/coach/today");
+    for (const label of COACH_TOOLS) {
+      current = label;
+      try {
+        await openTool(page, label);
+        const crashed = await page.getByText("Something went wrong").first().isVisible().catch(() => false);
+        c(`${label} opens`, !crashed && !(perTool[label]?.length), (perTool[label] ?? []).slice(0, 2).join(" | "));
+      } catch (e) {
+        c(`${label} opens`, false, String(e.message || e).split("\n")[0].slice(0, 160));
+        await shot(`fail-${label.replace(/\W+/g, "-")}`);
+        await go("/coach/today");
+      }
+    }
+    current = "Settings";
+    await page.getByRole("button", { name: "Settings", exact: true }).first().click();
+    await page.waitForTimeout(800);
+    c("Settings opens", !(await page.getByText("Something went wrong").first().isVisible().catch(() => false)) && !(perTool.Settings?.length), (perTool.Settings ?? []).join(" | "));
+  });
+}
+
+// Every athlete tab opens without an error
+await scenario("athlete-every-tab", { userId: ATHLETE }, async ({ page, go, shot, c }) => {
+  await go("/dashboard");
+  for (const tab of ["Today", "Plan", "Team", "Settings"]) {
+    await page.getByRole("button", { name: tab, exact: true }).last().click();
+    await page.waitForTimeout(900); await shot(tab);
+    c(`${tab} tab opens`, !(await page.getByText("Something went wrong").first().isVisible().catch(() => false)));
+  }
+});
+
+// Coach AI features: the screen sends the right request and shows the answer
+const sseText = (t) => [
+  ["message_start", { type: "message_start", message: { usage: { input_tokens: 1 } } }],
+  ["content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }],
+  ["content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }],
+  ["message_stop", { type: "message_stop" }],
+].map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join("");
+await scenario("coach-ai", {
+  userId: COACH, vp: DESKTOP,
+  fn: {
+    "chat-coach-team": sseText("Put Jordan Ellis at stroke this week."),
+    "analyze-recruiting-gaps": { gaps: [{ position: "cox", side: "either", urgency: "immediate", reason: "Only one coxswain on the roster.", target_2k_watts: 0 }], roster_health_score: 72, graduation_risk: "Three seniors graduate in June.", recommendations: ["Recruit a second coxswain"], priority_recruit_profile: "A freshman coxswain." },
+  },
+}, async ({ page, ctx, go, shot, c }) => {
+  await go("/coach/today");
+  await openTool(page, "Coach AI Assistant");
+  await page.getByPlaceholder("Ask about your team...").fill("Who should stroke?");
+  await page.getByPlaceholder("Ask about your team...").press("Enter");
+  c("the coach's answer shows", await visible(page.getByText("Put Jordan Ellis at stroke this week.")));
+  const chat = (ctx.fnCalls ?? []).find((x) => x.fn === "chat-coach-team");
+  c("chat sends the team and the coach's sign-in", chat?.body?.team_id === TEAM && /^Bearer .+/.test(chat?.auth ?? ""), JSON.stringify(chat?.body ?? {}).slice(0, 120));
+  await shot("1-chat");
+  await openTool(page, "Recruiting Gaps");
+  await page.getByRole("button", { name: /AI Analysis/ }).first().click();
+  c("recruiting analysis shows", await visible(page.getByText("Three seniors graduate in June.")));
+  await shot("2-recruiting");
+  ctx.fn["analyze-recruiting-gaps"] = { __status: 503, error: "The AI is busy right now. Please try again in a minute." };
+  await page.waitForTimeout(700);
+  await page.getByRole("button", { name: /AI Analysis/ }).first().click();
+  c("an AI outage shows a plain message", await visible(page.getByText("The AI is busy right now. Please try again in a minute.")));
+  await shot("3-busy");
+});
+
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 process.exit(failed.length ? 1 : 0);

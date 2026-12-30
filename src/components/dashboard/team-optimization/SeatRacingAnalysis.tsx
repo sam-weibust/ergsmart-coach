@@ -122,7 +122,7 @@ const SeatRacingAnalysis = ({ teamId, teamMembers, isCoach, profile }: Props) =>
       }).eq("id", session.id);
       queryClient.invalidateQueries({ queryKey: ["seat-races", teamId] });
     } catch (e: any) {
-      toast({ title: "AI Error", description: e.message, variant: "destructive" });
+      toast({ title: "Couldn't finish that", description: e.message, variant: "destructive" });
     } finally {
       setAiLoading(false);
     }

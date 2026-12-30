@@ -43,9 +43,10 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
         .select("role, content")
         .eq("team_id", teamId)
         .eq("coach_id", profile.id)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(50);
-      return (data || []) as Message[];
+      // Newest 50, shown oldest first.
+      return ((data || []) as Message[]).reverse();
     },
     enabled: !!profile?.id,
   });
@@ -93,19 +94,27 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
         }),
       });
 
-      if (!resp.ok) throw new Error("AI service error");
+      if (!resp.ok) {
+        let msg = "";
+        try { msg = (await resp.json())?.error ?? ""; } catch { /* not JSON */ }
+        throw new Error(msg || "AI service error");
+      }
 
       const reader = resp.body?.getReader();
       const decoder = new TextDecoder();
       let assistantText = "";
+      let pending = "";
       setMessages(prev => [...prev, { role: "assistant", content: "" }]);
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const chunk = decoder.decode(value);
-          const lines = chunk.split("\n");
+          // A network chunk can end in the middle of an SSE line, so keep the
+          // unfinished tail and parse it with the next chunk.
+          pending += decoder.decode(value, { stream: true });
+          const lines = pending.split("\n");
+          pending = lines.pop() ?? "";
           for (const line of lines) {
             if (!line.startsWith("data:")) continue;
             const data = line.slice(5).trim();
@@ -126,9 +135,18 @@ export default function CoachAIAssistant({ teamId, teamName, profile, isCoach }:
         }
       }
 
+      if (!assistantText.trim()) throw new Error("The AI didn't send an answer. Please try again.");
       await saveMessage("assistant", assistantText);
     } catch (e: any) {
-      setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I couldn't reach the AI service. Try again." }]);
+      const text = e?.message && e.message !== "AI service error" && e.message !== "Failed to fetch"
+        ? e.message
+        : "Sorry, I couldn't reach the AI service. Try again.";
+      setMessages(prev => {
+        const rest = prev.length && prev[prev.length - 1].role === "assistant" && !prev[prev.length - 1].content
+          ? prev.slice(0, -1)
+          : prev;
+        return [...rest, { role: "assistant", content: text }];
+      });
     } finally {
       setStreaming(false);
     }

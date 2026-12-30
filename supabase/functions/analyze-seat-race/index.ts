@@ -2,12 +2,16 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, TTL, hashKey } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, jsonError } from "../_shared/aiGuard.ts";
-import { extractJson } from "../_shared/extractJson.ts";
+import { requireSignedIn, readJsonReply } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+// Structured output: the API only returns JSON matching this, so a reply can't
+// come back as prose or half-written JSON.
+const REPLY_SCHEMA = {"type": "object", "properties": {"rankings": {"type": "array", "items": {"type": "object", "properties": {"rank": {"type": "integer"}, "user_id": {"type": "string"}, "name": {"type": "string"}, "score": {"type": "number"}, "rationale": {"type": "string"}}, "required": ["rank", "user_id", "name", "score", "rationale"], "additionalProperties": false}}, "overall_confidence": {"type": "number"}, "confidence_notes": {"type": "string"}, "more_racing_needed": {"type": "boolean"}, "suggested_pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}, "method_notes": {"type": "string"}}, "required": ["rankings", "overall_confidence", "confidence_notes", "more_racing_needed", "suggested_pairs", "method_notes"], "additionalProperties": false};
 
 const MODEL = "claude-sonnet-5";
 const FN = "analyze-seat-race";
@@ -24,6 +28,8 @@ serve(async (req) => {
     );
 
     const { pieces, boat_class, athletes } = await req.json();
+    const access = await requireSignedIn(req, supabase, corsHeaders);
+    if (access instanceof Response) return access;
     if (!pieces || pieces.length === 0) {
       return new Response(JSON.stringify({ error: "No seat race pieces provided" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -85,6 +91,7 @@ Rules:
         // Disable adaptive thinking (Sonnet 5 default) — otherwise it consumed the
         // token budget and returned an empty {} analysis.
         thinking: { type: "disabled" },
+        output_config: { format: { type: "json_schema", schema: REPLY_SCHEMA } },
         messages: [{ role: "user", content: prompt }],
       }),
     });
@@ -92,14 +99,18 @@ Rules:
     if (!resp.ok) {
       console.error("Anthropic error:", await resp.text());
       await recordApiError(supabase, FN);
-      return jsonError(corsHeaders, 503, "AI service unavailable");
+      return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
     }
     await recordApiSuccess(supabase, FN);
 
     const result = await resp.json();
-    const text = result?.content?.[0]?.text ?? "{}";
     const usage = tokensFrom(result?.usage);
-    const analysis = extractJson(text);
+    const read = readJsonReply(result);
+    if (!read.ok) {
+      console.error(`${FN}: unusable reply (${read.reason}), stop_reason=${result?.stop_reason}`);
+      return jsonError(corsHeaders, 502, read.message);
+    }
+    const analysis = read.value;
 
     await setCached(supabase, cacheKey, analysis, TTL.HOUR, MODEL, usage.input_tokens, usage.output_tokens);
     await logUsage(supabase, { user_id: null, function_name: FN, model: MODEL, ...usage, cache_hit: false });
@@ -107,6 +118,6 @@ Rules:
     return new Response(JSON.stringify(analysis), { headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "MISS" } });
   } catch (e) {
     console.error(e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "Something went wrong on our side. Please try again." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

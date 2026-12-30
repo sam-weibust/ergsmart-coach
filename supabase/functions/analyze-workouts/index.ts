@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, jsonError } from "../_shared/aiGuard.ts";
+import { requireSignedIn, responseText, parseSections } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,6 +42,8 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+    const access = await requireSignedIn(req, supabase, corsHeaders);
+    if (access instanceof Response) return access;
 
     let body: any;
     try { body = await req.json(); } catch { return jsonResponse({ error: "Invalid JSON body" }, 400); }
@@ -121,49 +124,35 @@ Provide:\n**TEAM SUMMARY**\n**STANDOUT PERFORMANCES**\n**AREAS OF CONCERN**\n**P
     if (!response.ok) {
       console.error("Anthropic error:", await response.text());
       await recordApiError(supabase, "analyze-workouts");
-      return jsonError(corsHeaders, 503, "AI service unavailable");
+      return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
     }
     await recordApiSuccess(supabase, "analyze-workouts");
 
     const data = await response.json();
     const usage = tokensFrom(data?.usage);
-    const text = data.content?.[0]?.text ?? "";
+    const text = responseText(data);
+    if (!text.trim()) {
+      console.error(`[analyze-workouts] empty reply, stop_reason=${data?.stop_reason}`);
+      return jsonResponse({ error: "The AI's answer came back empty. Please try again." }, 502);
+    }
 
     await logUsage(supabase, { function_name: "analyze-workouts", model: MODEL, ...usage, cache_hit: false });
 
     if (isErgAssignment) {
       const sectionKeys = ["TEAM SUMMARY", "STANDOUT PERFORMANCES", "AREAS OF CONCERN", "PACING PATTERNS", "RECOMMENDATIONS"];
-      const sections: Record<string, string> = {};
-      for (let i = 0; i < sectionKeys.length; i++) {
-        const key = sectionKeys[i];
-        const nextKey = sectionKeys[i + 1];
-        const start = text.indexOf(`**${key}**`);
-        if (start === -1) continue;
-        const contentStart = start + key.length + 4;
-        const end = nextKey ? text.indexOf(`**${nextKey}**`) : text.length;
-        sections[key] = text.slice(contentStart, end === -1 ? text.length : end).trim();
-      }
+      const sections = parseSections(text, sectionKeys);
       const result = { analysis: text, sections, raw: text };
       if (cacheKey) await setCached(supabase, cacheKey, result, TTL.HOUR, MODEL, usage.input_tokens, usage.output_tokens);
       return jsonResponse(result);
     }
 
     const sectionKeys = ["STRONGEST SESSION", "PACING PATTERNS", "PERFORMANCE TREND", "CONDITIONS CORRELATION", "NEXT PRACTICE FOCUS", "ANOMALIES"];
-    const sections: Record<string, string> = {};
-    for (let i = 0; i < sectionKeys.length; i++) {
-      const key = sectionKeys[i];
-      const nextKey = sectionKeys[i + 1];
-      const start = text.indexOf(`**${key}**`);
-      if (start === -1) continue;
-      const contentStart = start + key.length + 4;
-      const end = nextKey ? text.indexOf(`**${nextKey}**`) : text.length;
-      sections[key] = text.slice(contentStart, end === -1 ? text.length : end).trim();
-    }
+    const sections = parseSections(text, sectionKeys);
 
     return jsonResponse({ sections, raw: text });
 
   } catch (err: any) {
-    console.error("[analyze-workouts] unhandled error:", err?.message);
-    return jsonResponse({ error: err?.message ?? "Internal server error" }, 500);
+    console.error("[analyze-workouts] unhandled error:", err);
+    return jsonResponse({ error: "Something went wrong on our side. Please try again." }, 500);
   }
 });

@@ -303,7 +303,7 @@ const BoatLineupBuilder = ({ teamId, teamMembers, isCoach, profile, seasonId, bo
         toast({ title: "AI lineup suggested!" });
       }
     } catch (e: any) {
-      toast({ title: "AI Error", description: e.message, variant: "destructive" });
+      toast({ title: "Couldn't finish that", description: e.message, variant: "destructive" });
     } finally {
       setAiLoading(false);
     }
