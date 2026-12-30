@@ -480,7 +480,6 @@ await scenario("parent-signed-out", {}, async ({ page, go, shot, c }) => {
   c("sign in link comes back to the parent page", (await link.getAttribute("href").catch(() => "")) === "/auth?next=/parent");
 });
 
-await browser.close();
 fs.writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 2));
 // Every screen of the coach Team tab opens without an error
 const COACH_TOOLS = ["Lineup Builder", "Seat Racing", "AI Lineup Optimizer", "Coach AI Assistant", "Lineup History",
@@ -564,6 +563,7 @@ await scenario("coach-ai", {
   await shot("3-busy");
 });
 
+await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 process.exit(failed.length ? 1 : 0);
