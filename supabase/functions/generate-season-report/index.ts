@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { PDFDocument, rgb, StandardFonts } from "https://esm.sh/pdf-lib@1.17.1";
+import { requireTeamCoach } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,8 @@ serve(async (req) => {
     );
 
     const { team_id, season_id } = await req.json();
+    const access = await requireTeamCoach(req, supabase, team_id, corsHeaders);
+    if (access instanceof Response) return access;
     if (!team_id || !season_id) {
       return new Response(JSON.stringify({ error: "Missing team_id or season_id" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -338,7 +341,7 @@ serve(async (req) => {
     // Weekly load summary
     if (weeklyLoad.length > 0) {
       drawSection("Training Volume by Week");
-      const maxMeters = Math.max(...weeklyLoad.map(w => w.totalMeters), 1);
+      const maxMeters = Math.max(...weeklyLoad.map((w: any) => w.totalMeters), 1);
       const BAR_MAX = 220;
       for (const week of weeklyLoad) {
         checkPage(22);

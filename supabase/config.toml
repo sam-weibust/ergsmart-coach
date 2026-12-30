@@ -171,3 +171,17 @@ verify_jwt = false
 
 [functions.send-parent-emails]
 verify_jwt = false
+
+# Used by the coach Team tab. Listed here so a merge to main deploys them
+# like the other AI functions (they were last deployed by hand in August).
+[functions.chat-coach-team]
+verify_jwt = false
+
+[functions.analyze-performance]
+verify_jwt = false
+
+[functions.analyze-workouts]
+verify_jwt = false
+
+[functions.generate-season-report]
+verify_jwt = false

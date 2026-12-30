@@ -2,11 +2,16 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, jsonError } from "../_shared/aiGuard.ts";
+import { requireTeamCoach, readJsonReply } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+// Structured output: the API only returns JSON matching this, so a reply can't
+// come back as prose or half-written JSON.
+const REPLY_SCHEMA = {"type": "object", "properties": {"gaps": {"type": "array", "items": {"type": "object", "properties": {"position": {"type": "string", "enum": ["stroke", "bow", "cox", "mid"]}, "side": {"type": "string", "enum": ["port", "starboard", "either"]}, "urgency": {"type": "string", "enum": ["immediate", "2_years", "long_term"]}, "reason": {"type": "string"}, "target_2k_watts": {"type": "number"}}, "required": ["position", "side", "urgency", "reason", "target_2k_watts"], "additionalProperties": false}}, "roster_health_score": {"type": "integer"}, "graduation_risk": {"type": "string"}, "recommendations": {"type": "array", "items": {"type": "string"}}, "priority_recruit_profile": {"type": "string"}}, "required": ["gaps", "roster_health_score", "graduation_risk", "recommendations", "priority_recruit_profile"], "additionalProperties": false};
 
 const MODEL = "claude-sonnet-5";
 
@@ -22,6 +27,8 @@ serve(async (req) => {
     );
 
     const { team_id } = await req.json();
+    const access = await requireTeamCoach(req, supabase, team_id, corsHeaders);
+    if (access instanceof Response) return access;
 
     if (!team_id) return jsonError(corsHeaders, 400, "Missing team_id");
 
@@ -39,7 +46,7 @@ serve(async (req) => {
 
     const { data: members } = await supabase
       .from("team_members")
-      .select("user_id, profiles(full_name, graduation_year, side_preference, position_preference, weight_kg, height_cm)")
+      .select("user_id, profiles(full_name, graduation_year, side_preference, position_preference, weight_kg, height)")
       .eq("team_id", team_id);
 
     const { data: ergScores } = await supabase
@@ -86,6 +93,7 @@ Respond with ONLY valid JSON:
         // Disable adaptive thinking (Sonnet 5 default) — it consumed the token
         // budget and left an empty {} result.
         thinking: { type: "disabled" },
+        output_config: { format: { type: "json_schema", schema: REPLY_SCHEMA } },
         messages: [{ role: "user", content: prompt }],
       }),
     });
@@ -93,16 +101,18 @@ Respond with ONLY valid JSON:
     if (!resp.ok) {
       console.error("Anthropic error:", await resp.text());
       await recordApiError(supabase, "analyze-recruiting-gaps");
-      return jsonError(corsHeaders, 503, "AI service unavailable");
+      return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
     }
     await recordApiSuccess(supabase, "analyze-recruiting-gaps");
 
     const result = await resp.json();
     const usage = tokensFrom(result?.usage);
-    const text = result?.content?.[0]?.text ?? "{}";
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
-    const analysis = JSON.parse(text.slice(start, end + 1));
+    const read = readJsonReply(result);
+    if (!read.ok) {
+      console.error(`analyze-recruiting-gaps: unusable reply (${read.reason}), stop_reason=${result?.stop_reason}`);
+      return jsonError(corsHeaders, 502, read.message);
+    }
+    const analysis = read.value;
 
     await setCached(supabase, cacheKey, analysis, TTL.HOUR, MODEL, usage.input_tokens, usage.output_tokens);
     await logUsage(supabase, { user_id: null, function_name: "analyze-recruiting-gaps", model: MODEL, ...usage, cache_hit: false });
@@ -110,6 +120,6 @@ Respond with ONLY valid JSON:
     return new Response(JSON.stringify(analysis), { headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "MISS" } });
   } catch (e) {
     console.error(e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "Something went wrong on our side. Please try again." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

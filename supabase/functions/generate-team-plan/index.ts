@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, recordUsage, jsonError } from "../_shared/aiGuard.ts";
 import { extractJson } from "../_shared/extractJson.ts";
+import { requireTeamCoach, responseText } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -221,6 +222,15 @@ async function personalizePlanForTeam(
   return updated;
 }
 
+/** Log why a plan couldn't be built and tell the coach plainly (502, never 500). */
+function planFailed(detail: string): Response {
+  console.error(`${FN}: ${detail}`);
+  return new Response(
+    JSON.stringify({ error: "The AI couldn't finish this plan. Please try again, or try fewer weeks." }),
+    { status: 502, headers: { ...corsHeaders, "content-type": "application/json" } },
+  );
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -241,6 +251,8 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    const access = await requireTeamCoach(req, supabase, team_id, corsHeaders);
+    if (access instanceof Response) return access;
 
     // Fetch team name
     const { data: team } = await supabase
@@ -430,7 +442,7 @@ never omit a week or a day.`;
         }
 
         const data = await resp.json();
-        const rawText: string = data?.content?.[0]?.text ?? "";
+        const rawText: string = responseText(data);
         const tok = tokensFrom(data?.usage);
 
         // Log the raw reply BEFORE parsing so a future failure is diagnosable
@@ -565,7 +577,7 @@ never omit a week or a day.`;
           `${FN}: ${httpFailures.length}/${outcomes.length} chunk(s) failed upstream: ` +
             httpFailures.map((o) => `weeks ${o.start}-${o.end}: ${o.httpError}`).join("; "),
         );
-        return jsonError(corsHeaders, 503, "AI service unavailable");
+        return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
       }
       await recordApiSuccess(supabase, FN);
 
@@ -574,7 +586,7 @@ never omit a week or a day.`;
       // part of the plan broke.
       const parseFailures = outcomes.filter((o) => o.parseError);
       if (parseFailures.length > 0) {
-        throw new Error(
+        return planFailed(
           `Plan generation failed for ${parseFailures.length} of ${outcomes.length} chunk(s): ` +
             parseFailures
               .map(
@@ -593,17 +605,17 @@ never omit a week or a day.`;
       }
 
       if (allWeeks.length !== weekCount) {
-        throw new Error(
+        return planFailed(
           `Combined plan has ${allWeeks.length} weeks but ${weekCount} were requested ` +
             `(chunks: ${ranges.map((r) => `${r.start}-${r.end}`).join(", ")})`,
         );
       }
       for (let i = 0; i < allWeeks.length; i++) {
         if (allWeeks[i].week !== i + 1) {
-          throw new Error(`Combined plan is out of order at position ${i + 1} (week=${allWeeks[i].week})`);
+          return planFailed(`Combined plan is out of order at position ${i + 1} (week=${allWeeks[i].week})`);
         }
         if (!weekIsUsable(allWeeks[i])) {
-          throw new Error(`Combined plan week ${i + 1} has no days array`);
+          return planFailed(`Combined plan week ${i + 1} has no days array`);
         }
       }
 
@@ -667,8 +679,9 @@ never omit a week or a day.`;
       { headers: { ...corsHeaders, "content-type": "application/json", "X-Cache": cacheHit ? "HIT" : "MISS" } },
     );
   } catch (err: any) {
+    console.error("generate-team-plan error:", err);
     return new Response(
-      JSON.stringify({ error: err.message }),
+      JSON.stringify({ error: "Something went wrong on our side. Please try again." }),
       { status: 500, headers: { ...corsHeaders, "content-type": "application/json" } },
     );
   }

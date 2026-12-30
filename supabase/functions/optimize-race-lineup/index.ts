@@ -2,13 +2,17 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, hashKey, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, jsonError } from "../_shared/aiGuard.ts";
-import { extractJson } from "../_shared/extractJson.ts";
+import { requireTeamCoach, readJsonReply } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+// Structured output: the API only returns JSON matching this, so a reply can't
+// come back as prose or half-written JSON.
+const REPLY_SCHEMA = {"type": "object", "properties": {"seats": {"type": "array", "items": {"type": "object", "properties": {"seat_number": {"type": "integer"}, "user_id": {"type": "string"}, "rationale": {"type": "string"}, "confidence": {"type": "number"}}, "required": ["seat_number", "user_id", "rationale", "confidence"], "additionalProperties": false}}, "cox": {"anyOf": [{"type": "object", "properties": {"user_id": {"type": "string"}, "rationale": {"type": "string"}}, "required": ["user_id", "rationale"], "additionalProperties": false}, {"type": "null"}]}, "overall_rationale": {"type": "string"}, "fatigue_flags": {"type": "array", "items": {"type": "object", "properties": {"user_id": {"type": "string"}, "concern": {"type": "string"}}, "required": ["user_id", "concern"], "additionalProperties": false}}, "overall_confidence": {"type": "number"}}, "required": ["seats", "cox", "overall_rationale", "fatigue_flags", "overall_confidence"], "additionalProperties": false};
 
 const MODEL = "claude-sonnet-5";
 
@@ -24,6 +28,8 @@ serve(async (req) => {
     );
 
     const { team_id, boat_class, athlete_ids, locked_seats = [], race_name, race_date, factor_weights } = await req.json();
+    const access = await requireTeamCoach(req, supabase, team_id, corsHeaders);
+    if (access instanceof Response) return access;
 
     // Cache per athlete SET + boat class + locked seats + factor weights.
     // athlete_ids is the pool of candidates to place, not a seat order, so its
@@ -91,6 +97,7 @@ Rules:
         // 8+ needs the larger budget; smaller classes cap out well under 1500.
         max_tokens: boat_class === "8+" ? 2500 : 1500,
         thinking: { type: "disabled" },
+        output_config: { format: { type: "json_schema", schema: REPLY_SCHEMA } },
         messages: [{ role: "user", content: prompt }],
       }),
     });
@@ -98,12 +105,16 @@ Rules:
     if (!resp.ok) {
       console.error("Anthropic error:", await resp.text());
       await recordApiError(supabase, "optimize-race-lineup");
-      return jsonError(corsHeaders, 503, "AI service unavailable");
+      return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
     }
     await recordApiSuccess(supabase, "optimize-race-lineup");
     const result = await resp.json();
-    const text = result?.content?.[0]?.text ?? "{}";
-    const lineup = extractJson(text);
+    const read = readJsonReply(result);
+    if (!read.ok) {
+      console.error(`optimize-race-lineup: unusable reply (${read.reason}), stop_reason=${result?.stop_reason}`);
+      return jsonError(corsHeaders, 502, read.message);
+    }
+    const lineup = read.value;
 
     const tokens = tokensFrom(result?.usage);
     await setCached(supabase, cacheKey, lineup, TTL.SIX_HOURS, MODEL, tokens.input_tokens, tokens.output_tokens);
@@ -111,6 +122,6 @@ Rules:
     return new Response(JSON.stringify(lineup), { headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "MISS" } });
   } catch (e) {
     console.error(e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ error: "Something went wrong on our side. Please try again." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

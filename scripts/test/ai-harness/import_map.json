@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "https://deno.land/std@0.168.0/http/server.ts": "./server.ts",
+    "https://esm.sh/@supabase/supabase-js@2": "./supabase.ts",
+    "https://esm.sh/stripe@14.21.0?target=deno": "../deno-stubs/stripe.ts",
+    "https://esm.sh/pdf-lib@1.17.1": "../deno-stubs/pdf-lib.ts"
+  }
+}

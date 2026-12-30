@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, TTL } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, recordUsage, jsonError } from "../_shared/aiGuard.ts";
+import { requireSelf, requireTeamCoach, responseText, parseSections } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +29,8 @@ serve(async (req) => {
 
     const body = await req.json();
     const { user_id, team_id, is_team_analysis } = body;
+    const access = await (is_team_analysis ? requireTeamCoach(req, supabase, team_id, corsHeaders) : requireSelf(req, supabase, user_id, corsHeaders));
+    if (access instanceof Response) return access;
 
     // Failsafe 4: require enough input to attribute the call.
     if (!user_id && !team_id) {
@@ -46,7 +49,8 @@ serve(async (req) => {
       return jsonError(corsHeaders, 400, "user_id or team_id required");
     }
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    console.error("analyze-performance error:", err);
+    return new Response(JSON.stringify({ error: "Something went wrong on our side. Please try again." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
@@ -207,12 +211,16 @@ Direct, cite specific numbers, 3-5 sentences per section.`;
   if (!response.ok) {
     console.error("Anthropic error:", await response.text());
     await recordApiError(supabase, FN);
-    return jsonError(corsHeaders, 503, "AI service unavailable");
+    return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
   }
   await recordApiSuccess(supabase, FN);
 
   const data = await response.json();
-  const text = data.content?.[0]?.text || "";
+  const text = responseText(data);
+  if (!text.trim()) {
+    console.error(`${FN}: empty reply, stop_reason=${data?.stop_reason}`);
+    return jsonError(corsHeaders, 502, "The AI's answer came back empty. Please try again.");
+  }
   const usage = tokensFrom(data?.usage);
 
   const sections = parseSections(text, [
@@ -387,12 +395,16 @@ Direct, cite athletes and numbers, 3-5 sentences per section.`;
   if (!response.ok) {
     console.error("Anthropic error:", await response.text());
     await recordApiError(supabase, FN);
-    return jsonError(corsHeaders, 503, "AI service unavailable");
+    return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
   }
   await recordApiSuccess(supabase, FN);
 
   const data = await response.json();
-  const text = data.content?.[0]?.text || "";
+  const text = responseText(data);
+  if (!text.trim()) {
+    console.error(`${FN}: empty reply, stop_reason=${data?.stop_reason}`);
+    return jsonError(corsHeaders, 502, "The AI's answer came back empty. Please try again.");
+  }
   const usage = tokensFrom(data?.usage);
 
   const sections = parseSections(text, [
@@ -413,19 +425,6 @@ Direct, cite athletes and numbers, 3-5 sentences per section.`;
   });
 }
 
-function parseSections(text: string, keys: string[]): Record<string, string> {
-  const sections: Record<string, string> = {};
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i];
-    const nextKey = keys[i + 1];
-    const start = text.indexOf(`**${key}**`);
-    if (start === -1) continue;
-    const contentStart = start + key.length + 4;
-    const end = nextKey ? text.indexOf(`**${nextKey}**`) : text.length;
-    sections[key] = text.slice(contentStart, end === -1 ? text.length : end).trim();
-  }
-  return sections;
-}
 
 function formatSplit(seconds: number | null): string {
   if (!seconds) return "--:--";

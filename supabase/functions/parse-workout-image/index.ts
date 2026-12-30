@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCached, setCached, logUsage, tokensFrom, TTL, hashKey } from "../_shared/cache.ts";
 import { preflight, recordApiError, recordApiSuccess, recordUsage, jsonError } from "../_shared/aiGuard.ts";
 import { extractJsonArray } from "../_shared/extractJson.ts";
+import { requireSelf, responseText } from "../_shared/aiAccess.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +31,8 @@ serve(async (req) => {
     );
 
     const { user_id, image_base64 } = await req.json();
+    const access = await requireSelf(req, supabase, user_id, corsHeaders);
+    if (access instanceof Response) return access;
 
     if (!user_id) {
       return new Response(JSON.stringify({ error: "Missing user_id" }), {
@@ -59,7 +62,7 @@ serve(async (req) => {
     // Failsafe 2: cache before the API call (image input is deterministic).
     const cacheKey = `${FN}_${hashKey({ image: image_base64 })}`;
     const cached = await getCached(supabase, cacheKey);
-    if (cached) {
+    if (cached && Array.isArray((cached as any).plan) && (cached as any).plan.length > 0) {
       await logUsage(supabase, { user_id, function_name: FN, model: MODEL, input_tokens: 0, output_tokens: 0, cache_hit: true });
       return new Response(JSON.stringify(cached), {
         headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "HIT" },
@@ -165,12 +168,12 @@ Rules:
       const t = await anthropicResponse.text();
       console.error("Anthropic error:", anthropicResponse.status, t);
       await recordApiError(supabase, FN);
-      return jsonError(corsHeaders, 503, "AI service unavailable");
+      return jsonError(corsHeaders, 503, "The AI is busy right now. Please try again in a minute.");
     }
     await recordApiSuccess(supabase, FN);
 
     const result = await anthropicResponse.json();
-    const textContent: string = result.content?.[0]?.text ?? "";
+    const textContent: string = responseText(result);
     const usage = result?.usage ?? {};
 
     // Balanced-bracket scan, not /\[[\s\S]*\]/ — the greedy span runs to the
@@ -185,7 +188,13 @@ Rules:
 
     const response = { plan };
     const tokens = tokensFrom(usage);
-    await setCached(supabase, cacheKey, response, TTL.DAY, MODEL, tokens.input_tokens, tokens.output_tokens);
+    // Cache only a usable result. Caching an empty plan made every retry of the
+    // same picture fail for a day after one bad reply.
+    if (plan.length > 0) {
+      await setCached(supabase, cacheKey, response, TTL.DAY, MODEL, tokens.input_tokens, tokens.output_tokens);
+    } else {
+      console.error(`${FN}: no plan extracted, stop_reason=${result?.stop_reason}`);
+    }
     await logUsage(supabase, { user_id, function_name: FN, model: MODEL, ...tokens, cache_hit: false });
     await recordUsage(supabase, user_id, tokens.input_tokens + tokens.output_tokens);
 
@@ -196,7 +205,7 @@ Rules:
     console.error("parse-workout-image error:", e);
     return new Response(
       JSON.stringify({
-        error: e instanceof Error ? e.message : "Unknown error",
+        error: "Something went wrong on our side. Please try again.",
       }),
       {
         status: 500,

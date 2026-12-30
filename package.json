@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "build:ios": "vite build && npx cap sync ios && npx cap open ios",
     "build:android": "vite build && npx cap sync android && npx cap open android",
-    "test:coach": "node scripts/test/run-coach.cjs"
+    "test:coach": "node scripts/test/run-coach.cjs",
+    "test:ai": "deno test --no-check --allow-env --allow-read=. --import-map=scripts/test/ai-harness/import_map.json scripts/test/ai-harness/"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^8.1.2",

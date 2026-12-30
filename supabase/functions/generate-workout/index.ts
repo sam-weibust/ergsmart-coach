@@ -870,7 +870,7 @@ PLAN LENGTH: ${durationLabel}, ${totalWeeks} weeks total, numbered 1 to ${totalW
         if (failures.length > 0) {
           await flushUsage();
           send("error", {
-            error: `Plan generation failed for ${failures.length} of ${chunks.length} block(s). Please try again.`,
+            error: "The AI couldn't finish your plan this time. Please try again.",
             detail: failures.join("; "),
           });
           return;
@@ -966,7 +966,7 @@ PLAN LENGTH: ${durationLabel}, ${totalWeeks} weeks total, numbered 1 to ${totalW
         const finalIssue = planIssue(allWeeks, minAcceptableWeeks(totalWeeks));
         if (finalIssue) {
           console.warn(`generate-workout: rejecting incomplete plan: ${finalIssue}`);
-          send("error", { error: `Plan generation incomplete (${finalIssue}). Please try again.` });
+          send("error", { error: "The AI couldn't finish your plan this time. Please try again.", detail: finalIssue });
           return;
         }
         if (allWeeks.length < totalWeeks) {
@@ -977,7 +977,7 @@ PLAN LENGTH: ${durationLabel}, ${totalWeeks} weeks total, numbered 1 to ${totalW
         send("done", { ...parsed, cached: false });
       } catch (streamErr) {
         console.error("generate-workout: stream error:", streamErr);
-        send("error", { error: streamErr instanceof Error ? streamErr.message : "Unknown error" });
+        send("error", { error: "Something went wrong on our side. Please try again." });
       } finally {
         close();
       }
