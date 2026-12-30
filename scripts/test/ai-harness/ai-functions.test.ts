@@ -250,3 +250,45 @@ Deno.test("generate-season-report: only the team's coaches", async () => {
   assert((await call("generate-season-report", { team_id: TEAM, season_id: "s1" })).status === 401, "signed out not 401");
   assert((await call("generate-season-report", { team_id: TEAM, season_id: "s1" }, "other-coach-token")).status === 403, "stranger not 403");
 });
+
+// ------------------------------------------------------- athlete training plan (streamed)
+const sseAi = (t: string) => () => {
+  const ev = (e: string, d: any) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`;
+  const parts = [t.slice(0, Math.floor(t.length / 2)), t.slice(Math.floor(t.length / 2))];
+  const body = ev("message_start", { type: "message_start", message: { usage: { input_tokens: 10 } } }) +
+    parts.map((p) => ev("content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: p } })).join("") +
+    ev("message_delta", { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 5 } }) +
+    ev("message_stop", { type: "message_stop" });
+  return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+};
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const athleteWeeks = (n: number) => JSON.stringify(Array.from({ length: n }, (_, i) => ({
+  week: i + 1, phase: "Base", focus: "Aerobic base",
+  days: DAYS.map((d) => ({ day: d, required: { title: "Steady state", zone: "UT2", session_type: "erg", description: "60 min steady" } })),
+})));
+await load("generate-workout");
+async function planEvents(res: Response) {
+  const t = await res.text();
+  return [...t.matchAll(/event: (\w+)\ndata: (.*)\n/g)].map((m) => ({ event: m[1], data: JSON.parse(m[2]) }));
+}
+Deno.test("generate-workout: athlete plan streams a finished plan", async () => {
+  seed(); db.tables.profiles.push({ id: "a1", full_name: "Rower a1", experience_level: "intermediate", user_type: "rower" });
+  replies = [sseAi(athleteWeeks(4))];
+  const res = await call("generate-workout", { user_id: "a1", preferences: { months: 1, training_goal: "2k", intensity: "moderate" } }, "athlete-token");
+  const evs = await planEvents(res);
+  const done = evs.find((e) => e.event === "done");
+  const err = evs.find((e) => e.event === "error");
+  assert(done && !err, `no plan: ${JSON.stringify(err?.data)}`);
+  assert(Array.isArray(done.data.plan) && done.data.plan.length === 4, "plan weeks missing");
+});
+for (const [label, reply] of [["AI outage", outage()], ["nonsense answer", sseAi("Sorry, I can't.")], ["cut-off answer", sseAi(athleteWeeks(4).slice(0, 200))]] as const) {
+  Deno.test(`generate-workout: ${label} gives a plain message`, async () => {
+    seed(); db.tables.profiles.push({ id: "a1", full_name: "Rower a1", experience_level: "intermediate", user_type: "rower" });
+    replies = [reply as Reply];
+    const res = await call("generate-workout", { user_id: "a1", preferences: { months: 1 } }, "athlete-token");
+    const evs = await planEvents(res);
+    const err = evs.find((e) => e.event === "error");
+    assert(err, "expected an error event");
+    assert(!/syntax|json|chunk|block\(s\)|incomplete \(/i.test(err.data.error), `unfriendly: ${err.data.error}`);
+  });
+}
